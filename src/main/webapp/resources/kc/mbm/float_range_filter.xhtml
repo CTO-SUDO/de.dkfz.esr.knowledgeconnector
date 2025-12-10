@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:composite="http://xmlns.jcp.org/jsf/composite"
+      xmlns:p="http://primefaces.org/ui"
+>
+
+<composite:interface>
+  <composite:attribute name="param" required="true"/>
+</composite:interface>
+
+<p:card styleClass="mbm_filter_cards mbm_filter_cards_size"
+        style="background: #{filterBean.filterColor[cc.attrs.param]}">
+  <h:outputText value="#{filterBean.filterNames[cc.attrs.param]}"
+                styleClass="mbm_filter_cards_output_text"/>
+  <h:outputText id="range_filter_pos_display"
+                value="#{filterBean.filterValues[cc.attrs.param].start} - #{filterBean.filterValues[cc.attrs.param].end}"
+                styleClass="mbm_filter_cards_output_text"/>
+  <p:slider minValue="#{filterBean.defaultValues[cc.attrs.param].start}"
+            maxValue="#{filterBean.defaultValues[cc.attrs.param].end}"
+            for="range_filter_start,range_filter_end"
+            display="range_filter_pos_display" range="true"
+            displayTemplate="{min} - {max}"
+            styleClass="mbm_filter_cards_slider"
+            step="0.01"/>
+  <h:inputHidden id="range_filter_start" value="#{filterBean.filterValues[cc.attrs.param].start}"/>
+  <h:inputHidden id="range_filter_end" value="#{filterBean.filterValues[cc.attrs.param].end}"/>
+  <i class="pi pi-info-circle mbm_filter_info"
+     title="#{filterBean.filterDescriptions[cc.attrs.param]}"/>
+</p:card>
+
+</html>

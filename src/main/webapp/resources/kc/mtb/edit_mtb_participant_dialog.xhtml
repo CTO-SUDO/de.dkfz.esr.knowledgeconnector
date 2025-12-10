@@ -1,0 +1,124 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="participant" type="de.dkfz.esr.kc_dto.tumorboard.TB_Participant"-->
+
+    <p:outputPanel id="edit_mtb_participant_panel">
+        <ui:param name="participant" value="#{administrationBean.selectedParticipant}"/>
+
+        <table class="tableTg" style="width:100%">
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Title: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.title}"/>
+                    </p:outputPanel>
+                </td>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Profession: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.profession}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="First name: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.firstname}"/>
+                    </p:outputPanel>
+                </td>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Last name: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.lastName}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Site: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.site}"/>
+                    </p:outputPanel>
+                </td>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Institute: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{participant.institute}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Guest: "
+                                      style="width: 7.5rem;"/>
+                        <p:selectBooleanCheckbox value="#{participant.guest}"/>
+                    </p:outputPanel>
+                </td>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Active: "
+                                      style="width: 7.5rem;"/>
+                        <p:selectBooleanCheckbox value="#{participant.active}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+        </table>
+    </p:outputPanel>
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <!-- save button -->
+            <p:commandLink
+                    action="#{administrationBean.saveMTBParticipant()}"
+                    update="@widgetVar(edit_mtb_participant_dialog) @widgetVar(participantTable)"
+                    process="@this @([id$=edit_mtb_participant_panel])"
+                    style="float: right;"
+                    onstart="PF('blockUIWidget').block();"
+                    oncomplete="PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_button"
+                    action="#{administrationBean.cancelEditMTBParticipant()}"
+                    update="@widgetVar(edit_mtb_participant_dialog) @widgetVar(participantTable)"
+                    process="@this"
+                    style="float: right;"
+                    onstart="PF('blockUIWidget').block();"
+                    oncomplete="PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 0.5rem;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+</ui:composition>

@@ -1,0 +1,31 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <p:tab title="Downloads"
+           rendered="#{not empty presentationBean.downloadsAvailable ne null and presentationBean.downloadsAvailable.size() gt 0}"
+           id="downloads_tab">
+        <ui:repeat value="#{presentationBean.downloadsAvailable}" var="name">
+            <p:commandLink styleClass="download_button" ajax="false"
+                           type="button"
+                           onclick="PrimeFaces.monitorDownload(startDownload, stopDownload);"
+                           value="#{name}">
+                <p:fileDownload value="#{presentationBean.getStreamedContentForFile(name)}"/>
+                <i class="pi pi-download" style="margin-left: 0.5rem;"/>
+            </p:commandLink>
+            <br/>
+        </ui:repeat>
+    </p:tab>
+</ui:composition>

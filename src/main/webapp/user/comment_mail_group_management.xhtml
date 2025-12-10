@@ -1,0 +1,117 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+    <!--@elvariable id="commentMailGroup" type="de.dkfz.esr.kc_dto.comment.CommentMailGroup"-->
+
+    <ui:define name="head">
+
+    </ui:define>
+    <ui:define name="body">
+        <p:card style="display: flow-root;">
+            <p:outputPanel>
+                <h:outputText value="Comment recipient management:" style="font-weight: bold;"/>
+            </p:outputPanel>
+            <br/>
+            <p:outputPanel>
+                <p:dataTable var="commentMailGroup"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{administrationBean.commentMailGroups}"
+                             widgetVar="commentMailGroupTable"
+                             id="pcommentMailGroupTable"
+                             style="min-width: 80rem"
+                             varStatus="status"
+                             emptyMessage="No data found"
+
+                             paginator="true"
+                             rows="25"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                             rowsPerPageTemplate="25,50,100"
+                             pageLinks="5"
+
+                             sortMode="multiple"
+                             allowUnsorting="true"
+
+                             rowKey="#{commentMailGroup.id}"
+                             rowIndexVar="row"
+                >
+                    <p:column headerText="Name" style="width: 15rem"
+                              sortBy="#{commentMailGroup.name}"
+                              filterBy="#{commentMailGroup.name}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{commentMailGroup.name}"/>
+                    </p:column>
+
+                    <p:column headerText="EMail" style="width: 15rem"
+                              sortBy="#{commentMailGroup.email}"
+                              filterBy="#{commentMailGroup.email}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{commentMailGroup.email}"/>
+                    </p:column>
+
+                    <p:column headerText="Color Code" style="width: 15rem"
+                              sortBy="#{commentMailGroup.color_code}"
+                              filterBy="#{commentMailGroup.color_code}"
+                              filterMatchMode="contains"
+                              rendered="#{kcBean.config.eMailService.show_color_code}">
+                        <h:outputText value="#{commentBean.groupLabel(commentMailGroup)}"
+                                      style="background-color: #{commentBean.groupLabel(commentMailGroup)};
+                                      color: #{commentBean.invertColor(commentBean.groupLabel(commentMailGroup))};"
+                                      rendered="#{commentMailGroup.color_code ne null}"/>
+                    </p:column>
+
+                  <p:column style="width: 6rem">
+                        <p:commandLink
+                          actionListener="#{administrationBean.prepareEditCommentMailGroupDialog(commentMailGroup)}"
+                          process="@this"
+                          update="@widgetVar(edit_comment_mail_group_dialog)"
+                          onstart="PF('blockUIWidget').block();">
+                            <p:outputPanel styleClass="buttonApply" style="margin-right: 0.5rem;">
+                                <h:outputText value="Edit"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                        <p:commandLink
+                          actionListener="#{administrationBean.deleteCommentMailGroupDialog(commentMailGroup)}"
+                          process="@this"
+                          update="@widgetVar(commentMailGroupTable)"
+                          onstart="PF('blockUIWidget').block();">
+                            <p:outputPanel styleClass="buttonApply" style="margin-right: 0.5rem;">
+                                <h:outputText value="Delete"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+            </p:outputPanel>
+
+            <p:outputPanel>
+                <p:commandLink
+                        actionListener="#{administrationBean.prepareNewPCommentMailGroupDialog()}"
+                        process="@this"
+                        update="@widgetVar(edit_comment_mail_group_dialog)"
+                        onstart="PF('blockUIWidget').block();">
+                    <p:outputPanel styleClass="buttonApply" style="margin: 0.5rem;">
+                        <h:outputText value="Create new comment recipient"/>
+                    </p:outputPanel>
+                </p:commandLink>
+            </p:outputPanel>
+        </p:card>
+    </ui:define>
+
+</ui:composition>

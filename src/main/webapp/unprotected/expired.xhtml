@@ -1,0 +1,31 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+>
+<head>
+    <title>Session expired</title>
+    <meta http-equiv="refresh" content="0;url=#{request.contextPath}/index.xhtml"/>
+    <link rel="shortcut icon" type="image/x-icon"
+          href="#{request.contextPath}/unprotected/images/kc_favicon.ico"/>
+</head>
+<body>
+<h1>Session expired!</h1>
+<h3>You will be redirected to the login page.</h3>
+<p>
+    <a href="#{request.contextPath}/index.xhtml">Click here if redirect did not work or when you are impatient.</a>.
+</p>
+</body>
+</html>

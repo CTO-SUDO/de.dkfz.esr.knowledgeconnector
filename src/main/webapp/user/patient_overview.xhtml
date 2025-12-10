@@ -1,0 +1,291 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="../components/template.xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <ui:define name="head"/>
+
+    <ui:define name="body">
+        <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                      var="tumorboardStateEnum"/>
+        <!-- type definitions -->
+        <!--@elvariable id="patient" type="de.dkfz.esr.kc_dto.kc_pool.Patient"-->
+        <p:card>
+
+            <h:outputText value="Patients Overview:" style="font-weight: bold;"/>
+
+            <!-- ############ Table PSN ############ -->
+
+            <p:dataTable var="patient"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+
+                         value="#{patientOverviewBean.patientOverview}"
+                         filteredValue="#{patientOverviewBean.filteredPatientOverview}"
+                         widgetVar="patientoverviewtable"
+                         id="patientoverviewtable"
+                         varStatus="status"
+                         emptyMessage="No patients found"
+
+                         paginator="true"
+                         rows="25"
+                         rowIndexVar="row"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                         rowsPerPageTemplate="25,50,100"
+                         pageLinks="5"
+
+                         globalFilterFunction="#{patientOverviewBean.globalFilterFunction}"
+                         rowKey="#{patient.pid}"
+            >
+                <f:facet name="header">
+                    <p:panelGrid columns="2" layout="grid"
+                                 columnClasses="ui-grid-col-6, ui-grid-col-6"
+                                 styleClass="width100per">
+                        <p:outputPanel style="text-align: left" class="poTableCheckbox">
+                            <p:selectBooleanCheckbox value="#{patientOverviewBean.mtbOnly}"
+                                                     itemLabel="Only show patients with tumor boards"
+                                                     onchange="PF('patientoverviewtable').filter()"/>
+                        </p:outputPanel>
+
+                        <p:outputPanel style="text-align: right">
+                            <h:outputText value="Search: " style="color: white !important"/>
+                            <p:inputText id="globalFilter"
+                                         onkeyup="PF('patientoverviewtable').filter()"
+                                         style="width:10rem" placeholder="Enter search term"/>
+                        </p:outputPanel>
+                    </p:panelGrid>
+                </f:facet>
+                <p:column id="pid_column"
+                          headerText="PID"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.pid}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showPid}">
+
+                  <p:commandLink action="#{kcBean.openPatientFromUser(patient.pid)}"
+                                 onstart="PF('blockUIWidget').block();">
+                    <p:outputPanel>
+                     <u><h:outputText value="#{patient.pid}"/></u>
+                    </p:outputPanel>
+                  </p:commandLink>
+                </p:column>
+                <p:column id="patient_status_column"
+                          headerText="Status"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.patient_finished}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showPatientStatus}">
+                    <p:outputPanel id="pres_status">
+                        <p:tag styleClass="p-mr-2" value="Ongoing"
+                               style="font-size: 90%;"
+                               rendered="#{!patient.patient_finished}"
+                        />
+                        <p:tag styleClass="p-mr-2" severity="success" value="Finished"
+                               style="font-size: 90%;"
+                               rendered="#{patient.patient_finished}"
+                        />
+                    </p:outputPanel>
+                </p:column>
+
+                <p:column id="birth_date_column"
+                          headerText="Birthdate"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.birth_date}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showBirth_date}">
+                    <h:outputText
+                            value="#{patient.birth_date}">
+                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column id="gender_column"
+                          headerText="Gender"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.gender}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showGender}">
+                    <h:outputText
+                            style="word-wrap:break-word;"
+                            value="#{patient.gender}"/>
+                </p:column>
+
+                <p:column id="applicant_column"
+                          headerText="Applicant"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.applicant}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showApplicant}">
+                    <h:outputText
+                            style="word-wrap:break-word;"
+                            value="#{patient.applicant}"/>
+                </p:column>
+
+                <p:column id="site_column"
+                          headerText="Site"
+                          style="text-align: left; width: 2rem;"
+                          sortBy="#{patient.site}"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showSite}">
+                    <h:outputText
+                            style="word-wrap:break-word;"
+                            value="#{patient.site}"/>
+                </p:column>
+
+                <p:column id="tumorboards_column"
+                          headerText="Last MTB"
+                          style="text-align: left; width: 4rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showTumorboards}"
+                          sortBy="#{patient.lastTumorboardDate}"
+                          sortOrder="desc"
+                          sortPriority="0">
+
+                    <p:outputPanel rendered="#{patient.tumorboards.size() gt 0}">
+                        <p:tag styleClass="p-mr-2" severity="success" value="Open"
+                               style="font-size: 90%;"
+                               rendered="#{patient.lastTumorboard.state eq tumorboardStateEnum.Open}"
+                        />
+                        <p:tag styleClass="p-mr-2" severity="warning" value="Closed"
+                               style="font-size: 90%;"
+                               rendered="#{patient.lastTumorboard.state eq tumorboardStateEnum.Closed}"
+                        />
+                        <h:outputText value=" ("/>
+                        <h:outputText value="#{patient.lastTumorboard.date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")"/>
+                    </p:outputPanel>
+                    <p:outputPanel rendered="#{patient.tumorboards.size() gt 1}">
+                        <p:commandLink
+                                onclick="PF('blockUIWidget').block();"
+                                update="@widgetVar(po_tumorboards_dialog)"
+                                process="@this"
+                                action="#{patientOverviewBean.prepareTumorboardsDialog(patient.pid, patient.tumorboards)}">
+                            <h:outputText
+                                    value="Show all tumorboards (#{patient.tumorboards.size()})"
+                                    style="text-decoration: underline;"/>
+                        </p:commandLink>
+                    </p:outputPanel>
+                </p:column>
+
+                <p:column id="samples_column"
+                          headerText="Biosamples"
+                          style="text-align: left; width: 6rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showSamples}">
+                    <ui:repeat value="#{patient.samples}" var="sample">
+                            <h:outputText value="#{sample.sample}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+
+                <p:column id="diagnosis_column"
+                          headerText="Diagnosis"
+                          style="text-align: left; width: 20rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showDiagnosis}">
+                    <ui:repeat value="#{patient.diagnosis}" var="dia">
+                        <h:outputText value="#{dia.name}" style="word-wrap:break-word;"/>
+                        <h:outputText value=" (" rendered="#{not empty dia.documentation_date}"/>
+                        <h:outputText value="#{dia.documentation_date}"
+                                      rendered="#{not empty dia.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")" rendered="#{not empty dia.documentation_date}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+
+                <p:column id="morphologies_column"
+                          headerText="Morphologies"
+                          style="text-align: left; width: 15rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showMorphologies}">
+                    <ui:repeat value="#{patient.morphologies}" var="morphology">
+                        <h:outputText value="#{morphology.name}" style="word-wrap:break-word;"/>
+                        <h:outputText value=" ("
+                                      rendered="#{not empty morphology.documentation_date}"/>
+                        <h:outputText id="morphology_date"
+                                      value="#{morphology.documentation_date}"
+                                      rendered="#{not empty morphology.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")"
+                                      rendered="#{not empty morphology.documentation_date}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+
+                <p:column id="lesion_column"
+                          headerText="Lesions"
+                          style="text-align: left; width: 20rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showLesions}">
+                    <ui:repeat value="#{patient.lesions}" var="lesion">
+                        <h:outputText value="#{lesion.name}" style="word-wrap:break-word;"/>
+                        <h:outputText value=" (" rendered="#{not empty lesion.documentation_date}"/>
+                        <h:outputText value="#{lesion.documentation_date}"
+                                      rendered="#{not empty lesion.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")" rendered="#{not empty lesion.documentation_date}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+
+                <p:column id="therapy_column"
+                          headerText="Therapies"
+                          style="text-align: left; width: 20rem;"
+                          rendered="#{patientOverviewBean.patientOverviewColumnFilter.showTherapies}">
+                    <ui:repeat value="#{patient.therapies}" var="therapy">
+                        <h:outputText style="word-wrap:break-word;" value="#{therapy.name}"/>
+                        <h:outputText value=" ("
+                                      rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"/>
+                        <h:outputText
+                                value="#{therapy.therapy_start}"
+                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="-"
+                                      rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"/>
+                        <h:outputText
+                                value="#{therapy.therapy_end}"
+                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")"
+                                      rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"/>
+                        <h:outputText value=" ("
+                                      rendered="#{not empty therapy.therapy_start and empty therapy.therapy_end}"/>
+                        <h:outputText value="#{therapy.therapy_start}"
+                                      rendered="#{not empty therapy.therapy_start and empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")"
+                                      rendered="#{not empty therapy.therapy_start and empty therapy.therapy_end}"/>
+                        <h:outputText value=" ("
+                                      rendered="#{ empty therapy.therapy_start and not empty therapy.therapy_end}"/>
+                        <h:outputText value="#{therapy.therapy_end}"
+                                      rendered="#{ empty therapy.therapy_start and not empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value=")"
+                                      rendered="#{ empty therapy.therapy_start and not empty therapy.therapy_end}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+
+            </p:dataTable>
+
+            <br/>
+
+        </p:card>
+
+    </ui:define>
+</ui:composition>

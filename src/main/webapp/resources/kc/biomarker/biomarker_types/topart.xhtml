@@ -1,0 +1,732 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="biomarker_parent" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="top_art" type="de.dkfz.esr.kc_dto.biomarker.TopArt"-->
+    <!--@elvariable id="is_history" type="java.lang.Boolean"-->
+
+    <ui:param name="top_art" value="#{biomarkerBean.editedBiomarkerType}"/>
+
+    <p:outputPanel id="topart_table">
+
+        <table style="width:100%">
+
+            <p:outputPanel rendered="#{biomarker_entry.edit and top_art ne null}">
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Date: "/>
+                            <p:datePicker value="#{top_art.documentation_date}"
+                                          pattern="dd.MM.yyyy HH:mm:ss"/>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="html_inner_table_td">
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Mutational Signatures"/>
+                                    <br/>
+                                    <h:outputText value="if AC3 present => 1 point"/>
+                                    <br/>
+                                    <h:outputText value="if confidence interval > 0 => 2 points"/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:textEditor
+                                            value="#{top_art.signaturesHTML}"
+                                            styleClass="noBorder fontSize9pt">
+                                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                          <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                          <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                          <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                                        </f:facet>
+                                    </p:textEditor>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText value="Points: "
+                                                      styleClass="aligned_panels_labels"/>
+                                        <p:inputNumber decimalPlaces="0"
+                                                       modifyValueOnWheel="false"
+                                                       thousandSeparator=""
+                                                       placeholder="Unscored"
+                                                       value="#{top_art.signatures_score}">
+                                            <p:ajax event="blur" process="@this"
+                                                    update="@([id$=topart_total_points_panel])"/>
+                                        </p:inputNumber>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Somatic Alterations"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="if at least one but less than all copies affected => 1 point"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="if all copies of a gene affected => 2 points"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="Note: Heterozygous losses on their own are not counted."/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                  <p:textEditor
+                                    value="#{top_art.somaticHTML}"
+                                    styleClass="noBorder fontSize9pt"
+                                    style="word-wrap:break-word;">
+                                    <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                      <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                      <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                      <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                                    </f:facet>
+                                    </p:textEditor></td>
+                            </tr>
+                            <tr>
+                                <td><p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText value="Points: "
+                                                      styleClass="aligned_panels_labels"/>
+                                        <p:inputNumber decimalPlaces="0"
+                                                       modifyValueOnWheel="false"
+                                                       thousandSeparator=""
+                                                       placeholder="Unscored"
+                                                       value="#{top_art.somatic_score}">
+                                            <p:ajax event="blur" process="@this"
+                                                    update="@([id$=topart_total_points_panel])"/>
+                                        </p:inputNumber>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="html_inner_table_td">
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="HRD Scores"/>
+                                    <br/>
+                                    <h:outputText value="if HRD+LST > 10 -> 1 point"/>
+                                    <br/>
+                                    <h:outputText value="if HRD+LST > 20 -> 2 points"/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td><h:outputText value="HRD: "
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td><p:outputPanel
+                                                    id="topart_hrd_input_panel"><p:inputNumber
+                                                    id="hrd_input"
+                                                    decimalPlaces="0"
+                                                    minValue="0"
+                                                    placeholder="Unscored"
+                                                    modifyValueOnWheel="false"
+                                                    thousandSeparator=""
+                                                    rendered="#{top_art.hrd_available}"
+                                                    value="#{top_art.hrd}"/>
+                                                <h:outputText
+                                                        id="hrd_text"
+                                                        rendered="#{!top_art.hrd_available}"
+                                                        value="NA"/> </p:outputPanel>
+                                            </td>
+                                            <td>
+                                                <p:selectBooleanCheckbox
+                                                        value="#{top_art.hrd_available}">
+                                                    <p:ajax event="change" process="@this"
+                                                            update="@this @([id$=topart_hrd_input_panel])"/>
+                                                </p:selectBooleanCheckbox>
+                                                <h:outputText value=" Available"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><h:outputText value="LST: "
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td><p:outputPanel
+                                                    id="topart_lst_input_panel"><p:inputNumber
+                                                    id="lst_input"
+                                                    decimalPlaces="0"
+                                                    minValue="0"
+                                                    placeholder="Unscored"
+                                                    modifyValueOnWheel="false"
+                                                    thousandSeparator=""
+                                                    rendered="#{top_art.lst_available}"
+                                                    value="#{top_art.lst}"/>
+                                                <h:outputText
+                                                        id="lst_text"
+                                                        rendered="#{!top_art.lst_available}"
+                                                        value="NA"/>
+                                            </p:outputPanel>
+                                            </td>
+                                            <td>
+                                                <p:selectBooleanCheckbox
+                                                        value="#{top_art.lst_available}">
+                                                    <p:ajax event="change" process="@this"
+                                                            update="@this @([id$=topart_lst_input_panel])"/>
+                                                </p:selectBooleanCheckbox>
+                                                <h:outputText value=" Available"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><h:outputText value="TAI: "
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td><p:outputPanel
+                                                    id="topart_tai_input_panel"><p:inputNumber
+                                                    id="tai_input"
+                                                    decimalPlaces="0"
+                                                    minValue="0"
+                                                    placeholder="Unscored"
+                                                    modifyValueOnWheel="false"
+                                                    thousandSeparator=""
+                                                    rendered="#{top_art.tai_available}"
+                                                    value="#{top_art.tai}"/>
+                                                <h:outputText
+                                                        id="tai_text"
+                                                        rendered="#{!top_art.tai_available}"
+                                                        value="NA"/>
+                                            </p:outputPanel>
+                                            </td>
+                                            <td>
+                                                <p:selectBooleanCheckbox
+                                                        value="#{top_art.tai_available}">
+                                                    <p:ajax event="change" process="@this"
+                                                            update="@this @([id$=topart_tai_input_panel])"/>
+                                                </p:selectBooleanCheckbox>
+                                                <h:outputText value=" Available"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText value="Points: "
+                                                      styleClass="aligned_panels_labels"/>
+                                        <p:inputNumber decimalPlaces="0" id="hrd_lst_score"
+                                                       modifyValueOnWheel="false"
+                                                       thousandSeparator=""
+                                                       placeholder="Unscored"
+                                                       value="#{top_art.hrd_lst_score}">
+                                            <p:ajax event="blur" process="@this"
+                                                    update="@([id$=topart_total_points_panel])"/>
+                                        </p:inputNumber>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Germline Alterations"/>
+                                    <br/>
+                                    <h:outputText value="if ACMG clas 4/5 hit => 1 point"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="Note: LOH is detected in the tumor and must be counted as a somatic alteration, hence."/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                  <p:textEditor
+                                    value="#{top_art.germlineHTML}"
+                                    styleClass="noBorder fontSize9pt"
+                                    style="word-wrap:break-word;">
+                                    <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                      <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                      <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                      <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                                    </f:facet>
+                                    </p:textEditor>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText value="Points: "
+                                                      styleClass="aligned_panels_labels"/>
+                                        <p:inputNumber decimalPlaces="0" id="germline_score"
+                                                       modifyValueOnWheel="false"
+                                                       thousandSeparator=""
+                                                       placeholder="Unscored"
+                                                       value="#{top_art.germline_score}">
+                                            <p:ajax event="blur" process="@this"
+                                                    update="@([id$=topart_total_points_panel])"/>
+                                        </p:inputNumber>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </p:outputPanel>
+            <p:outputPanel rendered="#{!biomarker_entry.edit}">
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Date: "/>
+                            <h:outputText
+                                    value="#{biomarker_entry.topArt.documentation_date}">
+                                <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                            </h:outputText>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="html_inner_table_td">
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Mutational Signatures"/>
+                                    <br/>
+                                    <h:outputText value="if AC3 present => 1 point"/>
+                                    <br/>
+                                    <h:outputText value="if confidence interval > 0 => 2 points"/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:repeat value="#{biomarker_entry.topArt.signatures}"
+                                              var="signature">
+                                        <h:outputText id="mut_sig_line" value="#{signature}"
+                                                      escape="false"/>
+                                        <br/>
+                                    </p:repeat>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText
+                                                value="Points: #{biomarker_entry.topArt.signatures_score != null ? biomarker_entry.topArt.signatures_score : 'Unscored'}"
+                                                styleClass="aligned_panels_labels"/>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Somatic Alterations"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="if at least one but less than all copies affected => 1 point"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="if all copies of a gene affected => 2 points"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="Note: Heterozygous losses on their own are not counted."/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:repeat
+                                            value="#{biomarker_entry.topArt.somatic}"
+                                            var="somatic">
+                                        <h:outputText escape="false"
+                                                      id="somatic_line"
+                                                      value="#{somatic.replace(',',', ')}"/>
+                                        <br/>
+                                    </p:repeat>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText
+                                                value="Points: #{biomarker_entry.topArt.somatic_score != null ? biomarker_entry.topArt.somatic_score : 'Unscored'}"
+                                                styleClass="aligned_panels_labels"/>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="html_inner_table_td">
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="HRD Scores"/>
+                                    <br/>
+                                    <h:outputText value="if HRD+LST > 10 -> 1 point"/>
+                                    <br/>
+                                    <h:outputText value="if HRD+LST > 20 -> 2 points"/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td><h:outputText value="HRD:"
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td>
+                                                <h:outputText
+                                                        rendered="#{biomarker_entry.topArt.hrd_available}"
+                                                        value="#{biomarker_entry.topArt.hrd}"/>
+                                                <h:outputText
+                                                        rendered="#{!biomarker_entry.topArt.hrd_available}"
+                                                        value="NA"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><h:outputText value="LST:"
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td>
+                                                <h:outputText
+                                                        rendered="#{biomarker_entry.topArt.lst_available}"
+                                                        value="#{biomarker_entry.topArt.lst}"/>
+                                                <h:outputText
+                                                        rendered="#{!biomarker_entry.topArt.lst_available}"
+                                                        value="NA"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><h:outputText value="TAI:"
+                                                              styleClass="aligned_panels_labels"/>
+                                            </td>
+                                            <td>
+                                                <h:outputText
+                                                        rendered="#{biomarker_entry.topArt.tai_available}"
+                                                        value="#{biomarker_entry.topArt.tai}"/>
+                                                <h:outputText
+                                                        rendered="#{!biomarker_entry.topArt.tai_available}"
+                                                        value="NA"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <p:outputPanel styleClass="aligned_panels">
+                                            <h:outputText
+                                                    value="Points: #{biomarker_entry.topArt.hrd_lst_score != null ? biomarker_entry.topArt.hrd_lst_score : 'Unscored'}"
+                                                    styleClass="aligned_panels_labels"/>
+                                        </p:outputPanel>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="html_inner_table">
+                            <tr>
+                                <th class="inner_tableheader">
+                                    <h:outputText value="Germline Alterations"/>
+                                    <br/>
+                                    <h:outputText value="if ACMG clas 4/5 hit => 1 point"/>
+                                    <br/>
+                                    <h:outputText
+                                            value="Note: LOH is detected in the tumor and must be counted as a somatic alteration, hence."/>
+                                </th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:repeat value="#{biomarker_entry.topArt.germline}"
+                                              var="germline">
+                                        <h:outputText escape="false"
+                                                      value="#{germline.replace(',',', ')}"/>
+                                        <br/>
+                                    </p:repeat>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p:divider/>
+                                    <p:outputPanel styleClass="aligned_panels">
+                                        <h:outputText
+                                                value="Points: #{biomarker_entry.topArt.germline_score != null ? biomarker_entry.topArt.germline_score : 'Unscored'}"
+                                                styleClass="aligned_panels_labels"/>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </p:outputPanel>
+
+            <tr>
+                <td>
+                    <p:divider/>
+                    <p:outputPanel styleClass="aligned_panels" id="topart_total_points_panel">
+                        <h:outputText styleClass="aligned_panels_labels"
+                                      value="Total Points: #{biomarker_entry.topArt.getTotalScore()}"/>
+                    </p:outputPanel>
+                    <p:divider/>
+                </td>
+            </tr>
+
+            <tr>
+                <p:outputPanel rendered="#{!biomarker_entry.edit}">
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText
+                                    styleClass="aligned_panels_labels"
+                                    value="#{biomarker_entry.message_type.toString()}: "
+                                    rendered="#{biomarker_entry.message_type ne null}"/>
+                            <h:outputText value="#{biomarker_entry.message_text}"
+                                          rendered="#{biomarker_entry.message_type ne null}"/>
+                        </p:outputPanel>
+                    </td>
+                </p:outputPanel>
+                <p:outputPanel rendered="#{biomarker_entry.edit}">
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels"
+                                          value="Type: "/> <p:selectOneMenu
+                                value="#{biomarker_entry.message_type}" editable="false">
+                            <f:selectItems value="#{biomarkerBean.getBiomarkerMessageTypeEnums()}"
+                                           var="value"
+                                           itemValue="#{value}" itemLabel="#{value.toString()}"/>
+                            <f:selectItem value="#{null}" itemValue="#{null}"
+                                          itemLabel="Select a type"/>
+                        </p:selectOneMenu>
+                            <p:inputText value="#{biomarker_entry.message_text}"/>
+                        </p:outputPanel>
+                    </td>
+                </p:outputPanel>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <p:outputPanel styleClass="aligned_panels"><h:outputText
+                            styleClass="aligned_panels_labels" value="Comment: "
+                            rendered="#{(biomarker_entry.comment ne null and not empty biomarker_entry.comment)  or biomarker_entry.edit}"/>
+                        <h:outputText value="#{biomarker_entry.comment}"
+                                      rendered="#{biomarker_entry.comment ne null and not empty biomarker_entry.comment and !biomarker_entry.edit}"
+                                      escape="false"/>
+                      <p:textEditor value="#{biomarker_entry.comment}"
+                                    styleClass="noBorder fontSize9pt"
+                                    style="word-wrap:break-word;"
+                                    placeholder="Enter a Comment..."
+                                    rendered="#{biomarker_entry.edit}">
+                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                          <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                          <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                          <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                        </f:facet>
+                        </p:textEditor></p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Set unvalid by "
+                                      rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq false}"/>
+                        <h:outputText styleClass="aligned_panels_labels" value="Set valid by "
+                                      rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq true}"/>
+                        <h:outputText value="#{biomarker_entry.validation_user}"
+                                      rendered="#{biomarker_entry.validated ne null}"/></p:outputPanel>
+                </td>
+            </tr>
+            <p:outputPanel>
+                <tr>
+                    <td>
+                        <p:outputPanel rendered="#{!is_history}">
+                            <p:commandLink
+                              style="float: right;"
+                              action="#{biomarkerBean.editBiomarker(biomarker_entry)}"
+                              process="@form"
+                              update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=buttonbar])"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('blockUIWidget').unblock();"
+                              rendered="#{!biomarker_entry.edit}">
+                                <h:outputText value="Edit" styleClass="buttonApply"/>
+                            </p:commandLink>
+                            <p:commandLink
+                              style="float: right;"
+                              action="#{biomarkerBean.saveBiomarker(biomarker_entry, top_art, userBean.username)}"
+                              process="@([id$=topart_table]) @([id$=buttonbar])"
+                              update="@form"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('blockUIWidget').unblock();"
+                              rendered="#{biomarker_entry.edit}">
+                                <h:outputText value="Save" styleClass="buttonApply"/>
+                            </p:commandLink>
+                        </p:outputPanel>
+                        <p:outputPanel rendered="#{is_history}">
+                            <tr>
+                                <td colspan="2">
+                                    <p:outputPanel>
+                                        <p:commandLink
+                                          style="float: right;"
+                                          action="#{biomarkerBean.restoreBiomarker(biomarker_entry, biomarker_parent)}"
+                                          process="@form"
+                                          update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=buttonbar])"
+                                          onclick="PF('blockUIWidget').block();"
+                                          oncomplete="PF('blockUIWidget').unblock();"
+                                          rendered="#{!biomarker_entry.edit and biomarker_parent != null}">
+                                            <h:outputText value="Restore" styleClass="buttonApply"/>
+                                        </p:commandLink>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+            </p:outputPanel>
+        </table>
+    </p:outputPanel>
+</ui:composition>

@@ -1,0 +1,1887 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.selenium.SeIbmEnum"
+                  var="ibmEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerStateEnum"
+                  var="biomarkerStateEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerMessageTypeEnum"
+                  var="biomarkerMessageTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                  var="biomarkerDataTypeEnum"/>
+    <p:importEnum type="java.math.RoundingMode"
+                  var="RoundingMode"/>
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="score_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="quality_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="additional_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="sarc" type="de.dkfz.esr.kc_dto.kc_pool.MethylationClassifier"-->
+    <!--@elvariable id="bm_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="mut_sig" type="de.dkfz.esr.kc_dto.kc_pool.MutSig"-->
+
+    <p:card id="bms_tab_details_card" style="margin-top: 3rem;">
+        <p:outputPanel>
+            <p:accordionPanel widgetVar="biomarkerAccordionPanelDetails"
+                              activeIndex="0" id="biomarkerAccordionPanelDetails" multiple="true">
+                <p:tab title="Details">
+                    <!-- PURITY -->
+                    <p:outputPanel
+                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.PURITY}">
+
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td><h:outputText styleClass="bold " value="Purity: "/>
+                                </td>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  id="purity_value"
+                                                  rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).notAvailable}"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).integerValue} %"/>
+                                    <h:outputText styleClass="bold "
+                                                  id="purity_value_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                                <td>
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning.booleanValue() eq false}"
+                                             styleClass="p-mr-2" severity="warning"
+                                    />
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning.booleanValue() eq true}"
+                                             styleClass="p-mr-2" severity="danger"
+                                    />
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning ne null
+                                                  and (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_comment
+                                                  )
+                                                  }"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_text}"/>
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning ne null
+                                                  and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_comment
+                                                  }"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_text} (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PURITY).warning_comment})"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- PLOIDY -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.PLOIDY}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Ploidy: "/>
+                                </td>
+                                <td>
+                                    <h:outputText
+                                            styleClass="bold  #{ibmEnum.VALUE_PLOIDY.toString()}"
+                                            id="ploidy_value"
+                                            rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).integerValue}"/>
+                                    <h:outputText styleClass="bold  #{ibmEnum.VALUE_NA.toString()}"
+                                                  id="ploidy_value_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                                <td>
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning.booleanValue() eq false}"
+                                             styleClass="p-mr-2" severity="warning"
+                                    />
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning.booleanValue() eq true}"
+                                             styleClass="p-mr-2" severity="danger"
+                                    />
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning ne null and (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment
+                                                  )}"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_text}"/>
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment}"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_text}
+                                                   (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment})"/>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- ENTITY -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.ENTITY}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Entity: "/>
+                                </td>
+                                <td>
+                                    <h:outputText styleClass="" id="entity_value"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.ENTITY).stringValue}"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- QUALITY -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.QUALITY}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="RNA Quality: "/>
+                                </td>
+                                <td>
+                                    <h:outputText id="qualityvalue"
+                                                  rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).notAvailable}"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).stringValue}"/>
+                                    <h:outputText id="qualityvalue_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                                <td>
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning.booleanValue() eq false}"
+                                             styleClass="p-mr-2" severity="warning"
+                                    />
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning.booleanValue() eq true}"
+                                             styleClass="p-mr-2" severity="danger"
+                                    />
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning ne null}"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.QUALITY).warning_text}"/>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- Additional Information -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.INFO}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Additional Information: "/>
+                                </td>
+                                <td>
+                                    <h:outputText styleClass=""
+                                                  id="additional_infomration_value"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.INFO).stringValue}"
+                                                  escape="false"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- MLOAD (Mutational Load of the tumor) -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.TMB}">
+
+                        <!-- snv/indel table -->
+                        <p:dataTable id="snvindel" var="mloadBiomarker"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 100%;">
+                            <p:column headerText="SNV">
+                                <h:outputText
+                                        id="mload_snv_value"
+                                        rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).integerValue}"/>
+                                <h:outputText
+                                        id="mload_snv_value_na"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                                        value="NA"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg.indel}">
+                                <h:outputText
+                                        id="mload_indel_value"
+                                        rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.INDELS).integerValue}"/>
+                                <h:outputText
+                                        id="mload_indel_value_na"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}"
+                                        value="NA"/>
+                            </p:column>
+
+                            <p:column
+                                    headerText="Tumor Mutational Burden (Nonsynonymous SNVs/Indels per MB)">
+                                <h:outputText
+                                        id="tmb_value"
+                                        rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"/>
+                                <h:outputText
+                                        id="tmb_na"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                                        value="NA"/>
+                            </p:column>
+                        </p:dataTable>
+
+                        <br/>
+
+                        <!--Range Graphic-->
+                        <p:outputPanel id="grafics"
+                                       rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue ne null
+                                                and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue ne null}"
+                                       styleClass="rangeStyle">
+                            <div class="ui-g">
+                                <div class="ui-g-12 ui-md-12 ui-lg-11 ui-g-nopad">
+                                    <h:outputText id="valueRange"
+                                                  value="TMB (0.0-#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue})"
+                                                  style="font-weight: bold;"/>
+
+                                    <p:outputPanel style="margin-top: 1%;">
+
+                                        <p:outputPanel style="float: left; width: 5%;">
+                                            <h:outputText id="sliderOutput"
+                                                          value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"
+                                                          styleClass="sliderOutput"/>
+                                            <h:inputHidden id="slider"
+                                                           value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"/>
+                                            <h:inputHidden id="overSlider"
+                                                           value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"/>
+                                        </p:outputPanel>
+
+                                        <p:outputPanel
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         le integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                                styleClass="sliderStyle"
+                                                style="float: left; width: 95%;">
+                                            <p:slider
+                                                    maxValue="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                                    minValue="0" for="slider"
+                                                    disabled="true"
+                                                    display="sliderOutput"/>
+                                        </p:outputPanel>
+
+                                        <p:outputPanel
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         gt integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                                styleClass="sliderStyle"
+                                                style="float: left; width: 95%;">
+                                            <p:slider
+                                                    maxValue="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                                    minValue="0" disabled="true"
+                                                    for="overSlider"/>
+                                        </p:outputPanel>
+
+                                    </p:outputPanel>
+
+                                </div>
+
+                                <div class="ui-g-12 ui-md-12 ui-lg-1 ui-g-nopad"
+                                     style="margin-top: -3.5rem;">
+                                    <h:panelGroup
+                                            rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().isMLoadInRange()}">
+                                        <i class="pi pi pi-caret-down"/>
+                                    </h:panelGroup>
+                                </div>
+
+                            </div>
+                        </p:outputPanel>
+
+                        <p:outputPanel styleClass="clear"/>
+
+                        <br/>
+
+                    </p:outputPanel>
+                    <!-- HRD/LST/TAI -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.HRD_LST_TAI}">
+                        <p:outputPanel>
+                            <table class="tableNoBorderIB">
+                                <tr>
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      value="HRD: "/>
+                                    </td>
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      id="hrd_value"
+                                                      rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                                      value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                                        <h:outputText styleClass="bold "
+                                                      id="hrd_value_na"
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                                      value="NA"/>
+                                    </td>
+                                    <td>
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning.booleanValue() eq false}"
+                                                 styleClass="p-mr-2" severity="warning"
+                                        />
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning.booleanValue() eq true}"
+                                                 styleClass="p-mr-2" severity="danger"
+                                        />
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning ne null and  (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_comment
+                                                  )}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_text}"/>
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_comment}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_text} (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).warning_comment})"/>
+
+                                    </td>
+                                </tr>
+                                <tr>
+
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      value="LST: "/>
+                                    </td>
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      id="lst_value"
+                                                      rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                                      value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                                        <h:outputText styleClass="bold "
+                                                      id="lst_value_na"
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                                      value="NA"/>
+                                    </td>
+                                    <td>
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning.booleanValue() eq false}"
+                                                 styleClass="p-mr-2" severity="warning"
+                                        />
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning.booleanValue() eq true}"
+                                                 styleClass="p-mr-2" severity="danger"
+                                        />
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning ne null and  (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_comment
+                                                  )}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_text}"/>
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_comment}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_text} (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).warning_comment})"/>
+
+                                    </td>
+                                </tr>
+                                <tr>
+
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      value="TAI: "/>
+                                    </td>
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      id="tai_value"
+                                                      rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                                      value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                                        <h:outputText styleClass="bold "
+                                                      id="tai_value_na"
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                                      value="NA"/>
+                                    </td>
+                                    <td>
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning.booleanValue() eq false}"
+                                                 styleClass="p-mr-2" severity="warning"
+                                        />
+                                        <p:badge value="!"
+                                                 rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning.booleanValue() eq true}"
+                                                 styleClass="p-mr-2" severity="danger"
+                                        />
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning ne null and  (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_comment
+                                                  )}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_text}"/>
+                                        <h:outputText styleClass="bold "
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_comment}"
+                                                      value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_text} (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).warning_comment})"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </p:outputPanel>
+                    </p:outputPanel>
+                    <!-- MSI -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.MSI}">
+
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="MSIsensor: "/>
+                                </td>
+                                <td>
+                                    <h:outputText styleClass="" id="msi_value"
+                                                  rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).floatValue}"/>
+                                    <h:outputText styleClass="" id="msi_value_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                                <td>
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning.booleanValue() eq false}"
+                                             styleClass="p-mr-2" severity="warning"
+                                    />
+                                    <p:badge value="!"
+                                             rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning.booleanValue() eq true}"
+                                             styleClass="p-mr-2" severity="danger"
+                                    />
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning ne null and  (integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_comment eq null
+                                                  or empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_comment
+                                                  )}"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_text}"/>
+                                    <h:outputText styleClass="bold "
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning ne null and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_comment ne null
+                                                  and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_comment}"
+                                                  value=" #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_text} (#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MSI).warning_comment})"/>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- TOPART -->
+                    <p:outputPanel id="topArt"
+                                   styleClass="paddingBox"
+                                   rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.TOPART}">
+
+                        <!-- Box 1 - Mutational Signatures table-->
+                        <p:dataTable var="q3"
+                                     id="mut_sig_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 49%; float: left; margin-right: 2%;">
+                            <f:facet name="header">
+                                <h:outputText value="Mutational Signatures"/>
+                                <br/>
+                                <h:outputText value="if AC3 present => 1 point"/>
+                                <br/>
+                                <h:outputText value="if confidence interval > 0 => 2 points"/>
+                            </f:facet>
+
+                            <p:column>
+                                <p:repeat id="topart_mut_sig_content"
+                                          value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIGS).arrayValue}"
+                                          var="signature">
+                                    <h:outputText id="mut_sig_line" value="#{signature}"
+                                                  escape="false"/>
+                                    <br/>
+                                </p:repeat>
+
+                                <p:divider/>
+
+                                <p:outputPanel>
+                                    <p:panelGrid columns="2" layout="grid"
+                                                 columnClasses="ui-grid-col-2, ui-grid-col-10"
+                                                 styleClass="width100per">
+                                        <h:outputText styleClass="bold "
+                                                      value="Points: "/>
+                                        <h:outputText
+                                                id="mut_sig_points"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue ne null}"
+                                                value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue}"/>
+                                        <h:outputText
+                                                id="mut_sig_points_unscored"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue eq null}"
+                                                value="Unscored"/>
+                                    </p:panelGrid>
+                                </p:outputPanel>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 2 - Somatic Alterations table-->
+                        <p:dataTable var="q4"
+                                     id="somatic_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 49%; float: left;">
+                            <f:facet name="header">
+                                <h:outputText value="Somatic Alterations"/>
+                                <br/>
+                                <h:outputText
+                                        value="if at least one but less than all copies affected => 1 point"/>
+                                <br/>
+                                <h:outputText
+                                        value="if all copies of a gene affected => 2 points"/>
+                                <br/>
+                                <h:outputText
+                                        value="Note: Heterozygous losses on their own are not counted."/>
+                            </f:facet>
+                            <p:column>
+                                <p:repeat
+                                        id="somatic_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SOMATIC).arrayValue}"
+                                        var="somatic">
+                                    <h:outputText escape="false"
+                                                  id="somatic_line"
+                                                  value="#{somatic.replace(',',', ')}"/>
+                                    <br/>
+                                </p:repeat>
+
+                                <p:divider/>
+
+                                <p:outputPanel>
+                                    <p:panelGrid columns="2" layout="grid"
+                                                 columnClasses="ui-grid-col-2, ui-grid-col-10"
+                                                 styleClass="width100per">
+                                        <h:outputText styleClass="bold "
+                                                      value="Points: "/>
+                                        <h:outputText
+                                                id="somatic_points"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue ne null}"
+                                                value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue}"/>
+                                        <h:outputText
+                                                id="somatic_unscored"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue eq null}"
+                                                value="Unscored"/>
+                                    </p:panelGrid>
+                                </p:outputPanel>
+                            </p:column>
+                        </p:dataTable>
+                        <p:outputPanel styleClass="clear"/>
+                        <br/>
+
+                        <!-- Box 3 - HRD Scores table-->
+                        <p:dataTable var="q5"
+                                     id="hrd_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 49%; float: left; margin-right: 2%;">
+                            <f:facet name="header">
+                                <h:outputText value="HRD Scores"/>
+                                <br/>
+                                <h:outputText value="if HRD+LST > 10 -> 1 point"/>
+                                <br/>
+                                <h:outputText value="if HRD+LST > 20 -> 2 points"/>
+                            </f:facet>
+                            <p:column>
+                                <p:panelGrid columns="2" layout="grid"
+                                             columnClasses="ui-grid-col-2, ui-grid-col-10"
+                                             styleClass="width100per">
+                                    <h:outputText value="HRD: "/>
+                                    <h:outputText
+                                            id="hrd_table_hrd_value"
+                                            rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                                    <h:outputText
+                                            id="hrd_table_hrd_value_na"
+                                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                            value="NA"/>
+
+                                    <h:outputText value="LST: "/>
+                                    <h:outputText
+                                            id="hrd_table_lst_value"
+                                            rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                                    <h:outputText
+                                            id="hrd_table_lst_value_na"
+                                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                            value="NA"/>
+
+                                    <h:outputText value="TAI: "/>
+                                    <h:outputText
+                                            id="hrd_table_tai_value"
+                                            rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                                    <h:outputText
+                                            id="hrd_table_tai_value_na"
+                                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                            value="NA"/>
+                                </p:panelGrid>
+
+                                <p:divider/>
+
+                                <p:outputPanel>
+                                    <p:panelGrid columns="2" layout="grid"
+                                                 columnClasses="ui-grid-col-2, ui-grid-col-10"
+                                                 styleClass="width100per">
+                                        <h:outputText styleClass="bold "
+                                                      value="Points: "/>
+                                        <h:outputText
+                                                id="hrd_points"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue ne null}"
+                                                value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue}"/>
+                                        <h:outputText
+                                                id="hrd_unscored"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue eq null}"
+                                                value="Unscored"/>
+                                    </p:panelGrid>
+                                </p:outputPanel>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 4 - Germline Alterations table-->
+                        <p:dataTable var="q6"
+                                     id="germline_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 49%; float: left;">
+                            <f:facet name="header">
+                                <h:outputText value="Germline Alterations"/>
+                                <br/>
+                                <h:outputText value="if ACMG clas 4/5 hit => 1 point"/>
+                                <br/>
+                                <h:outputText
+                                        value="Note: LOH is detected in the tumor and must be counted as a somatic alteration, hence."/>
+                            </f:facet>
+                            <p:column>
+                                <p:repeat
+                                        id="germline_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.GERMLINE).arrayValue}"
+                                        var="germline">
+                                    <h:outputText escape="false"
+                                                  id="germline_line"
+                                                  value="#{germline.replace(',',', ')}"/>
+                                    <br/>
+                                </p:repeat>
+
+                                <p:divider/>
+
+                                <p:outputPanel>
+                                    <p:panelGrid columns="2" layout="grid"
+                                                 columnClasses="ui-grid-col-2, ui-grid-col-10"
+                                                 styleClass="width100per">
+                                        <h:outputText styleClass="bold "
+                                                      value="Points: "/>
+                                        <h:outputText
+                                                id="germline_points"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue ne null}"
+                                                value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue}"/>
+                                        <h:outputText
+                                                id="germline_unscored"
+                                                rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue eq null}"
+                                                value="Unscored"/>
+                                    </p:panelGrid>
+                                </p:outputPanel>
+                            </p:column>
+                        </p:dataTable>
+                        <p:outputPanel styleClass="clear"/>
+                        <br/>
+                    </p:outputPanel>
+                    <p:outputPanel id="topArt2"
+                                   styleClass="backgroundScore"
+                                   rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.TOPART}">
+                        <!-- Score Points -->
+                        <p:outputPanel>
+                            <table class="tableIB">
+                                <tr>
+                                    <td>
+                                        <h:outputText styleClass="bold "
+                                                      value="Total score: "/>
+                                    </td>
+                                    <td style="width: 100%;">
+                                        <h:outputText id="TopArtScore"
+                                                      rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().isP_Tag()}"
+                                                      value="#{integratedBiomarkerBean.getSelectedBiomarker().totalTopArtScore()}"/>
+                                        <h:outputText id="TopArtScore2"
+                                                      rendered="#{integratedBiomarkerBean.getSelectedBiomarker().isP_Tag()}"
+                                                      value="#{integratedBiomarkerBean.getSelectedBiomarker().totalTopArtScore()} P"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </p:outputPanel>
+                        <br/>
+                    </p:outputPanel>
+                    <!-- Altscore -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.ALTSCORE}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="ALT-Score: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass="bold "
+                                                  id="altscore_value"
+                                                  rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.ALTSCORE).floatValue}"/>
+                                    <h:outputText styleClass="bold "
+                                                  id="altscore_value_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Telomere Content Ratio (log2): "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass="bold "
+                                                  id="telomere_value"
+                                                  rendered="#{!integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).floatValue}"/>
+                                    <h:outputText styleClass="bold "
+                                                  id="telomere_value_na"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}"
+                                                  value="NA"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- BASKETS -->
+                    <p:outputPanel id="basket" styleClass="ibStyle"
+                                   style="padding-bottom: 3.5rem;"
+                                   rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.BASKET}">
+                        <!-- Box 1 - MTOR -->
+                        <p:dataTable var="bimarker"
+                                     id="mtor_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="PI3K-AKT-mTOR">
+                                <ui:repeat
+                                        id="mtor_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue}"
+                                        var="mtor"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MTOR) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue }">
+                                    <h:outputText rendered="#{not empty mtor}"
+                                                  id="mtor_line"
+                                                  escape="false" value="#{mtor}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 3 - RTK -->
+                        <p:dataTable var="bimarker"
+                                     id="rtk_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="Tyrosine Kinase">
+                                <ui:repeat
+                                        id="rtk_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}"
+                                        var="rtk"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RTK) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}">
+                                    <h:outputText rendered="#{not empty rtk}" escape="false"
+                                                  id="rtk_line"
+                                                  value="#{rtk}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 4 - RAS -->
+                        <p:dataTable var="bimarker"
+                                     id="ras_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="RAF-MEK-ERK">
+                                <ui:repeat
+                                        id="ras_table"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}"
+                                        var="ras"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RAS) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}">
+                                    <h:outputText rendered="#{not empty ras}" escape="false"
+                                                  id="ras_line"
+                                                  value="#{ras}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 2 - DNAREPAIR -->
+                        <p:dataTable var="bimarker"
+                                     id="ddr_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%;  float: left;">
+                            <p:column headerText="DNA Damage Response">
+                                <ui:repeat
+                                        id="ddr_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}"
+                                        var="dnarepair"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DNAREPAIR) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}">
+                                    <h:outputText rendered="#{not empty dnarepair}"
+                                                  escape="false" id="ddr_line"
+                                                  value="#{dnarepair}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <p:outputPanel styleClass="clear"/>
+                        <br/>
+
+                        <!-- Box 5 - Developmental -->
+                        <p:dataTable var="bimarker"
+                                     id="dev_pathways_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="Developmental Pathways">
+                                <ui:repeat
+                                        id="dev_pathways_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}"
+                                        var="developmental"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DEVELOP) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}">
+                                    <h:outputText rendered="#{not empty developmental}"
+                                                  escape="false"
+                                                  id="dev_pathways_line"
+                                                  value="#{developmental}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 6 - Immotherapy -->
+                        <p:dataTable var="bimarker"
+                                     id="immunotherapy_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="Immunotherapy">
+                                <ui:repeat
+                                        id="immunotherapy_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}"
+                                        var="immunotherapy"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}">
+                                    <h:outputText rendered="#{not empty immunotherapy}"
+                                                  id="immunotherapy_line"
+                                                  escape="false"
+                                                  value="#{immunotherapy}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 7 - Cell Cycle -->
+                        <p:dataTable var="bimarker"
+                                     id="cell_cycle_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; margin-right: 2%; float: left;">
+                            <p:column headerText="Cell Cycle">
+                                <ui:repeat
+                                        id="cell_cycle_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}"
+                                        var="cellcycle"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CELLCYCLE) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}">
+                                    <h:outputText rendered="#{not empty cellcycle}"
+                                                  escape="false"
+                                                  id="cell_cycle_line"
+                                                  value="#{cellcycle}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Box 8 - Other -->
+                        <p:dataTable var="bimarker"
+                                     id="other_table"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker()}"
+                                     style="width: 23.5%; float: left;">
+                            <p:column headerText="Other">
+                                <ui:repeat
+                                        id="other_content"
+                                        value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}"
+                                        var="other"
+                                        rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.OTHER) ne null and not empty integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}">
+                                    <h:outputText rendered="#{not empty other}"
+                                                  escape="false"
+                                                  id="other_line"
+                                                  value="#{other}"/>
+                                    <br/>
+                                </ui:repeat>
+                            </p:column>
+                        </p:dataTable>
+
+                        <p:outputPanel styleClass="clear"/>
+                        <br/>
+                    </p:outputPanel>
+                    <!-- MUTSIGS (Mutational Signatures output) -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.MUT_SIGNATURES}">
+
+                        <p:outputPanel
+                                rendered="#{not empty integratedBiomarkerBean.getSelectedBiomarker().biosample_id and integratedBiomarkerBean.useRServer()}">
+                            <iframe src="#{integratedBiomarkerBean.getMutSigLink(integratedBiomarkerBean.getSelectedBiomarker().biosample_id)}"
+                                    style="width: 100%; height: 900px; border: 1px solid #304f86;"></iframe>
+                        </p:outputPanel>
+                        <p:outputPanel
+                                rendered="#{not empty integratedBiomarkerBean.getSelectedBiomarker().biosample_id and integratedBiomarkerBean.useRServer()}">
+
+                            <p class="p-m-0">
+                                <b> If the Mutational Signatures are not displayed correctly, please click here: </b>
+                            </p>
+
+                            <a
+                                    href="#{integratedBiomarkerBean.getMutSigLink(integratedBiomarkerBean.getSelectedBiomarker().biosample_id)}"
+                                    target="_blank"
+                                    style="color: #23527c; text-decoration: underline;"><p:outputPanel
+                                    style="color: white; background-color: #4f4f4f; width: 118px; padding: 6px; text-align: center; text-align: -moz-center; text-align: -webkit-center; border-radius: 4px;">
+                                <h:outputText id="mut_sig_btn" value="Open in new tab"/>
+                            </p:outputPanel></a>
+
+                            <br/>
+
+                        </p:outputPanel>
+                    </p:outputPanel>
+                    <!-- MUTSIG (Mutational Signature output) -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.MUT_SIGNATURE}">
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Mutational Signature: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass=""
+                                                  id="mut_sig_output"
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIG_FULL).stringValue}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Confidence Intervall: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass=""
+                                                  value="[#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CONFIDENCE_START).integerValue} , #{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CONFIDENCE_END).integerValue}]"/>
+                                    <h:outputText styleClass=""
+                                                  value=" (CI includes 0)"
+                                                  style="color: orange"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CONFIDENCE_START).integerValue le 0
+                                                                                                                    or integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.CONFIDENCE_END).integerValue le 0}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Number of SNVs used for signature analysis: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass=""
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).integerValue}"/>
+                                    <h:outputText styleClass=""
+                                                  value=" (Sufficient number of SNVs)"
+                                                  style="color: green"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).floatValue ge 50}"/>
+                                    <h:outputText styleClass=""
+                                                  value=" (Borderline sufficient number of SNVs)"
+                                                  style="color: orange"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).floatValue ge 25 and integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).floatValue lt 50}"/>
+                                    <h:outputText styleClass=""
+                                                  value=" (Insufficient number of SNVs)"
+                                                  style="color: red"
+                                                  rendered="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SNVS).floatValue lt 25}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Samples: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass=""
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SAMPLES).arrayValueAsCommaSeparatedString}"/>
+                                    <h:outputText styleClass=""
+                                                  value=" (Signature disappears with artefacts)"
+                                                  style="color: orange"
+                                                  rendered="#{integratedBiomarkerBean.checkMutSigSamples(integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SAMPLES).arrayValue, integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SEQUENCING).stringValue)}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Sequencing: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass=""
+                                                  value="#{integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.SEQUENCING).stringValue}"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <p:dataTable var="mut_sig"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getMutSigs(integratedBiomarkerBean.pid,
+                    integratedBiomarkerBean.getSelectedBiomarker().biosample_id,integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.MUT_SIG).stringValue)}"
+                                     widgetVar="mutSigDataTable"
+                                     id="mut_sig_data_table"
+                                     varStatus="status"
+                                     emptyMessage="No data found"
+                                     paginator="true"
+                                     rows="10"
+                                     rowIndexVar="row"
+                                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                                     rowsPerPageTemplate="10,25,50"
+                                     pageLinks="5">
+
+                            <p:column headerText="Sample">
+                                <h:outputText value="#{mut_sig.mutational_signature_sample}"/>
+                            </p:column>
+
+                            <p:column headerText="Exposure">
+                                <h:outputText
+                                  value="#{mut_sig.exposure.setScale(2,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Lower Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.lower_boarder.setScale(2,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Upper Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.upper_boarder.setScale(2,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Relative Lower Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.relative_lower_border.setScale(4,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Relative Upper Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.relative_upper_boarder.setScale(4,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Normalised Exposure">
+                                <h:outputText
+                                  value="#{mut_sig.normalised_exposure.setScale(4,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Normalised Lower Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.normalised_lower_boarder.setScale(4,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                            <p:column headerText="Normalised Upper Boarder">
+                                <h:outputText
+                                  value="#{mut_sig.normalised_upper_boarder.setScale(4,RoundingMode.HALF_UP)}"/>
+                            </p:column>
+
+                        </p:dataTable>
+                    </p:outputPanel>
+                    <!-- CNV plots -->
+                    <p:outputPanel
+                      rendered="#{
+                            (integratedBiomarkerBean.getSelectedBiomarker().type eq IBMTypeEnum.HRD_LST_TAI or integratedBiomarkerBean.getSelectedBiomarker().type eq IBMTypeEnum.CNV)
+                            and
+                            (integratedBiomarkerBean.existCNVImage(integratedBiomarkerBean.getSelectedBiomarker().biosample_id)
+                            or integratedBiomarkerBean.existCNVBafImage(integratedBiomarkerBean.getSelectedBiomarker().biosample_id))}">
+                        <p:graphicImage value="#{integratedBiomarkerBean.cnvImage}"
+                                        cache="FALSE"
+                                        style="width: 100%;"
+                                        rendered="#{integratedBiomarkerBean.existCNVImage(integratedBiomarkerBean.getSelectedBiomarker().biosample_id)}">
+                            <f:param name="cnv_sample_id"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker().biosample_id}"/></p:graphicImage>
+                        <br/>
+                        <p:graphicImage value="#{integratedBiomarkerBean.cnvBafImage}"
+                                        cache="FALSE"
+                                        style="width: 100%;"
+                                        rendered="#{integratedBiomarkerBean.existCNVBafImage(integratedBiomarkerBean.getSelectedBiomarker().biosample_id)}">
+                            <f:param name="cnv_sample_id"
+                                     value="#{integratedBiomarkerBean.getSelectedBiomarker().biosample_id}"/></p:graphicImage>
+                    </p:outputPanel>
+                    <!-- Methylation Score -->
+                    <p:outputPanel
+                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type eq IBMTypeEnum.METHYLATION_SCORE}">
+
+                        <table class="tableNoBorderIB">
+                            <tr>
+                                <td>
+                                    <h:outputText styleClass="bold "
+                                                  value="Cut-Off: "/>
+                                </td>
+                                <td style="width: 100%;">
+                                    <h:outputText styleClass="bold "
+                                                  value="#{integratedBiomarkerBean.getMethylationClassifier(integratedBiomarkerBean.pid,
+                   integratedBiomarkerBean.getSelectedBiomarker().biosample_id,integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.METHYLATION_PIPELINE).stringValue,
+                   integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.METHYLATION_VERSION).stringValue ).get(0).cut_off}"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p:dataTable var="sarc"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     value="#{integratedBiomarkerBean.getMethylationClassifier(integratedBiomarkerBean.pid,
+                    integratedBiomarkerBean.getSelectedBiomarker().biosample_id,integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.METHYLATION_PIPELINE).stringValue,
+                   integratedBiomarkerBean.getSelectedBiomarker().getEntryByType(IBMEntryTypeEnum.METHYLATION_VERSION).stringValue )}"
+                                     widgetVar="sarcMethClassDataTable"
+                                     id="sarc_meth_class_table"
+                                     varStatus="status"
+                                     emptyMessage="No data found"
+                                     paginator="true"
+                                     rows="10"
+                                     rowIndexVar="row"
+                                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                                     rowsPerPageTemplate="10,25,50"
+                                     pageLinks="5"
+                                     rowKey="#{sarc.prediction}">
+
+                            <p:column headerText="Prediction" style="width: 10%;"
+                                      sortBy="#{sarc.prediction}" sortPriority="2"
+                                      sortOrder="asc" groupRow="true"
+                                      filterBy="#{sarc.prediction}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{sarc.prediction}"
+                                              rendered="#{sarc.probability ge sarc.cut_off}"
+                                              style="font-weight:bold"/>
+                                <h:outputText value="#{sarc.prediction}"
+                                              rendered="#{sarc.probability lt sarc.cut_off}"/>
+                            </p:column>
+
+                            <p:column headerText="Probability" style="width: 10%;"
+                                      sortBy="#{sarc.probability}" sortPriority="1"
+                                      sortOrder="desc" groupRow="true">
+                                <h:outputText value="#{sarc.probability}"
+                                              rendered="#{sarc.probability ge sarc.cut_off}"
+                                              style="font-weight:bold"/>
+                                <h:outputText value="#{sarc.probability}"
+                                              rendered="#{sarc.probability lt sarc.cut_off}"/>
+                            </p:column>
+
+                            <p:column headerText="Diagnosis" style="width: 20%;"
+                                      sortBy="#{sarc.diagnosis}" sortPriority="3"
+                                      sortOrder="asc" groupRow="true"
+                                      filterBy="#{sarc.diagnosis}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{sarc.diagnosis}"
+                                              rendered="#{sarc.probability ge sarc.cut_off}"
+                                              style="font-weight:bold"/>
+                                <h:outputText value="#{sarc.diagnosis}"
+                                              rendered="#{sarc.probability lt sarc.cut_off}"/>
+                            </p:column>
+
+                            <p:column headerText="Description" style="width: 60%;"
+                                      sortOrder="asc" groupRow="true"
+                                      filterBy="#{sarc.description}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{sarc.description}"
+                                              rendered="#{sarc.probability ge sarc.cut_off}"
+                                              style="font-weight:bold"/>
+                                <h:outputText value="#{sarc.description}"
+                                              rendered="#{sarc.probability lt sarc.cut_off}"/>
+                            </p:column>
+
+                        </p:dataTable>
+
+                    </p:outputPanel>
+                    <!-- Common Informations -->
+                    <p:outputPanel styleClass="noHeader"
+                                   rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.MUT_SIGNATURE
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.MUT_SIGNATURES
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.CNV
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.METHYLATION_SCORE}">
+                        <table class="tableIB" style="width: 100%; border:none; " cellspacing="0"
+                               cellpadding="0">
+                            <tr>
+                                <td style="width: 1rem">
+                                    <h:outputText
+                                            styleClass="bold "
+                                            value="User: "/>
+                                </td>
+                                <td>
+                                    <h:outputText
+                                            id="user"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().user}"
+                                            styleClass=""/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 1rem">
+                                    <h:outputText
+                                            styleClass="bold "
+                                            value="Timestamp: "/>
+                                </td>
+                                <td>
+                                    <h:outputText
+                                            id="timestamp"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().date}"
+                                            styleClass="">
+                                        <f:convertDateTime type="localDateTime"
+                                                           pattern="dd.MM.yyyy HH:mm:ss"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="width: 1rem">
+                                    <h:outputText
+                                            styleClass="bold "
+                                            value="Comment: "/>
+                                </td>
+                                <td>
+                                    <h:outputText
+                                            id="comment"
+                                            escape="false"
+                                            value="#{integratedBiomarkerBean.getSelectedBiomarker().comment}"
+                                            styleClass=""/>
+                                </td>
+                            </tr>
+                        </table>
+                    </p:outputPanel>
+                    <!-- Biomarker -->
+                    <p:outputPanel id="biomarkerAccordionPanelDetailsPanel"
+                                   rendered="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) != null}">
+                        <ui:include src="biomarker.xhtml">
+                            <ui:param name="biomarker_entry"
+                                      value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM)}"/>
+                            <ui:param name="is_history" value="#{false}"/>
+                            <ui:param name="biomarker_parent" value="#{null}"/>
+                        </ui:include>
+                    </p:outputPanel>
+
+                </p:tab>
+
+                <p:tab title="Discussion"
+                       rendered="#{biomarkerBean.control_elements_config.biomarker.show_comments}">
+                    <p:outputPanel id="biomarkerAccordionPanelDiscussionPanel">
+                        <ui:repeat var="biomarker_discussion"
+                                   value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM).discussion}">
+                            <ui:include src="biomarker_discussion.xhtml">
+                                <ui:param name="biomarker_discussion"
+                                          value="#{biomarker_discussion}"/>
+                            </ui:include>
+                            <p:divider/>
+                        </ui:repeat>
+                    </p:outputPanel>
+                </p:tab>
+
+                <p:tab id="history_tab" title="History"
+                       rendered="#{biomarkerBean.control_elements_config.biomarker.show_history and !( integratedBiomarkerBean.getSelectedBiomarker() != null and ( integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.MUT_SIGNATURE
+                                               or integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.MUT_SIGNATURES
+                                               or integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.CNV
+                                               or integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.METHYLATION_SCORE))}">
+                    <p:outputPanel rendered="#{integratedBiomarkerBean.getSelectedBiomarker() != null and (biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) == null
+                                 or biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM).showDetails == false )
+                                   and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.MUT_SIGNATURE
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.MUT_SIGNATURES
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.CNV
+                                               and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.METHYLATION_SCORE}">
+
+                        <h:outputText
+                          rendered="#{empty integratedBiomarkerBean.getBiomarkerHistory()}"
+                          value="There is no history for this biomarker."/>
+                        <ui:repeat
+                          id="history_content"
+                          value="#{integratedBiomarkerBean.getBiomarkerHistory()}"
+                          var="history">
+
+                          <p:outputPanel styleClass="historyOutputStyle" style="display: grid;"
+                                         rendered="#{integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.TOPART
+                                                       and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.TUBO
+                                                        and integratedBiomarkerBean.getSelectedBiomarker().type != IBMTypeEnum.BASKET}">
+                              <h:outputText
+                                id="history_timestamp"
+                                value="Timestamp: #{history.date.toLocalDate().toString()} #{integratedBiomarkerBean.getTimestamp(history.date)}"
+                                styleClass="timeStamp"/>
+                              <br/>
+                              <h:outputText id="history_user"
+                                            value="User: #{history.user}"/>
+                              <br/>
+                              <h:outputText
+                                id="history_comment"
+                                value="Comment: #{history.comment}"
+                                escape="false"/>
+                              <br/>
+                              <h:outputText id="history_name"
+                                            value="#{history.getNameWithoutTags()}"/>
+                              <br/>
+                              <ui:repeat var="history_warning" value="#{history.entries}">
+                                  <h:outputText value="#{history_warning.warning_text}"/>
+                                  <h:outputText value="#{history_warning.type.toString()}"/>
+                                  <h:outputText value=": "/>
+                                  <h:outputText
+                                    rendered="#{history_warning.warning_comment ne null and not empty history_warning.warning_comment}"
+                                    value="("/>
+                                  <h:outputText
+                                    rendered="#{history_warning.warning_comment ne null and not empty history_warning.warning_comment}"
+                                    value="#{history_warning.warning_comment}"/>
+                                  <h:outputText
+                                    rendered="#{history_warning.warning_comment ne null and not empty history_warning.warning_comment}"
+                                    value=")"/>
+                                  <br/>
+                              </ui:repeat>
+                              <br/>
+                              <h:outputText id="history_snv"
+                                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.TMB}"
+                                            value="SNV: #{history.getEntryByType(IBMEntryTypeEnum.SNVS).integerValue} "/>
+                              <h:outputText id="history_indel"
+                                            rendered="#{integratedBiomarkerBean.getSelectedBiomarker().type == IBMTypeEnum.TMB}"
+                                            value="Indel: #{history.getEntryByType(IBMEntryTypeEnum.INDELS).integerValue}"/>
+                              <br/>
+                              <p:commandLink
+                                style="float: right;"
+                                action="#{integratedBiomarkerBean.restoreBiomarker(history, userBean.username)}"
+                                process="@form"
+                                update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=bms_tab_view]) @([id$=buttonbar]) @([id$=bms_tab_view_card]) @([id$=bms_tab_details_card])"
+                                onclick="PF('blockUIWidget').block();"
+                                oncomplete="PF('blockUIWidget').unblock();">
+                                  <h:outputText value="Restore" styleClass="buttonApply"/>
+                              </p:commandLink>
+                          </p:outputPanel>
+
+                            <p:outputPanel styleClass="historyOutputStyle"
+                                           rendered="#{integratedBiomarkerBean.selectedBiomarker.type == IBMTypeEnum.TOPART}">
+
+                                <h:outputText
+                                  value="Timestamp: #{history.date.toLocalDate().toString()} #{integratedBiomarkerBean.getTimestamp(history.date)}"
+                                  id="history_topart_timestamp"
+                                  styleClass="timeStamp"/>
+                                <br/>
+                                <h:outputText id="history_topart_user"
+                                              value="User: #{history.user}"/>
+                                <br/>
+                                <h:outputText
+                                  id="history_topart_comment"
+                                  value="Comment: #{history.comment}"
+                                  escape="false"/>
+                                <p:outputPanel id="history_topart_panel"
+                                               rendered="#{history.type == IBMTypeEnum.TOPART}">
+                                    <p:accordionPanel
+                                      id="history_topart_accordion"
+                                      activeIndex="null">
+                                        <p:tab id="history_topart_tab"
+                                               title="TopArt">
+
+                                            <!-- TopArt output -->
+                                            <p:outputPanel
+                                              styleClass="boxStyleHistory"
+                                              rendered="#{history.type == IBMTypeEnum.TOPART}">
+                                                <!-- Box 1 - Mutational Signatures table-->
+                                                <p:dataTable var="q3"
+                                                             id="history_mut_sig_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 49%; float: left; margin-right: 2%;">
+                                                    <f:facet name="header">
+                                                        <h:outputText
+                                                          value="Mutational Signatures"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if AC3 present => 1 point"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if confidence interval > 0 => 2 points"/>
+                                                    </f:facet>
+
+                                                    <p:column>
+                                                        <p:repeat
+                                                          id="history_mut_sig_content"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.MUT_SIGS).arrayValue}"
+                                                          var="signature"
+                                                          rendered="#{ not empty history.getEntryByType(IBMEntryTypeEnum.MUT_SIGS).arrayValue}">
+                                                            <h:outputText
+                                                              id="history_mut_sig_line"
+                                                              escape="false"
+                                                              value="#{signature}"/>
+                                                            <br/>
+                                                        </p:repeat>
+                                                        <h:outputText
+                                                          styleClass="bold fontSize9pt"
+                                                          value="Points: "/>
+                                                        <h:outputText
+                                                          id="history_mut_sig_points"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue ne null}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_mut_sig_unscored"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue eq null}"
+                                                          value="Unscored"/>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 2 - Somatic Alterations table-->
+                                                <p:dataTable var="q4"
+                                                             id="history_somatic_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 49%; float: left; ">
+                                                    <f:facet name="header">
+                                                        <h:outputText
+                                                          value="Somatic Alterations"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if at least one but less than all copies affected => 1 point"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if all copies of a gene affected => 2 points"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="Note: Heterozygous losses on their own are not counted."/>
+                                                    </f:facet>
+                                                    <p:column>
+                                                        <p:repeat
+                                                          id="history_somatic_content"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.SOMATIC).arrayValue}"
+                                                          var="somatic"
+                                                          rendered="#{ not empty history.getEntryByType(IBMEntryTypeEnum.SOMATIC).arrayValue}">
+                                                            <h:outputText
+                                                              id="history_somatic_line"
+                                                              escape="false"
+                                                              value="#{somatic.replace(',',', ')}"/>
+                                                            <br/>
+                                                        </p:repeat>
+                                                        <h:outputText
+                                                          styleClass="bold fontSize9pt"
+                                                          value="Points: "/>
+                                                        <h:outputText
+                                                          id="history_somatic_points"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue ne null}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_somatic_unscored"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue eq null}"
+                                                          value="Unscored"/>
+                                                    </p:column>
+                                                </p:dataTable>
+                                                <p:outputPanel
+                                                  styleClass="clear"/>
+                                                <br/>
+
+                                                <!-- Box 3 - HRD Scores table-->
+                                                <p:dataTable var="q5"
+                                                             id="history_hrd_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 49%; float: left; margin-right: 2%;">
+                                                    <f:facet name="header">
+                                                        <h:outputText
+                                                          value="HRD Scores"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if HRD+LST > 10 -> 1 point"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if HRD+LST > 20 -> 2 points"/>
+                                                    </f:facet>
+                                                    <p:column>
+                                                        <h:outputText
+                                                          value="HRD: "
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_hrd_table_hrd_value"
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="LST: "
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_hrd_table_lst_value"
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.LST).integerValue}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="TAI: "
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_hrd_table_tai_value"
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          styleClass="bold fontSize9pt"
+                                                          value="Points: "/>
+                                                        <h:outputText
+                                                          id="history_hrd_points"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue ne null}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_hrd_unscored"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue eq null}"
+                                                          value="Unscored"/>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 4 - Germline Alterations table-->
+                                                <p:dataTable var="q6"
+                                                             id="history_germline_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 49%; float: left; ">
+                                                    <f:facet name="header">
+                                                        <h:outputText
+                                                          value="Germline Alterations"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="if ACMG clas 4/5 hit => 1 point"/>
+                                                        <br/>
+                                                        <h:outputText
+                                                          value="Note: LOH is detected in the tumor and must be counted as a somatic alteration, hence."/>
+                                                    </f:facet>
+                                                    <p:column>
+                                                        <p:repeat
+                                                          id="history_germline_content"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.GERMLINE).arrayValue}"
+                                                          var="germline"
+                                                          rendered="#{not empty history.getEntryByType(IBMEntryTypeEnum.GERMLINE).arrayValue}">
+                                                            <h:outputText
+                                                              id="history_germline_line"
+                                                              escape="false"
+                                                              value="#{germline.replace(',',', ')}"/>
+                                                            <br/>
+                                                        </p:repeat>
+                                                        <h:outputText
+                                                          styleClass="bold fontSize9pt"
+                                                          value="Points: "/>
+                                                        <h:outputText
+                                                          id="history_germline_points"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue ne null}"
+                                                          value="#{history.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue}"/>
+                                                        <h:outputText
+                                                          id="history_germline_unscored"
+                                                          rendered="#{history.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue eq null}"
+                                                          value="Unscored"/>
+                                                    </p:column>
+                                                </p:dataTable>
+                                                <p:outputPanel
+                                                  styleClass="clear"/>
+                                                <br/>
+                                            </p:outputPanel>
+                                        </p:tab>
+                                    </p:accordionPanel>
+                                </p:outputPanel>
+                            </p:outputPanel>
+
+                            <p:outputPanel styleClass="historyOutputStyle" style="display: grid;"
+                                           rendered="#{history.type == IBMTypeEnum.BASKET}">
+                                <h:outputText
+                                  id="history_basket_timestamp"
+                                  value="Timestamp: #{history.date.toLocalDate().toString()} #{integratedBiomarkerBean.getTimestamp(history.date)}"
+                                  styleClass="timeStamp"/>
+                                <br/>
+                                <h:outputText id="history_basket_user"
+                                              value="User: #{history.user}"/>
+                            <br/>
+                            <h:outputText
+                                        id="history_basket_comment"
+                                        value="Comment: #{history.comment}"
+                                        escape="false"/>
+                                <p:outputPanel
+                                        rendered="#{history.type == IBMTypeEnum.BASKET}">
+                                    <p:accordionPanel
+                                            id="history_basket_accordion"
+                                            activeIndex="null">
+                                        <p:tab id="history_basket_tab"
+                                               title="Baskets">
+
+                                            <!-- Baskets output -->
+                                            <p:outputPanel
+                                                    styleClass="boxHeaderColor"
+                                                    rendered="#{history.type == IBMTypeEnum.BASKET}">
+
+                                                <!-- Box 1 - MTOR -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_mtor_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left; ">
+                                                    <p:column
+                                                            headerText="PI3K-AKT-mTOR">
+                                                        <ui:repeat
+                                                                id="history_mtor_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue}"
+                                                                var="mtor">
+                                                            <h:outputText
+                                                                    id="history_mtor_line"
+                                                                    escape="false"
+                                                                    rendered="#{not empty mtor}"
+                                                                    value="#{mtor}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 2 - DNAREPAIR -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_ddr_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left; ">
+                                                    <p:column
+                                                            headerText="DNA Damage Response">
+                                                        <ui:repeat
+                                                                id="history_ddr_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}"
+                                                                var="dnarepair">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_ddr_line"
+                                                                    rendered="#{not empty dnarepair}"
+                                                                    value="#{dnarepair}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 3 - RTK -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_rtk_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left; ">
+                                                    <p:column
+                                                            headerText="Tyrosine Kinase">
+                                                        <ui:repeat
+                                                                id="history_rtk_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}"
+                                                                var="rtk">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_rtk_line"
+                                                                    rendered="#{not empty rtk}"
+                                                                    value="#{rtk}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 4 - RAS -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_ras_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; float: left; ">
+                                                    <p:column
+                                                            headerText="RAF-MEK-ERK">
+                                                        <ui:repeat
+                                                                id="history_ras_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}"
+                                                                var="ras">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_ras_line"
+                                                                    rendered="#{not empty ras}"
+                                                                    value="#{ras}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <p:outputPanel
+                                                        styleClass="clear"/>
+                                                <br/>
+
+                                                <!-- Box 5 - Developmental -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_dev_pathways_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left; ">
+                                                    <p:column
+                                                            headerText="Developmental Pathways">
+                                                        <ui:repeat
+                                                                id="history_dev_pathways_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}"
+                                                                var="developmental">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_dev_pathways_line"
+                                                                    rendered="#{not empty developmental}"
+                                                                    value="#{developmental}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 6 - Immotherapy -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_immunotherapy_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left;">
+                                                    <p:column
+                                                            headerText="Immunotherapy">
+                                                        <ui:repeat
+                                                                id="history_immunotherapy_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}"
+                                                                var="immunotherapy">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_immunotherapy_line"
+                                                                    rendered="#{not empty immunotherapy}"
+                                                                    value="#{immunotherapy}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 7 - Cell Cycle -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_cell_cycle_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; margin-right: 2%; float: left;">
+                                                    <p:column
+                                                            headerText="Cell Cycle">
+                                                        <ui:repeat
+                                                                id="history_cell_cycle_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}"
+                                                                var="cellcycle">
+                                                            <h:outputText
+                                                                    id="history_cell_cycle_line"
+                                                                    escape="false"
+                                                                    rendered="#{not empty cellcycle}"
+                                                                    value="#{cellcycle}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                                <!-- Box 8 - Other -->
+                                                <p:dataTable var="bimarker"
+                                                             id="history_other_table"
+                                                             stripedRows="true"
+                                                             showGridlines="true"
+                                                             size="small"
+                                                             value="#{history}"
+                                                             style="width: 23.5%; float: left; ">
+                                                    <p:column
+                                                            headerText="Other">
+                                                        <ui:repeat
+                                                                id="history_other_content"
+                                                                value="#{history.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}"
+                                                                var="other">
+                                                            <h:outputText
+                                                                    escape="false"
+                                                                    id="history_other_line"
+                                                                    rendered="#{not empty other}"
+                                                                    value="#{other}"/>
+                                                            <br/>
+                                                        </ui:repeat>
+                                                    </p:column>
+                                                </p:dataTable>
+
+                                              <p:outputPanel
+                                                styleClass="clear"/>
+                                              <br/>
+                                            </p:outputPanel>
+                                        </p:tab>
+                                    </p:accordionPanel>
+                                </p:outputPanel>
+                            <br/>
+                            <p:commandLink
+                              style="float: right;"
+                              action="#{integratedBiomarkerBean.restoreBiomarker(history, userBean.username)}"
+                              process="@form"
+                              update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=buttonbar]) @([id$=bms_tab_view])"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('blockUIWidget').unblock();">
+                              <h:outputText value="Restore" styleClass="buttonApply"/>
+                            </p:commandLink>
+                          </p:outputPanel>
+                            <br/>
+                        </ui:repeat>
+                    </p:outputPanel>
+
+                    <p:outputPanel
+                            rendered="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) != null}"
+                            id="biomarkerAccordionPanelHistoryPanel">
+                        <ui:repeat var="history_entry"
+                                   value="#{biomarkerBean.control_elements_config.biomarker.show_filtered_history ? biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM).biomarkerHistoryFiltered : biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM).biomarker_history}">
+                            <p:card>
+                                <p:outputPanel>
+                                    <ui:include src="biomarker.xhtml">
+                                        <ui:param name="biomarker_entry"
+                                                  value="#{history_entry}"/>
+                                        <ui:param name="is_history" value="#{true}"/>
+                                        <ui:param name="biomarker_parent"
+                                                  value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM)}"/>
+                                    </ui:include>
+                                </p:outputPanel>
+                            </p:card>
+                            <p:divider/>
+                            <p:divider/>
+                        </ui:repeat>
+                    </p:outputPanel>
+                </p:tab>
+            </p:accordionPanel>
+        </p:outputPanel>
+    </p:card>
+
+</ui:composition>

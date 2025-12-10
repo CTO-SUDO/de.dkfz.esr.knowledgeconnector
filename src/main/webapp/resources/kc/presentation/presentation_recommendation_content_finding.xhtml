@@ -1,0 +1,68 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <!--@elvariable id="finding" type="de.dkfz.esr.kc_dto.kc_pool.EvidenceBase"-->
+    <p:importEnum
+      type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+      var="evidenceState"/>
+
+    <p:outputPanel id="finding_panel" styleClass="disable_p"
+                   rendered="#{finding.report_text ne null and not empty finding.report_text}">
+
+      <p:outputPanel id="finding_img" style="float: left;">
+        <p:outputPanel rendered="#{finding.evidence_state eq evidenceState.POSITIVE}">
+          <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+        </p:outputPanel>
+        <p:outputPanel rendered="#{finding.evidence_state eq evidenceState.NEGATIVE}">
+          <i class="pi pi-minus imageStudy" style="color: red;"/>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <p:outputPanel id="finding_report_text" style="margin-left: 2rem;">
+        <h:outputText
+          value="#{finding.report_text}"
+          escape="false"/>
+
+        <h:outputText
+          rendered="#{finding.references ne null and not empty finding.references}"
+          value=" ("/>
+        <ui:repeat
+          value="#{finding.references}"
+          var="ref"
+              varStatus="status"
+              rendered="#{finding.references ne null and not empty finding.references}">
+                <h:outputLink
+                  style="color: #4f4f4f; text-decoration: underline;"
+                  rendered="#{ref.url ne null and not empty ref.url}"
+                  value="#{ref.url}"
+                  target="_blank">
+                    <h:outputText
+                      value="#{ref.reference}"/>
+                </h:outputLink>
+              <h:outputText
+                value="#{ref.reference}"
+                rendered="#{ref.url eq null or empty ref.url}"/>
+
+                <h:outputText
+                  rendered="#{!status.last}"
+                  value=", "/>
+            </ui:repeat>
+            <h:outputText
+              rendered="#{finding.references ne null and not empty finding.references}"
+              value=")"/>
+        </p:outputPanel>
+    </p:outputPanel>
+</ui:composition>

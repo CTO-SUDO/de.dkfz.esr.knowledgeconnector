@@ -1,0 +1,707 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <!--@elvariable id="biomarker" type="de.dkfz.esr.kc_dto.kc_pool.BiomarkerData"-->
+    <!--@elvariable id="biomarker_recommendation_short" type="de.dkfz.esr.kc_dto.kc_pool.BiomarkerRecommendationShort"-->
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                  var="evidenceState"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.StudyAvailabilityEnum"
+                  var="studyAvailabilityEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IndicationBiomarkerTypeEnum"
+                  var="indicationBiomarkerTypeEnum"/>
+
+    <p:card id="recommendations_card">
+        <p:outputPanel styleClass="headerBiomarkerRecommendation" id="recommendations_panel">
+            <p:outputPanel styleClass="topStyle"> <p:scrollTop/></p:outputPanel>
+
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         id="recommendations_table"
+
+                         value="#{recommendationBean.biomarkerDataList}"
+                         widgetVar="biomarkerRecommendationTable"
+                         varStatus="status"
+                         emptyMessage="No data found for this patient"
+
+                         rowIndexVar="row"
+                         rowStyleClass="#{(not empty recommendationBean.selectedBiomarker and biomarker.id eq recommendationBean.selectedBiomarker.id) ? 'backgroundTableRow' : ''} "
+                         rowKey="#{biomarker.id}"
+                         scrollable="true">
+                <!--Biomarker-->
+                <!-- ############################## Header + table ##############################-->
+                <!-- Validation / QC -->
+                <p:column styleClass="columnStyle" headerText="Quality Control"
+                          style="width: 4rem; text-align: center !important;" frozen="true">
+
+                    <p:outputPanel
+                            style="text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                            rendered="#{biomarker.biomarker eq null}">
+                        <p:triStateCheckbox value="#{biomarker.validatedString}"
+                                            id="biomarker_validation" styleClass="checkboxColor"
+                                            stateTwoIcon="pi pi-check"
+                                            stateThreeIcon="pi pi-times">
+                            <p:ajax event="change"
+                                    update="@widgetVar(biomarkerRecommendationTable) @([id$=biomarkerStatus])"
+                                    onstart="PF('blockUIWidget').block();"
+                                    oncomplete="PF('blockUIWidget').unblock();"
+                                    listener="#{kcBean.switchBiomarkerValidation(biomarker, userBean.username)}"/>
+                        </p:triStateCheckbox>
+
+                        <p:tooltip for="biomarker_validation" position="right">
+                            <p:outputPanel
+                                    rendered="#{biomarker ne null and biomarker.getValidated() ne null and biomarker.getFormattedDate() ne null and biomarker.getValidation_user() ne null}">
+                                <h:outputText value="Validated:"/>
+                                <br/>
+                                <h:outputText value="#{biomarker.validation_user}"/>
+                                <br/>
+                                <h:outputText value="#{biomarker.getFormattedDate()}"/>
+                            </p:outputPanel>
+                            <p:outputPanel
+                                    rendered="#{biomarker ne null and biomarker.getValidated() eq null}">
+                                <h:outputText
+                                        value="Click the Checkbox to mark the Biomarker as valid or not valid."/>
+                            </p:outputPanel>
+                        </p:tooltip>
+                    </p:outputPanel>
+
+                    <p:outputPanel
+                            style="text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                            rendered="#{biomarker.biomarker ne null}">
+                        <p:triStateCheckbox value="#{biomarker.biomarker.validatedString}"
+                                            id="bm_validation" styleClass="checkboxColor"
+                                            stateTwoIcon="pi pi-check"
+                                            stateThreeIcon="pi pi-times">
+                            <p:ajax event="change"
+                                    update="@widgetVar(biomarkerRecommendationTable) @([id$=biomarkerStatus])"
+                                    onstart="PF('blockUIWidget').block();"
+                                    oncomplete="PF('blockUIWidget').unblock();"
+                                    listener="#{kcBean.switchBiomarkerValidation_(biomarker, userBean.username)}"/>
+                        </p:triStateCheckbox>
+
+                        <p:tooltip for="bm_validation" position="right">
+                            <p:outputPanel
+                                    rendered="#{biomarker.biomarker ne null and biomarker.biomarker.getValidated() ne null
+                                         and biomarker.biomarker.getValidation_user() ne null}">
+                                <h:outputText value="Validated:"
+                                              rendered="#{biomarker ne null and biomarker.biomarker.getValidated()}"/>
+                                <h:outputText value="Invalidated:"
+                                              rendered="#{biomarker ne null and !biomarker.biomarker.getValidated()}"/>
+                                <br/>
+                                <h:outputText value="#{biomarker.biomarker.validation_user}"/>
+                                <br/>
+                                <h:outputText value="#{biomarker.biomarker.validation_date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                            </p:outputPanel>
+                            <p:outputPanel
+                                    rendered="#{biomarker ne null and biomarker.biomarker.getValidated() eq null}">
+                                <h:outputText
+                                        value="Click the Checkbox to mark the Biomarker as valid or invalid."/>
+                            </p:outputPanel>
+                        </p:tooltip>
+
+                        <p:badge id="biomarker_validation_error" value="!"
+                                 rendered="#{biomarker.biomarker.isValidationError()}"
+                                 styleClass="p-mr-2"
+                                 severity="warning" style="margin-left: 0.2rem"/>
+                        <p:tooltip for="biomarker_validation_error" position="right"
+                                   rendered="#{biomarker.biomarker.isValidationError()}">
+                            <h:outputText value="The validation date ( "/>
+                            <h:outputText value="#{biomarker.biomarker.validation_date}">
+                                <f:convertDateTime type="localDateTime"
+                                                   pattern="dd.MM.yyyy HH:mm:ss"/>
+                            </h:outputText>
+                            <h:outputText value=") is older than the last edit date ("/>
+                            <h:outputText value="#{biomarker.biomarker.entry_date}">
+                                <f:convertDateTime type="localDateTime"
+                                                   pattern="dd.MM.yyyy HH:mm:ss"/>
+                            </h:outputText>
+                            <h:outputText value=") of this biomarker!"/>
+                        </p:tooltip>
+
+                    </p:outputPanel>
+                </p:column>
+
+                <!-- Unselect OR Delete-->
+                <p:column styleClass="columnStyle" headerText="Unselect"
+                          style="width: 4rem; text-align: center !important;" frozen="true">
+
+                    <p:outputPanel
+                            style="text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                            rendered="#{biomarker.biomarker eq null}">
+                        <!-- Delete -->
+                        <p:commandLink
+                                id="sug_delete_btn"
+                                rendered="#{biomarker.type eq 'Custom' or biomarker.type eq 'Combined'}"
+                                actionListener="#{kcBean.deleteBiomarker(biomarker)}"
+                                onstart="PF('blockUIWidget').block();"
+                                oncomplete="PF('blockUIWidget').unblock();"
+                                update="@widgetVar(biomarkerRecommendationTable) @([id$=biomarkerStatus])">
+                            <i class="pi pi-trash" style="font-size: 1.4rem;"/>
+                            <p:confirm header="Confirmation"
+                                       message="Are you sure you want to delete this biomarker?"/>
+                        </p:commandLink>
+                        <!-- Unselect -->
+                        <p:commandLink
+                                id="sug_unselect_btn"
+                                rendered="#{biomarker.type eq 'IBM' or biomarker.type eq 'MBM'}"
+                                actionListener="#{kcBean.deleteBiomarker(biomarker)}"
+                                onstart="PF('blockUIWidget').block();"
+                                oncomplete="PF('blockUIWidget').unblock();"
+                                update="@widgetVar(biomarkerRecommendationTable)">
+                            <i class="pi pi-check-square" style="font-size: 1rem;"/>
+                            <p:confirm header="Confirmation"
+                                       message="Are you sure you want to unselect this entry? It will then be removed from recommendations."/>
+                        </p:commandLink>
+
+                    </p:outputPanel>
+
+                    <p:outputPanel
+                            style="text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                            rendered="#{biomarker.biomarker ne null}">
+                        <!-- Unselect -->
+                        <p:commandLink
+                                id="sug_unselect_bm_btn"
+                                actionListener="#{kcBean.deleteBiomarker_(biomarker,userBean.username)}"
+                                onstart="PF('blockUIWidget').block();"
+                                oncomplete="PF('blockUIWidget').unblock();"
+                                update="@widgetVar(biomarkerRecommendationTable)">
+                            <i class="pi pi-check-square" style="font-size: 1rem;"/>
+                            <p:confirm header="Confirmation"
+                                       message="Are you sure you want to unselect this entry? It will then be removed from recommendations."/>
+                        </p:commandLink>
+
+                    </p:outputPanel>
+                </p:column>
+
+                <!--Biomarker name-->
+              <p:column id="biomarker_column" styleClass="columnStyle"
+                        headerText="Biomarker"
+                        style="width: 15rem;" frozen="true">
+
+                <p:outputPanel rendered="#{biomarker.biomarker eq null}">
+                  <ui:repeat
+                    id="gen_biomarkers"
+                    rendered="#{biomarker.variants ne null and biomarker.variants.size() gt 0}"
+                    value="#{biomarker.variants}" var="variant">
+                    <h:outputText id="gb_gene" value="#{biomarker.findingText}"
+                                  escape="false"/>
+                    <br/>
+                    <h:outputText id="gb_type" value="#{variant.type}"/>
+                            <br/>
+                            <h:outputText id="gb_sample_id"
+                                          value="#{variantBean.getbiosampleIdShort(variant.sample)}"/>
+                        </ui:repeat>
+
+                        <ui:repeat
+                                id="ibms"
+                                rendered="#{biomarker.ibms ne null and biomarker.ibms.size() gt 0}"
+                                value="#{biomarker.ibms}" var="ibm">
+                            <p:tag styleClass="p-mr-2" value="H" id="ibms_history_tag"
+                                   rendered="#{integratedBiomarkerBean.isBiomarkerHistoriezed(ibm)}"/>
+                            <h:outputText id="ibms_name" value="#{biomarker.findingText}"
+                                          escape="false"/>
+                            <br/>
+                            <h:outputText id="ibms_biosample_id"
+                                          value="#{variantBean.getbiosampleIdShort(ibm.biosample_id)}"/>
+                        </ui:repeat>
+
+                        <ui:repeat
+                                id="custom_biomarkers"
+                                rendered="#{biomarker.custom ne null and biomarker.custom.size() gt 0}"
+                                value="#{biomarker.custom}" var="custom">
+                            <h:outputText id="cb_name" value="#{custom}"/>
+                            <br/>
+                        </ui:repeat>
+                    </p:outputPanel>
+
+                    <p:outputPanel rendered="#{biomarker.biomarker ne null}">
+                        <h:outputText id="gb_bm" value="#{biomarker.biomarker.biomarker}"/>
+                        <p:tooltip for="gb_bm" position="right"><h:outputText
+                                value="Last edited: "/>
+                            <h:outputText value="#{biomarker.biomarker.entry_date}">
+                                <f:convertDateTime type="localDateTime"
+                                                   pattern="dd.MM.yyyy HH:mm:ss"/>
+                            </h:outputText>
+                            <h:outputText value=" by #{biomarker.biomarker.entry_user}"/>
+                        </p:tooltip>
+                        <br/>
+                        <h:outputText id="gb_bm_sample_id"
+                                      value="#{kcBean.getbiosampleIdShort(biomarker.biomarker.sample)}"/>
+                    </p:outputPanel>
+                </p:column>
+
+                <!--More info -->
+                <p:column styleClass="columnStyle" headerText="More Info"
+                          style="width: 4rem; text-align: center !important;" frozen="true">
+                    <p:outputPanel>
+                        <p:commandLink
+                                id="more_info_btn"
+                                action="#{kcBean.openMoreInfoBiomarkerRecommendation(biomarker)}"
+                                update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab)
+                                 @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab)
+                                  @widgetVar(pathway_info_dialog) @widgetVar(bea_tab) @widgetVar(effect_dialog)
+                                   @widgetVar(biomarkerRecommendationTable) @widgetVar(biomarkerRecommendationTable)
+ @widgetVar(pharmacogenomic_more_info_tab)"
+                                onstart="PF('blockUIWidget').block();">
+                            <i class="pi pi-book" style="font-size: 1rem; color:#304f86;"/>
+                        </p:commandLink>
+                    </p:outputPanel>
+                </p:column>
+
+                <!--#################################################################################################################################### -->
+
+                <!--Recommendation + number-->
+                <p:columns var="recommendation" value="#{recommendationBean.recommendations}"
+                           id="recommendation_columns"
+                           styleClass="columnStyle #{recommendationBean.isDecreasedRecommendation(recommendation.id) ? 'columnDeceased' : 'column25rem'}">
+                    <f:facet name="header">
+                        <p:outputPanel styleClass="head"
+                                       style="display: flex;  flex-direction: column;">
+
+                            <!--Head-->
+                            <p:outputPanel>
+                                <h:outputText
+                                        id="rec_name"
+                                        value="#{!recommendationBean.isDecreasedRecommendation(recommendation.id) ? 'Recommendation: '.concat(recommendation.order_nr +1) : 'R.: '.concat(recommendation.order_nr +1)}"
+                                        style="float:left; margin: 0 0.2rem 0 0.2rem;"/>
+                                <p:tooltip for="rec_name"
+                                           value="#{recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+
+                                    <p:outputPanel style="display: flex;  flex-direction: column;">
+                                      <h:outputText value="#{recommendation.basket}"/>
+
+                                        <p:outputPanel
+                                          rendered="#{recommendation.function ne null and recommendation.function.output ne null}">
+                                          <h:outputText value="#{recommendation.function.output}"
+                                                        escape="false"/>
+                                          <p:outputPanel
+                                            rendered="#{biomarkerBean.isDrugInPharmacogenomic(recommendation.function.output)}">
+                                            <i class="pi pi-bolt"
+                                               title="There is a pharmacogenomic entry matching the drug"/>
+                                          </p:outputPanel>
+                                        </p:outputPanel>
+
+                                      <p:outputPanel
+                                        rendered="#{recommendation.function eq null or recommendation.function.output eq null}">
+                                        <h:outputText value=""/>
+                                      </p:outputPanel>
+
+                                      <h:outputText value="#{recommendation.cumulative_evidence}"/>
+
+                                      <ui:repeat value="#{recommendation.trials}"
+                                                 var="trial"
+                                                 rendered="#{recommendation.trials ne null and recommendation.trials.size()>0}">
+                                        <h:graphicImage name="/images/S_gruen.png"
+                                                        title="#{trial.name}"
+                                                        styleClass="imageStudy"
+                                                        rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY }"/>
+                                        <h:graphicImage name="/images/S_gelb.png"
+                                                        title="#{trial.name}"
+                                                        styleClass="imageStudy"
+                                                        rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE }"/>
+                                        <h:graphicImage name="/images/S_rot.png"
+                                                        styleClass="imageStudy"
+                                                        title="#{trial.name}"
+                                                        rendered="#{trial.availability eq studyAvailabilityEnum.WORLD }"/>
+                                      </ui:repeat>
+                                        <h:outputText value="#{recommendation.free_text}"
+                                                      escape="false"
+                                                      placeholder="Summary"
+                                                      style="width:100%; word-wrap:break-word;"
+                                                      rendered="#{recommendation.free_text ne null and not empty recommendation.free_text}"/>
+                                    </p:outputPanel>
+                                </p:tooltip>
+                                <p:commandLink
+                                        action="#{recommendationBean.deleteRecommendation(recommendation, kcBean.patient.pid, userBean.username)}"
+                                        id="rec_delete_btn"
+                                        onclick="PF('blockUIWidget').block();"
+                                        process="@this"
+                                        style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                        update="@widgetVar(biomarkerRecommendationTable)"
+                                        rendered="#{!recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+                                    <p:outputPanel style="text-shadow: none;">
+                                        <i class="pi pi-trash" style="color: white;"/>
+                                    </p:outputPanel>
+                                    <p:confirm header="Confirmation"
+                                               message="Are you sure you want to delete this recommendation?"/>
+                                </p:commandLink>
+
+                                <p:commandLink
+                                        id="rec_arrow_right"
+                                        action="#{recommendationBean.moveRecommendationRight(recommendation)}"
+                                        onclick="PF('blockUIWidget').block();"
+                                        process="@this"
+                                        style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                        rendered="#{recommendation.order_nr ne (recommendationBean.recommendations.size()-1) and !recommendationBean.isDecreasedRecommendation(recommendation.id)}"
+                                        update="@widgetVar(biomarkerRecommendationTable)">
+                                    <p:outputPanel style="color: white;">
+                                        <h:graphicImage
+                                                name="/images/arrow_right_white.svg"
+                                                styleClass="iconSettings2"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+                                <p:commandLink
+                                        id="rec_arrow_left"
+                                        action="#{recommendationBean.moveRecommendationLeft(recommendation)}"
+                                        process="@this"
+                                        update="@widgetVar(biomarkerRecommendationTable)"
+                                        onclick="PF('blockUIWidget').block();"
+                                        style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                        rendered="#{recommendation.order_nr ne 0 and !recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+                                    <p:outputPanel style="color: white; margin-right: 2%;">
+                                        <h:graphicImage
+                                                name="/images/arrow_left_white.svg"
+                                                styleClass="iconSettings2"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+
+                                <p:commandLink
+                                        action="#{recommendationBean.increaseRecommendation(recommendation.id)}"
+                                        process="@this"
+                                        style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                        update="@widgetVar(biomarkerRecommendationTable)"
+                                        rendered="#{recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+                                    <p:outputPanel style="text-shadow: none;">
+                                        <i class="pi pi-plus-circle" style="color: white;"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+                                <p:commandLink
+                                  action="#{recommendationBean.decreaseRecommendation(recommendation.id)}"
+                                  process="@this"
+                                  style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                  update="@widgetVar(biomarkerRecommendationTable)"
+                                  rendered="#{!recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+                                    <p:outputPanel style="text-shadow: none;">
+                                        <i class="pi pi-minus-circle" style="color: white;"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+
+                                <p:commandLink style="float: right; margin: 0 0.2rem 0 0.2rem;"
+                                               id="edit_btn"
+                                               action="#{recommendationBean.openSelectedRecommendation(recommendation)}"
+                                               process="@this"
+                                               update="@widgetVar(recommendation_edit_dialog)"
+                                               onclick="PF('blockUIWidget').block();"
+                                               oncomplete="PF('recommendation_edit_dialog').show();">
+                                    <p:outputPanel style="text-shadow: none;">
+                                        <i class="pi pi-pencil" style="font-size: 1rem;"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+
+                            </p:outputPanel>
+                            <p:outputPanel style="display: flex; flex-direction: column;"
+                                           rendered="#{!recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+                                <!-- ###############  Baskets ###############-->
+                                <p:outputPanel styleClass="marginTop" style="width: 100%;"
+                                               rendered="#{recommendation.basket ne null and not empty recommendation.basket}">
+                                    <h:outputText value="#{recommendation.basket}" id="rec_baskets"
+                                                  escape="false"/>
+                                </p:outputPanel>
+
+                                <!-- ############### Drugs ############### -->
+                              <p:outputPanel styleClass="marginTop"
+                                             style="width: 100%; display: flex;"
+                                             rendered="#{recommendation.function ne null and recommendation.function.output ne null and not empty recommendation.function.output}">
+                                <h:outputText value="#{recommendation.function.output}"
+                                              id="rec_drug_output" escape="false"/>
+                                <p:outputPanel
+                                  rendered="#{biomarkerBean.isDrugInPharmacogenomic(recommendation.function.output)}">
+                                  <i class="pi pi-bolt"
+                                     title="There is a pharmacogenomic entry matching the drug"/>
+                                </p:outputPanel>
+                              </p:outputPanel>
+                              <p:outputPanel styleClass="marginTop"
+                                             style="width: 100%; display: flex;"
+                                             rendered="#{recommendation.function eq null or recommendation.function.output eq null or empty recommendation.function.output}">
+                                <h:outputText value=""/>
+                              </p:outputPanel>
+
+                              <!-- ############### Cumulated evidence ############### -->
+                              <p:outputPanel styleClass="marginTop" style="width: 100%;"
+                                             rendered="#{recommendation.cumulative_evidence ne null and not empty recommendation.cumulative_evidence}">
+                                <h:outputText id="rec_cumulated_evidence"
+                                              value="#{recommendation.cumulative_evidence}"/>
+                              </p:outputPanel>
+
+                              <!-- ############### Studies Ⓢ / Ⓢ / Ⓢ ############### -->
+                              <p:outputPanel styleClass="marginTop"
+                                             id="trials_panel"
+                                             style="width: 100%;"
+                                             rendered="#{recommendation.trials ne null and recommendation.trials.size()>0}">
+                                    <ui:repeat value="#{recommendation.trials}"
+                                               id="rec_trials"
+                                               var="trial">
+                                      <h:graphicImage name="/images/S_gruen.png"
+                                                      title="#{trial.name}"
+                                                      styleClass="imageStudy"
+                                                      rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY }"/>
+                                      <h:graphicImage name="/images/S_gelb.png"
+                                                      title="#{trial.name}"
+                                                      styleClass="imageStudy"
+                                                      rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE }"/>
+                                      <h:graphicImage name="/images/S_rot.png"
+                                                      title="#{trial.name}"
+                                                      styleClass="imageStudy"
+                                                      rendered="#{trial.availability eq studyAvailabilityEnum.WORLD }"/>
+                                    </ui:repeat>
+                                    <br/>
+                                </p:outputPanel>
+
+                                <!-- ############### Summary ############### -->
+                                <p:outputPanel styleClass="marginTop"
+                                               rendered="#{recommendation.free_text ne null and not empty recommendation.free_text}">
+                                    <h:outputText
+                                            value="#{utilityBean.shortString(recommendation.getFreetextUnformated(),50)}"
+                                            id="rec_other_notes"
+                                            style="width:100%; word-wrap:break-word;"/>
+                                    <p:tooltip for="rec_other_notes">
+                                        <h:outputText value="#{recommendation.free_text}"
+                                                      escape="false"
+                                                      style="word-wrap:break-word;"/></p:tooltip>
+                                </p:outputPanel>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </f:facet>
+
+                    <!-- ########################################################################################################################################################################## -->
+                    <!--+++++++++++++++++++ SUGGESTIONS-->
+                    <p:outputPanel style="display: flex;">
+                      <p:outputPanel>
+                        <ui:param name="biomarker_recommendation_short"
+                                  value="#{recommendationBean.getBiomarkerRecommendation(recommendation.id, biomarker.id, userBean.username, kcBean.patient.pid)}"/>
+
+                        <p:outputPanel
+                          rendered="#{biomarker_recommendation_short.evidences.findings ne null and biomarker_recommendation_short.evidences.findings.size() gt 0}">
+                          <p:outputPanel id="sug_findings"
+                                         style="display: flex; gap: 0.2rem;margin: 0.1rem;">
+                            <ui:repeat var="finding" id="sug_findings_repeat"
+                                       value="#{biomarker_recommendation_short.evidences.findings}">
+                              <p:outputPanel styleClass="disable_p"
+                                             rendered="#{finding.evidence_state eq evidenceState.POSITIVE}">
+                                <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+                              </p:outputPanel>
+                              <p:outputPanel styleClass="disable_p"
+                                             rendered="#{finding.evidence_state eq evidenceState.NEGATIVE}">
+                                <i class="pi pi-minus imageStudy" style="color: red;"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:outputPanel>
+                          <p:tooltip for="sug_findings" style="max-width: 50%">
+                            <h:outputText
+                              value="+ / - Findings that support / contradict the therapy approach"
+                              style="font-weight: bold; text-decoration: underline;"/><br/>
+                            <ui:repeat
+                              value="#{biomarker_recommendation_short.evidences.findings}"
+                              var="finding">
+                              <p:outputPanel styleClass="disable_p"
+                                             rendered="#{finding.evidence_state eq evidenceState.POSITIVE}"
+                                             style="display: flex">
+                                <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+                                <h:outputText value="#{finding.report_text}"
+                                              style="margin-left: 0.2rem; vertical-align: top;"
+                                              escape="false"/>
+                              </p:outputPanel>
+                              <p:outputPanel styleClass="disable_p"
+                                             rendered="#{finding.evidence_state eq evidenceState.NEGATIVE}"
+                                             style="display: flex">
+                                <i class="pi pi-minus imageStudy" style="color: red;"/>
+                                <h:outputText value="#{finding.report_text}"
+                                              style="margin-left: 0.2rem; vertical-align: top;"
+                                              escape="false"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:tooltip>
+                        </p:outputPanel>
+
+                        <p:outputPanel style="margin: 0.1rem;">
+                          <ui:repeat
+                            id="sug_details"
+                            value="#{biomarker_recommendation_short.evidences.references}"
+                            var="ref"
+                            rendered="#{!recommendationBean.isDecreasedRecommendation(recommendation.id)}">
+
+                            <p:outputPanel id="sug_report_text" styleClass="disable_p">
+                              <!-- evidence state -->
+                              <h:graphicImage name="/images/Kasten_gruen.png"
+                                              id="sug_green_box"
+                                              style="margin-right: 0.2rem; width: 1rem;"
+                                              rendered="#{ref.evidence_state eq evidenceState.POSITIVE}"/>
+                              <h:graphicImage name="/images/Kasten_rot.png"
+                                              id="sug_red_box"
+                                              style="margin-right: 0.2rem; width: 1rem;"
+                                              rendered="#{ref.evidence_state eq evidenceState.NEGATIVE}"/>
+                              <!-- report text -->
+                              <h:outputText value="#{ref.getTextShort(75)}"
+                                            style="margin-left: 0.2rem; vertical-align: top;"
+                                            escape="false"/>
+                              <p:outputPanel>
+                                <!-- evidence level -->
+                                <h:outputText value="#{ref.cumulated_evidence}"
+                                              id="sug_evidence_level"
+                                              style="vertical-align: top; font-weight: bold;"/>
+                              </p:outputPanel>
+                            </p:outputPanel>
+                            <p:tooltip for="sug_report_text" style="max-width: 50%">
+                              <h:outputText
+                                value="⊞ / ⊟  BoCKs that support / contradict the therapy approach"
+                                style="font-weight: bold; text-decoration: underline;"/><br/>
+                              <p:outputPanel style="display: flex; " styleClass="disable_p">
+                                <h:graphicImage name="/images/Kasten_gruen.png"
+                                                style="margin-right: 0.2rem; width: 1rem; height: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.POSITIVE}"/>
+                                <h:graphicImage name="/images/Kasten_rot.png"
+                                                style="margin-right: 0.2rem; width: 1rem; height: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.NEGATIVE}"/>
+                                <h:outputText value="#{ref.report_text}" escape="false"
+                                              style="margin-left: 0.2rem; vertical-align: top;"/>
+                                <h:outputText value="#{ref.cumulated_evidence}"
+                                              style="margin-left: 0.2rem; vertical-align: top; font-weight: bold;"/>
+                              </p:outputPanel>
+                            </p:tooltip>
+                          </ui:repeat>
+                        </p:outputPanel>
+
+                        <p:outputPanel
+                          rendered="#{recommendationBean.isDecreasedRecommendation(recommendation.id) and biomarker_recommendation_short.evidences.references.size() > 0}"
+                          style="margin: 0.1rem;">
+                          <p:outputPanel id="sug_references">
+                            <ui:repeat var="ref" id="sug_references_repeat"
+                                       value="#{biomarker_recommendation_short.evidences.references}">
+                              <p:outputPanel styleClass="disable_p">
+                                <h:graphicImage name="/images/Kasten_gruen.png"
+                                                style="margin-right: 0.2rem; width: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.POSITIVE}"/>
+                                <h:graphicImage name="/images/Kasten_rot.png"
+                                                style="margin-right: 0.2rem; width: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.NEGATIVE}"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:outputPanel>
+                          <p:tooltip for="sug_references">
+                            <h:outputText
+                              value="⊞ / ⊟  BoCKs that support / contradict the therapy approach"
+                              style="font-weight: bold; text-decoration: underline;"/><br/>
+                            <ui:repeat var="ref"
+                                       value="#{biomarker_recommendation_short.evidences.references}">
+                              <p:outputPanel style="display: flex" styleClass="disable_p">
+                                <h:graphicImage name="/images/Kasten_gruen.png"
+                                                style="margin-right: 0.2rem; width: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.POSITIVE}"/>
+                                <h:graphicImage name="/images/Kasten_rot.png"
+                                                style="margin-right: 0.2rem; width: 1rem;"
+                                                rendered="#{ref.evidence_state eq evidenceState.NEGATIVE}"/>
+                                <h:outputText value="#{ref.report_text}"
+                                              style="margin-left: 0.2rem;"
+                                              escape="false"/>
+                                <h:outputText value="#{ref.cumulated_evidence}"
+                                              style="margin-left: 0.2rem; vertical-align: top; font-weight: bold;"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:tooltip>
+                        </p:outputPanel>
+
+                        <p:outputPanel style="margin: 0.1rem;"
+                                       rendered="#{biomarker_recommendation_short.evidences.generals ne null and biomarker_recommendation_short.evidences.generals.size() gt 0}">
+                          <p:outputPanel id="sug_generals">
+                            <ui:repeat value="#{biomarker_recommendation_short.evidences.generals}"
+                                       var="general">
+                              <p:outputPanel styleClass="disable_p">
+                                <i class="pi pi-circle-fill imageStudy" style="color: #2196F3;"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:outputPanel>
+                          <p:tooltip for="sug_generals" style="max-width: 50%">
+                            <h:outputText value=". General Information"
+                                          style="font-weight: bold; text-decoration: underline;"/><br/>
+                            <ui:repeat value="#{biomarker_recommendation_short.evidences.generals}"
+                                       var="general">
+                              <p:outputPanel style="display: flex" styleClass="disable_p">
+                                <i class="pi pi-circle-fill imageStudy"
+                                   style="color: #2196F3;margin-right: 0.2rem;"/>
+                                <h:outputText value="#{general.report_text}"
+                                              escape="false"
+                                              style="margin-left: 0.2rem; width: 1rem;"/>
+                              </p:outputPanel>
+                            </ui:repeat>
+                          </p:tooltip>
+                            </p:outputPanel>
+                        </p:outputPanel>
+
+                      <p:outputPanel style="margin-left: auto;  order: 2;">
+                            <!-- edit / details button -->
+                            <p:commandLink
+                              id="sug_details_btn"
+                              action="#{recommendationBean.openSelectedBiomarkerRecommendation(recommendationBean.getBiomarkerRecommendation(recommendation.id, biomarker.id, userBean.username, kcBean.patient.pid), userBean.username)}"
+                              style="vertical-align: top;"
+                              process="@this"
+                              update="@widgetVar(biomarkerRecommendationTable) @widgetVar(biomarker_recommendation_edit_dialog)"
+                              onclick="PF('blockUIWidget').block();">
+                                <i class="pi pi-pencil" style="font-size: 1rem;"/>
+                            </p:commandLink>
+                        </p:outputPanel>
+                    </p:outputPanel>
+                </p:columns>
+
+                <!-- New Suggestion PLUS ICON-->
+                <p:column style="width: 2rem;">
+                    <f:facet name="header">
+                        <p:commandLink
+                                id="new_rec_btn"
+                                action="#{recommendationBean.addNewRecommendation(kcBean.patient.pid, userBean.username)}"
+                                update="@form"
+                                onstart="PF('blockUIWidget').block()">
+                            <p:outputPanel id="plus2" styleClass="plusAdd">
+                                <i class="pi pi-plus" style="font-size: 2rem; color: white;"/>
+                                <p:tooltip id="toolTipFade1" for="plus2"
+                                           value="Add a new recommendation"
+                                           position="top"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </f:facet>
+                </p:column>
+            </p:dataTable>
+        </p:outputPanel>
+
+        <!-- New biomarker button-->
+        <p:commandLink style="float: right;"
+                       id="new_biomarker_btn"
+                       action="#{biomarkerOverviewBean.addNewBiomarker(kcBean.patient.pid, userBean.username)}"
+                       update="@widgetVar(new_biomarker_dialog)"
+                       onclick="PF('blockUIWidget').block();"
+                       process="@this"
+                       oncomplete="PF('new_biomarker_dialog').show();">
+            <p:outputPanel styleClass="buttonApply"
+                           style="margin-left: 10px; margin-top: 10px;">
+                <h:outputText id="new_biomarker_output" value="New Biomarker"/>
+            </p:outputPanel>
+
+            <!-- Scroll back to top-->
+            <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                         icon="pi pi-arrow-up"/>
+
+        </p:commandLink>
+
+        <br/>
+        <br/>
+
+    </p:card>
+</ui:composition>

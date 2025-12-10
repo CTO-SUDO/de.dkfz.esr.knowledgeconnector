@@ -1,0 +1,317 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <!--@elvariable id="ibm" type="de.dkfz.esr.kc_dto.kc_pool.IBMs"-->
+
+    <ui:repeat var="ibm"
+               value="#{presentationBean.getIBMsBySample(kcBean.getShortSelectedSamples())}"
+               rendered="#{presentationBean.ibms ne null}">
+        <p:outputPanel rendered="#{ibm ne null}">
+            <p:divider/>
+            <table>
+                <tr>
+                    <td style="width:16rem"><p:outputPanel> <h:outputText
+                      styleClass="bold"
+                      value="Sample: "/>
+                    </p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_sample"
+                      value="#{ibm.biosample_id}"/>
+                    </p:outputPanel>
+                    </td>
+                    <td style="width:16rem"><p:outputPanel> <h:outputText
+                      styleClass="bold"
+                      value="Analysis: "/>
+                    </p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_analysis"
+                      value="#{kcBean.getAnalysisBySample(ibm.biosample_id)}"/>
+                    </p:outputPanel>
+                    </td>
+                    <td/>
+                </tr>
+                <tr>
+                    <td><p:outputPanel><h:outputText styleClass="bold"
+                                                     value="Purity: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_purity"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.PURITY).getEntryByType(IBMEntryTypeEnum.PURITY).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.PURITY).getEntryByType(IBMEntryTypeEnum.PURITY).integerValue} %"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_purity_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.PURITY).getEntryByType(IBMEntryTypeEnum.PURITY).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText styleClass="bold"
+                                                     value="Ploidy: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_ploidy"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.PLOIDY).getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.PLOIDY).getEntryByType(IBMEntryTypeEnum.PLOIDY).integerValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_ploidy_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.PLOIDY).getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td/>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+                <tr>
+                    <td style="width:16rem"><p:outputPanel><h:outputText
+                      styleClass="bold"
+                      value="MSIsensor: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_msi"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.MSI).getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.MSI).getEntryByType(IBMEntryTypeEnum.MSI).floatValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_msi_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.MSI).getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText styleClass="bold"
+                                                     value="ALT-Score: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel><h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_alt_score"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.ALTSCORE).floatValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_alt_score_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td><p:outputPanel> <h:outputText styleClass="bold"
+                                                      value="Telomere Content Ratio (log2): "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_telomere_content"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).floatValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_telomere_content_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.ALTSCORE).getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+                <tr>
+                    <td style="width:16rem"><p:outputPanel><h:outputText
+                      styleClass="bold"
+                      value="HRD: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_hrd"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_hrd_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText styleClass="bold"
+                                                     value="LST: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_lst"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_lst_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                    <td><p:outputPanel><h:outputText styleClass="bold"
+                                                     value="TAI: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel><h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_tai"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_tai_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.HRD_LST_TAI).getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+                <tr>
+                    <td style="width:16rem"><p:outputPanel><h:outputText
+                      styleClass="bold"
+                      value="RNA Quality: "/></p:outputPanel>
+                    </td>
+                    <td><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_rna_quality"
+                      rendered="#{!ibm.getNewestEntryByType(IBMTypeEnum.QUALITY).getEntryByType(IBMEntryTypeEnum.QUALITY).notAvailable}"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.QUALITY).getEntryByType(IBMEntryTypeEnum.QUALITY).stringValue}"/>
+                        <h:outputText
+                          id="#{unique_id}_#{ibm.biosample_id}_presentation_rna_quality_na"
+                          rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.QUALITY).getEntryByType(IBMEntryTypeEnum.QUALITY).notAvailable}"
+                          value="NA"/></p:outputPanel></td>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+                <tr>
+                    <td style="width:16rem"><p:outputPanel> <h:outputText
+                      styleClass="bold"
+                      value="Signatures: "
+                      rendered="#{ibm.mutational_signature ne null}"/></p:outputPanel>
+                    </td>
+                    <td colspan="5"><p:outputPanel> <h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_signatures"
+
+                      value="#{presentationBean.getAllSignaturesAsString(ibm.mutational_signature)}"
+                      rendered="#{ibm.mutational_signature ne null}"/></p:outputPanel>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+                <tr>
+                  <td style="width:16rem; vertical-align: top;"><p:outputPanel><h:outputText
+                      styleClass="bold"
+                      value="Additional Information: "/></p:outputPanel>
+                    </td>
+                    <td colspan="5"><p:outputPanel><h:outputText
+                      id="#{unique_id}_#{ibm.biosample_id}_presentation_additional_info"
+                      value="#{ibm.getNewestEntryByType(IBMTypeEnum.INFO).getEntryByType(IBMEntryTypeEnum.INFO).stringValue}"
+                      escape="false"/></p:outputPanel></td>
+                </tr>
+                <tr>
+                    <td colspan="6"/>
+                </tr>
+            </table>
+
+            <p:divider/>
+
+            <!-- MLOAD (Mutational Load of the tumor) -->
+            <p:outputPanel
+              rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB) ne null}">
+                <!-- snv/indel table -->
+                <p:dataTable id="#{unique_id}_#{ibm.biosample_id}_snvindel" var="mloadBiomarker"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+                             value="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB)}"
+                             style="width: 100%;">
+
+                    <p:column headerText="#{msg.snv}">
+                        <p:outputPanel
+                          rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.SNVS) ne null}">
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_snv"
+                              rendered="#{!mloadBiomarker.getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                              value="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.SNVS).integerValue}"/>
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_snv_na"
+                              rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                              value="NA"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <p:column headerText="#{msg.indel}">
+                        <p:outputPanel
+                          rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.INDELS) ne null}">
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_indel"
+                              rendered="#{!mloadBiomarker.getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}"
+                              value="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.INDELS).integerValue}"/>
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_indel_na"
+                              rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}"
+                              value="NA"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <p:column
+                      headerText="Tumor Mutational Burden (Nonsynonymous SNVs/Indels per MB)">
+                        <p:outputPanel
+                          rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.TMB) ne null}">
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_tmb"
+                              rendered="#{!mloadBiomarker.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                              value="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"/>
+                            <h:outputText
+                              id="#{unique_id}_#{ibm.biosample_id}_presentation_tmb_na"
+                              rendered="#{mloadBiomarker.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                              value="NA"/>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+
+            </p:outputPanel>
+
+            <br/>
+
+            <!--Range Graphic-->
+            <p:outputPanel id="#{unique_id}_#{ibm.biosample_id}_grafics"
+                           rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB) ne null and ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB).floatValue ne null
+                                                and ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH) ne null and ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue ne null}"
+                           styleClass="rangeStyle">
+                <div class="ui-g">
+                    <div class="ui-g-12 ui-md-12 ui-lg-11 ui-g-nopad">
+                        <h:outputText id="#{unique_id}_#{ibm.biosample_id}_valueRange"
+                                      value="TMB (0.0-#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue})"
+                                      style="font-weight: bold;"/>
+
+                        <p:outputPanel style="margin-top: 1%;">
+
+                            <p:outputPanel
+                              style="float: left; width: 5%;">
+                                <h:outputText id="#{unique_id}_#{ibm.biosample_id}_sliderOutput"
+                                              value="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"
+                                              styleClass="sliderOutput"/>
+                                <h:inputHidden id="slider"
+                                               value="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"/>
+                                <h:inputHidden id="overSlider"
+                                               value="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"/>
+                            </p:outputPanel>
+
+                            <p:outputPanel rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         le ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                           styleClass="sliderStyle"
+                                           style="float: left; width: 95%;">
+                                <p:slider
+                                  maxValue="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                  minValue="0" disabled="true" for="slider"/>
+                            </p:outputPanel>
+
+                            <p:outputPanel
+                              rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         gt ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                              styleClass="sliderStyle"
+                              style="float: left; width: 95%;">
+                                <p:slider
+                                  maxValue="#{ibm.getNewestEntryByType(IBMTypeEnum.TMB).getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                  minValue="0" disabled="true" for="overSlider"/>
+                            </p:outputPanel>
+
+                        </p:outputPanel>
+
+                    </div>
+                </div>
+            </p:outputPanel>
+        </p:outputPanel>
+        <p:divider/>
+    </ui:repeat>
+</ui:composition>

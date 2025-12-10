@@ -1,0 +1,539 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.selenium.SeIbmEnum"
+                  var="ibmEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerStateEnum"
+                  var="biomarkerStateEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerMessageTypeEnum"
+                  var="biomarkerMessageTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                  var="biomarkerDataTypeEnum"/>
+    <!--@elvariable id="ibms" type="de.dkfz.esr.kc_dto.kc_pool.IBMs"-->
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="score_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="quality_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="additional_entry" type="de.dkfz.esr.kc_dto.kc_pool.IBMTuple"-->
+    <!--@elvariable id="sarc" type="de.dkfz.esr.kc_dto.kc_pool.MethylationClassifier"-->
+    <!--@elvariable id="bm_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <p:tabView id="bms_tab_view"
+               value="#{integratedBiomarkerBean.getUsableIBMs(kcBean.shortSequencedSelectedSamples)}"
+               var="ibms">
+        <p:ajax event="tabChange" listener="#{kcBean.switchIBMBiomarkerTab}"
+                onstart="PF('blockUIWidget').block();"
+                oncomplete="PF('blockUIWidget').unblock();"
+                process="@this @widgetVar(selectedSamples)"
+                update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_right_detail_table]) @([id$=bms_tab_view_card]) @([id$=bm_panel_bottom])"/>
+        <p:tab title="#{ibms.biosample_id}">
+
+            <p:card id="bms_tab_view_card">
+                <p:outputPanel>
+                    <p:dataTable var="biomarker_entry"
+                                 id="ibm_biomarker_table"
+                                 styleClass="#{ibmEnum.BIOMARKER_TABLE.toString()}"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 allowUnsorting="true"
+                                 size="small"
+                                 value="#{ibms.biomarkerEntries}"
+                                 widgetVar="ibmBiomarkerTable"
+                                 emptyMessage="No data found for this patient"
+                                 rowIndexVar="row"
+                                 rowKey="#{biomarker_entry.index}"
+                                 sortMode="single"
+                                 rowStyleClass="#{biomarker_entry.integratedBiomarkerData eq ibms.selectedBiomarker ? 'backgroundTableRow' : ''}">
+                        <p:column
+                          style="width: 2rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                          <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+                          <p:selectBooleanCheckbox
+                            id="ibm_checkbox"
+                            styleClass="#{ibmEnum.ROW_SELECT.toString()}"
+                            rendered="#{!(biomarker_entry.integratedBiomarkerData.getType() eq IBMTypeEnum.CNV or biomarker_entry.integratedBiomarkerData.getType() eq IBMTypeEnum.BASKET
+                               or biomarker_entry.integratedBiomarkerData.getType() eq IBMTypeEnum.INFO or biomarker_entry.integratedBiomarkerData.getType() eq IBMTypeEnum.MUT_SIGNATURES) }"
+                            value="#{biomarker_entry.integratedBiomarkerData.biomarker}">
+                            <p:ajax update="@([id$=biomarkerStatus])"
+                                    listener="#{biomarkerOverviewBean.switchIBMBiomarkerUsed(biomarker_entry.integratedBiomarkerData, biomarker_entry.integratedBiomarkerData.biomarker,
+                                    kcBean.patient.pid ,userBean.username)}"
+                                        onstart="PF('blockUIWidget').block();"
+                                        oncomplete="PF('blockUIWidget').unblock();"/>
+                            </p:selectBooleanCheckbox>
+                        </p:column>
+                        <p:column
+                          style="width: 3.5rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                            <p:tag styleClass="p-mr-2 #{ibmEnum.BADGE_EDITED.toString()}"
+                                   value="E" id="ibiomarker_edited_tag"
+                                   rendered="#{biomarker_entry.edited}"/>
+                            <p:tooltip for="ibiomarker_edited_tag" position="right">
+                                <h:outputText value="Edited at "/>
+                                <h:outputText
+                                  value="#{biomarker_entry.integratedBiomarkerData.date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText
+                                        value=" by #{biomarker_entry.integratedBiomarkerData.user}"/>
+                            </p:tooltip>
+                            <p:badge value="!"
+                                     rendered="#{biomarker_entry.integratedBiomarkerData.warning ne null and biomarker_entry.integratedBiomarkerData.warning.booleanValue() eq false}"
+                                     styleClass="p-mr-2 #{ibmEnum.BADGE_WARNING.toString()}"
+                                     severity="warning"
+                                     id="ibiomarker_warning_badge"/>
+                            <p:tooltip for="ibiomarker_warning_badge" position="right">
+                                <h:outputText value="Warning: "/>
+                                <ui:repeat var="x"
+                                           value="#{biomarker_entry.integratedBiomarkerData.entries}">
+                                    <p:outputPanel
+                                            rendered="#{x.warning ne null and x.warning_text ne null}">
+                                        <h:outputText
+                                                value="- #{x.warning_text}"/><br/></p:outputPanel>
+                                </ui:repeat>
+                            </p:tooltip>
+                            <p:badge value="!"
+                                     rendered="#{biomarker_entry.integratedBiomarkerData.warning ne null and biomarker_entry.integratedBiomarkerData.warning.booleanValue() eq true}"
+                                     styleClass="p-mr-2  #{ibmEnum.BADGE_DANGER.toString()}"
+                                     severity="danger"
+                                     id="ibiomarker_danger_badge"/>
+                            <p:tooltip for="ibiomarker_danger_badge" position="right">
+                                <h:outputText value="Warning: "/>
+                                <ui:repeat var="x"
+                                           value="#{biomarker_entry.integratedBiomarkerData.entries}">
+                                    <p:outputPanel
+                                            rendered="#{x.warning ne null and x.warning_text ne null}">
+                                        <h:outputText value="- #{x.warning_text}"/><br/>
+                                    </p:outputPanel>
+                                </ui:repeat>
+                            </p:tooltip>
+                        </p:column>
+                        <p:column headerText="Biomarker" style="min-width: 5rem; max-width: 10rem">
+                            <p:commandLink
+                              id="ibm_biomarker_name_btn"
+                              style="float: left;"
+                              action="#{kcBean.openSelectedIBM(biomarker_entry.integratedBiomarkerData)}"
+                              process="@this"
+                              update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_tab_view_card]) @([id$=bms_right_detail_table])"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                <h:outputText
+                                  id="ibm_biomarker_name"
+                                  styleClass="#{ibmEnum.ROW_BTN.toString()}"
+                                  value="#{biomarker_entry.integratedBiomarkerData.getNameWithoutTags()}"/>
+                                <p:confirm header="Confirmation"
+                                           message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                           disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                    <p:commandLink
+                      id="ibm_biomarker_edit"
+                      action="#{integratedBiomarkerBean.setSelectedIbmEntries(ibms)}"
+                      update="@widgetVar(ibm_biomarker_edit_dialog)"
+                      process="@this"
+                      oncomplete="PF('ibm_biomarker_edit_dialog').show();">
+                        <p:outputPanel id="ibm_biomarker_edit_panel"
+                                       styleClass="buttonApply #{ibmEnum.BIOMARKER_TABLE_EDIT.toString()}"
+                                       style="margin-left: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                            <h:outputText value="Edit"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                   disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                    </p:commandLink>
+                </p:outputPanel>
+                <p:divider/>
+                <ui:repeat var="group"
+                           value="#{biomarkerBean.getIntegratedBiomarkerGroupsBySample(ibms.biosample_id)}"
+                           rendered="#{biomarkerBean.getIntegratedBiomarkerGroupsBySample(ibms.biosample_id) != null
+                           and biomarkerBean.getIntegratedBiomarkerGroupsBySample(ibms.biosample_id).size() > 0}">
+                    <p:outputPanel>
+                        <p:dataTable var="bm_entry"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     allowUnsorting="true"
+                                     size="small"
+                                     value="#{biomarkerBean.getIBMBySampleAndGroup(ibms.biosample_id, group)}"
+                                     widgetVar="bmBiomarkerTable"
+                                     emptyMessage="No data found for this patient"
+                                     rowIndexVar="row"
+                                     rowKey="#{bm_entry.biomarker_id}"
+                                     sortMode="single"
+                                     rowStyleClass="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM) ne null and bm_entry.biomarker_id eq biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.IBM).biomarker_id? 'backgroundTableRow' : ''}">
+                          <p:column
+                            style="width: 2rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+                            <p:selectBooleanCheckbox
+                              id="bm_checkbox"
+                              value="#{bm_entry.selected}"
+                              rendered="#{biomarkerBean.isIBMSelectable(bm_entry.sub_type)}">
+                              <p:ajax
+                                update="@([id$=biomarkerStatus]) @([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=biomarkerAccordionPanelHistoryPanel])"
+                                listener="#{kcBean.switchBiomarkerUsed(bm_entry, bm_entry.selected,
+                                    kcBean.patient.pid ,userBean.username)}"
+                                onstart="PF('blockUIWidget').block();"
+                                      oncomplete="PF('blockUIWidget').unblock();"/>
+                                </p:selectBooleanCheckbox>
+                            </p:column>
+                            <p:column
+                              style="width:3.5rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                                <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+
+                                <p:tag styleClass="p-mr-2"
+                                       value="#{bm_entry.state.getName().charAt(0)}"
+                                       id="biomarker_edited_tag"
+                                       rendered="#{bm_entry.state ne null and bm_entry.state ne biomarkerStateEnum.NEW}"/>
+                                <p:tooltip for="biomarker_edited_tag" position="right">
+                                    <h:outputText
+                                      value="#{bm_entry.state.toString()} at "/>
+                                    <h:outputText
+                                                value="#{bm_entry.entry_date}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value=" by #{bm_entry.entry_user}"/>
+                                    </p:tooltip>
+                                    <p:badge value="i"
+                                             rendered="#{bm_entry.message_type ne null and
+                                  bm_entry.message_type eq biomarkerMessageTypeEnum.INFO}"
+                                             styleClass="p-mr-2"
+                                             severity="info"
+                                             id="biomarker_info_badge"/>
+                                    <p:tooltip for="biomarker_info_badge" position="right">
+                                        <h:outputText value="Info: "/>
+                                        <h:outputText value="#{bm_entry.message_text}"/>
+                                    </p:tooltip>
+
+                                    <p:badge value="!"
+                                             rendered="#{bm_entry.message_type ne null and
+                                  bm_entry.message_type eq biomarkerMessageTypeEnum.WARNING}"
+                                             styleClass="p-mr-2"
+                                             severity="warning"
+                                             id="biomarker_warning_badge"/>
+                                    <p:tooltip for="biomarker_warning_badge" position="right">
+                                        <h:outputText value="Warning: "/>
+                                        <h:outputText value="#{bm_entry.message_text}"/>
+                                    </p:tooltip>
+
+                                    <p:badge value="!"
+                                             rendered="#{bm_entry.message_type ne null and
+                                  bm_entry.message_type eq biomarkerMessageTypeEnum.ALERT}"
+                                             styleClass="p-mr-2"
+                                             severity="danger"
+                                             id="biomarker_alert_badge"/>
+                                <p:tooltip for="biomarker_alert_badge" position="right">
+                                    <h:outputText value="Alert: "/>
+                                    <h:outputText value="#{bm_entry.message_text}"/>
+                                </p:tooltip>
+
+                                <p:badge value="!" id="bm_qc_unvalid"
+                                         rendered="#{bm_entry.validated != null and !bm_entry.validated}"
+                                         styleClass="p-mr-2" severity="danger"/>
+                                <p:tooltip for="bm_qc_unvalid" position="right"
+                                           style="color: white">
+                                    <p:outputPanel>
+                                        <h:outputText
+                                          value="Set invalid by: #{bm_entry.validation_user}"/>
+                                    </p:outputPanel>
+                                </p:tooltip>
+                                <p:badge value="✓" id="bm_qc_valid"
+                                         rendered="#{bm_entry.validated}"
+                                         styleClass="p-mr-2" severity="success"
+                                         style="font-size: 1rem;"/>
+                                <p:tooltip for="bm_qc_valid" position="right" style="color: white">
+                                    <p:outputPanel>
+                                        <h:outputText
+                                          value="Set valid by: #{bm_entry.validation_user}"/>
+                                    </p:outputPanel>
+                                </p:tooltip>
+
+                            </p:column>
+                            <p:column headerText="#{group}"
+                                      style="min-width: 5rem; max-width: 10rem">
+                                <p:commandLink
+                                  id="bm_biomarker_name_btn"
+                                  style="float: left;"
+                                  action="#{kcBean.openSelectedIBM_(bm_entry)}"
+                                  process="@this"
+                                  update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab)
+                                        @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_tab_view_card]) @([id$=bms_right_detail_table])"
+                                  onclick="PF('blockUIWidget').block();"
+                                  oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                    <h:outputText
+                                      id="bm_biomarker_name"
+                                      value="#{bm_entry.biomarker}"/>
+                                    <p:confirm header="Confirmation"
+                                               message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                               disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:outputPanel>
+                    <p:divider/>
+                </ui:repeat>
+                <p:divider/>
+                <p:outputPanel>
+                    <p:dataTable var="score_entry"
+                                 id="ibm_scores_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 allowUnsorting="true"
+                                 size="small"
+                                 value="#{ibms.scoreEntries}"
+                                 widgetVar="ibmScoresTable"
+                                 emptyMessage="No data found for this patient"
+                                 rowIndexVar="row"
+                                 rowKey="#{score_entry.index}"
+                                 sortMode="single"
+                                 rowStyleClass="#{score_entry.integratedBiomarkerData eq ibms.selectedBiomarker ? 'backgroundTableRow' : ''}">
+                      <p:column
+                        style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 2rem;">
+                        <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+                        <p:selectBooleanCheckbox
+                          id="ibm_scores_checkbox"
+                          value="#{score_entry.integratedBiomarkerData.biomarker}">
+                          <p:ajax update="@([id$=biomarkerStatus])"
+                                  onstart="PF('blockUIWidget').block();"
+                                  oncomplete="PF('blockUIWidget').unblock();"
+                                  listener="#{biomarkerOverviewBean.switchIBMBiomarkerUsed(score_entry.integratedBiomarkerData, score_entry.integratedBiomarkerData.biomarker, kcBean.patient.pid ,userBean.username)}"/>
+                        </p:selectBooleanCheckbox>
+                      </p:column>
+                        <p:column
+                          style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 3.5rem;">
+                            <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                            <p:tag styleClass="p-mr-2" value="E"
+                                   rendered="#{score_entry.edited}"
+                                   id="biomarker_profile_edited_tag"/>
+                            <p:tooltip for="biomarker_profile_edited_tag" position="right">
+                                <h:outputText value="Edited at "/>
+                                <h:outputText value="#{score_entry.integratedBiomarkerData.date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText
+                                        value=" by #{score_entry.integratedBiomarkerData.user}"/>
+                            </p:tooltip>
+                        </p:column>
+                        <p:column headerText="Biomarker Profiles"
+                                  style="min-width: 5rem; max-width: 10rem">
+                            <p:commandLink
+                              id="ibm_scores_name_btn"
+                              style="float: left;"
+                              action="#{kcBean.openSelectedIBM(score_entry.integratedBiomarkerData)}"
+                              update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_tab_view_card]) @([id$=bms_right_detail_table])"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                <h:outputText
+                                  id="ibm_scores_name"
+                                  rendered="#{!score_entry.integratedBiomarkerData.isP_Tag()}"
+                                  value="#{score_entry.integratedBiomarkerData.getNameWithoutTags()}"/>
+                                <h:outputText
+                                  id="ibm_scores_name_p"
+                                  rendered="#{score_entry.integratedBiomarkerData.isP_Tag()}"
+                                  value="#{score_entry.integratedBiomarkerData.getNameWithoutTags()} P"/>
+                                <p:confirm header="Confirmation"
+                                           message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                           disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                    <p:commandLink
+                      id="ibm_scores_edit"
+                      action="#{integratedBiomarkerBean.setSelectedIbmEntries(ibms)}"
+                      update="@widgetVar(ibm_scores_edit_dialog)"
+                      process="@this"
+                      oncomplete="PF('ibm_scores_edit_dialog').show();">
+                        <p:outputPanel id="ibm_scores_edit_panel" styleClass="buttonApply"
+                                       style="margin-left: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                            <h:outputText value="Edit"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                   disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                    </p:commandLink>
+                </p:outputPanel>
+                <p:divider/>
+                <p:outputPanel>
+                    <p:dataTable var="quality_entry"
+                                 id="ibm_quality_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 allowUnsorting="true"
+                                 size="small"
+                                 value="#{ibms.qualityEntries}"
+                                 widgetVar="ibmQualityTable"
+                                 emptyMessage="No data found for this patient"
+                                 rowIndexVar="row"
+                                 rowKey="#{quality_entry.index}"
+                                 sortMode="single"
+                                 rowStyleClass="#{quality_entry.integratedBiomarkerData eq ibms.selectedBiomarker ? 'backgroundTableRow' : ''}">
+                        <p:column
+                          style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 3.5rem;">
+                            <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                            <p:tag styleClass="p-mr-2" value="E"
+                                   rendered="#{quality_entry.edited}" id="qualities_edited_tag"/>
+                            <p:tooltip for="qualities_edited_tag" position="right">
+                                <h:outputText value="Edited at "/>
+                                <h:outputText value="#{quality_entry.integratedBiomarkerData.date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText
+                                  value=" by #{quality_entry.integratedBiomarkerData.user}"/>
+                            </p:tooltip>
+                            <p:badge value="!"
+                                     rendered="#{quality_entry.integratedBiomarkerData.warning ne null and quality_entry.integratedBiomarkerData.warning.booleanValue() eq false}"
+                                     styleClass="p-mr-2" severity="warning"
+                                     id="qualities_warning_badge"/>
+                            <p:tooltip for="qualities_warning_badge" position="right">
+                                <h:outputText value="Warning: "/>
+                                <ui:repeat var="x"
+                                           value="#{quality_entry.integratedBiomarkerData.entries}">
+                                    <p:outputPanel
+                                            rendered="#{x.warning ne null and x.warning_text ne null}">
+                                        <h:outputText
+                                                value="- #{x.warning_text}"/><br/></p:outputPanel>
+                                </ui:repeat>
+                            </p:tooltip>
+                            <p:badge value="!"
+                                     rendered="#{quality_entry.integratedBiomarkerData.warning ne null and quality_entry.integratedBiomarkerData.warning.booleanValue() eq true}"
+                                     styleClass="p-mr-2" severity="danger"
+                                     id="qualities_danger_badge"/>
+                            <p:tooltip for="qualities_danger_badge" position="right">
+                                <h:outputText value="Alert: "/>
+                                <ui:repeat var="x"
+                                           value="#{quality_entry.integratedBiomarkerData.entries}">
+                                    <h:outputText value="- #{x.warning_text}"/><br/>
+                                </ui:repeat>
+                            </p:tooltip>
+                        </p:column>
+                        <p:column headerText="Quality Parameter"
+                                  style="min-width: 6rem; max-width: 11rem">
+                            <h:panelGroup>
+                                <p:commandLink
+                                  id="ibm_quality_name_btn"
+                                  style="float: left;"
+                                  action="#{kcBean.openSelectedIBM(quality_entry.integratedBiomarkerData)}"
+                                  update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_tab_view_card]) @([id$=bms_right_detail_table])"
+                                  onclick="PF('blockUIWidget').block();"
+                                  oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                    <h:outputText
+                                      id="ibm_quality_name"
+                                      value="#{quality_entry.integratedBiomarkerData.getNameWithoutTags()}"/>
+                                    <p:confirm header="Confirmation"
+                                               message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                               disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                                </p:commandLink>
+                            </h:panelGroup>
+
+                        </p:column>
+                    </p:dataTable>
+                    <p:commandLink
+                      id="ibm_quality_edit"
+                      action="#{integratedBiomarkerBean.setSelectedIbmEntries(ibms)}"
+                      update="@widgetVar(ibm_quality_edit_dialog)"
+                      process="@this"
+                      oncomplete="PF('ibm_quality_edit_dialog').show();">
+                        <p:outputPanel id="ibm_quality_edit_panel" styleClass="buttonApply"
+                                       style="margin-left: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                            <h:outputText value="Edit"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                   disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                    </p:commandLink>
+                </p:outputPanel>
+                <p:divider/>
+                <p:outputPanel>
+                    <p:dataTable var="additional_entry"
+                                 id="ibm_mtb_information_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 allowUnsorting="true"
+                                 size="small"
+                                 value="#{ibms.MTBInformationEntries}"
+                                 widgetVar="ibmMTBInformationTable"
+                                 emptyMessage="No data found for this patient"
+                                 rowIndexVar="row"
+                                 rowKey="#{additional_entry.index}"
+                                 sortMode="single"
+                                 rowStyleClass="#{additional_entry.integratedBiomarkerData eq ibms.selectedBiomarker ? 'backgroundTableRow' : ''}">
+                        <p:column headerText="Info"
+                                  style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 3.5rem;">
+                            <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                            <p:tag styleClass="p-mr-2" value="E"
+                                   rendered="#{additional_entry.edited}"
+                                   id="additional_information_edited_tag"/>
+                            <p:tooltip for="additional_information_edited_tag" position="right">
+                                <h:outputText value="Edited at "/>
+                                <h:outputText
+                                  value="#{additional_entry.integratedBiomarkerData.date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText
+                                        value=" by #{additional_entry.integratedBiomarkerData.user}"/>
+                            </p:tooltip>
+                        </p:column>
+                        <p:column headerText="Additional Information"
+                                  style="min-width: 6rem; max-width: 11rem">
+                            <h:panelGroup>
+                                <p:commandLink
+                                  id="ibm_mtb_information_name_btn"
+                                  style="float: left;"
+                                  action="#{kcBean.openSelectedIBM(additional_entry.integratedBiomarkerData)}"
+                                  update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog)  @([id$=bms_tab_view_card]) @([id$=bms_right_detail_table])"
+                                  onclick="PF('blockUIWidget').block();"
+                                  oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                    <h:outputText
+                                      id="ibm_mtb_information_name"
+                                      value="#{additional_entry.integratedBiomarkerData.getNameWithoutTags()}"/>
+                                    <p:confirm header="Confirmation"
+                                               message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                               disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                                </p:commandLink>
+                            </h:panelGroup>
+                        </p:column>
+                    </p:dataTable>
+                    <p:commandLink
+                      id="ibm_mtb_information_edit"
+                      action="#{integratedBiomarkerBean.setSelectedIbmEntries(ibms)}"
+                      update="@widgetVar(ibm_mtb_information_edit_dialog)"
+                      process="@this"
+                      oncomplete="PF('ibm_mtb_information_edit_dialog').show();">
+                        <p:outputPanel id="ibm_mtb_information_edit_panel"
+                                       styleClass="buttonApply"
+                                       style="margin-left: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                            <h:outputText value="Edit"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                   disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                    </p:commandLink>
+                </p:outputPanel>
+                <br/>
+                <br/>
+            </p:card>
+
+        </p:tab>
+    </p:tabView>
+</ui:composition>

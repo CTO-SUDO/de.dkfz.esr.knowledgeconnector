@@ -1,0 +1,103 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+
+    <ui:define name="head">
+
+    </ui:define>
+    <ui:define name="body">
+        <!-- +++++++++++++ Authors ++++++++++++ -->
+
+        <p:outputPanel id="authors_panel" style="width: 100%;">
+
+            <p:card>
+                <p:outputPanel styleClass="noBorder clear">
+
+                     <h1>Authors of the Knowledge Connector</h1>
+                    <table style="width: 100%">
+                        <tr>
+                            <th style="text-align: left; vertical-align: top;">Project Management</th>
+                            <th style="text-align: left; vertical-align: top;">Bioinformatics (in alphabetical order)</th>
+                        </tr>
+                        <tr>
+                        <td style="text-align: left; vertical-align: top;">
+                            <ul>
+                                <li>Alexander Knurr</li>
+                                <li>Katrin Glocker</li>
+                            </ul>
+                        </td>
+                            <td style="text-align: left; vertical-align: top;">
+                                <ul>
+                                    <li>Daniel Huebschmann </li>
+                                    <li>Martina Fröhlich </li>
+                                    <li>Jennifer Huellein </li>
+                                    <li>Barbara Hutter </li>
+                                    <li>Sebastian Uhrig </li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th style="text-align: left; vertical-align: top;">Software Development</th>
+                            <th style="text-align: left; vertical-align: top;">Molecular Oncology (in alphabetical order)</th>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left; vertical-align: top;">
+                                <ul>
+                                    <li>Benjamin Roth </li>
+                                    <li>Janine Schoop </li>
+                                    <li>Christian Koch </li>
+                                    <li>Lena Oeser </li>
+                                    <li>Steffen Hausmann </li>
+                                    <li>Dennis Czogalla </li>
+                                    <li>Janina Ferencik </li>
+                                    <li>Theresa Groos </li>
+                                    <li>Marvin Izzo </li>
+                                    <li>Berit Pauls </li>
+                                </ul>
+                            </td>
+                            <td style="text-align: left; vertical-align: top;">
+                                <ul>
+                                    <li>Stefan Fröhling </li>
+                                    <li>Chris Heilig </li>
+                                    <li>Peter Horak </li>
+                                    <li>Simon Kreutzfeldt </li>
+                                    <li>Daniel Lipka </li>
+                                    <li>Marcus Renner </li>
+                                    <li>Veronica Teleanu </li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </table>
+
+                </p:outputPanel>
+            </p:card>
+
+            <br/>
+
+            <p:outputPanel styleClass="clear"/>
+
+            <br/>
+            <br/>
+
+            <!-- Scroll back to top-->
+            <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                         icon="pi pi-arrow-up"/>
+
+        </p:outputPanel>
+
+    </ui:define>
+
+</ui:composition>

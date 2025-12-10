@@ -1,0 +1,89 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="commentMailGroup" type="de.dkfz.esr.kc_dto.comment.CommentMailGroup"-->
+
+    <p:outputPanel id="edit_comment_mail_group_panel"
+                   rendered="#{administrationBean.selectedCommentMailGroup ne null}">
+        <ui:param name="commentMailGroup" value="#{administrationBean.selectedCommentMailGroup}"/>
+
+        <table class="tableTg" style="width:100%">
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Name: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{commentMailGroup.name}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="EMail: "
+                                      style="width: 7.5rem;"/>
+                        <p:inputText value="#{commentMailGroup.email}"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p:outputPanel rendered="#{kcBean.config.eMailService.show_color_code}">
+                        <h:outputText styleClass="aligned_panels_labels" value="Color Code: "
+                                      style="width: 7.5rem;"/>
+                        <p:colorPicker value="#{commentMailGroup.color_code}" mode="inline"
+                                       style="overflow:visible;"/>
+                    </p:outputPanel>
+                </td>
+            </tr>
+        </table>
+    </p:outputPanel>
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <!-- save button -->
+            <p:commandLink
+                    action="#{administrationBean.saveCommentMailGroup()}"
+                    update="@widgetVar(edit_comment_mail_group_dialog) @widgetVar(commentMailGroupTable)"
+                    process="@this @([id$=edit_comment_mail_group_panel])"
+                    style="float: right;"
+                    onstart="PF('blockUIWidget').block();"
+                    oncomplete="PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_button"
+                    action="#{administrationBean.cancelEditCommentMailGroup()}"
+                    update="@widgetVar(edit_comment_mail_group_dialog) @widgetVar(commentMailGroupTable)"
+                    process="@this"
+                    style="float: right;"
+                    onstart="PF('blockUIWidget').block();"
+                    oncomplete="PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 0.5rem;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+</ui:composition>

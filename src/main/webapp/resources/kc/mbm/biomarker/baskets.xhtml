@@ -1,0 +1,189 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <!--@elvariable id="integrated_biomarker" type="de.dkfz.esr.kc_dto.kc_pool.IntegratedBiomarkerData"-->
+    <!--@elvariable id="biomarker" type="de.dkfz.esr.kc_dto.kc_pool.IntegratedBiomarkerData"-->
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <p:card style="margin: 0.5rem;padding: 0.5rem;" rendered="#{integrated_biomarker ne null}">
+        <h:outputText value="Basket for sample: #{integrated_biomarker.biosample_id}"
+                      style="margin: 0.2rem; font-weight: bold;"/>
+        <p:outputPanel style="display: flex;flex-wrap: wrap;">
+
+            <!-- Box 1 - MTOR -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.MTOR) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue }"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="PI3K-AKT-mTOR">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue}"
+                            var="mtor">
+                        <h:outputText rendered="#{not empty mtor}"
+                                      escape="false" value="#{mtor}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 3 - RTK -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.RTK) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="Tyrosine Kinase">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}"
+                            var="rtk">
+                        <h:outputText rendered="#{not empty rtk}" escape="false"
+                                      value="#{rtk}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 4 - RAS -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.RAS) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="RAF-MEK-ERK">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}"
+                            var="ras">
+                        <h:outputText rendered="#{not empty ras}" escape="false"
+                                      value="#{ras}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 2 - DNAREPAIR -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="DNA Damage Response">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}"
+                            var="dnarepair">
+                        <h:outputText rendered="#{not empty dnarepair}"
+                                      escape="false"
+                                      value="#{dnarepair}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 5 - Developmental -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.DEVELOP) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="Developmental Pathways">
+                    <ui:repeat
+                            value="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}"
+                            var="developmental">
+                        <h:outputText rendered="#{not empty developmental}"
+                                      escape="false"
+                                      value="#{developmental}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 6 - Immotherapy -->
+            <p:dataTable var="biomarker"
+                         id="immunotherapy_table"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="Immunotherapy">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}"
+                            var="immunotherapy">
+                        <h:outputText rendered="#{not empty immunotherapy}"
+                                      escape="false"
+                                      value="#{immunotherapy}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 7 - Cell Cycle -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="Cell Cycle">
+                    <ui:repeat
+                            value="#{biomarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}"
+                            var="cellcycle">
+                        <h:outputText rendered="#{not empty cellcycle}"
+                                      escape="false"
+                                      value="#{cellcycle}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+
+            <!-- Box 8 - Other -->
+            <p:dataTable var="biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.OTHER) ne null and not empty integrated_biomarker.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}"
+                         style="margin: 0.2rem; width: 20rem;">
+                <p:column headerText="Other">
+                    <ui:repeat
+                            value="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}"
+                            var="other">
+                        <h:outputText rendered="#{not empty other}"
+                                      escape="false"
+                                      value="#{other}"/>
+                        <br/>
+                    </ui:repeat>
+                </p:column>
+            </p:dataTable>
+        </p:outputPanel>
+    </p:card>
+</ui:composition>

@@ -1,0 +1,233 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:mbm="http://xmlns.jcp.org/jsf/composite/kc/mbm">
+  <!--@elvariable id="integrated_biomarker" type="de.dkfz.esr.kc_dto.kc_pool.IntegratedBiomarkerData"-->
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                var="IBMTypeEnum"/>
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                var="IBMEntryTypeEnum"/>
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.GeneSummaryTypeEnum"
+                var="geneSummaryTypeEnum"/>
+
+  <p:card styleClass="mbm_card_header" id="mbm_info_header">
+    <p:outputPanel id="info_text"><i class="pi pi-exclamation-circle"
+                                     style="font-size: 1.2rem;"/>
+      <b> #{variantBean.type.toString()} #{variantBean.getNumberVisibleGenes()} from #{variantBean.getNumberAllGenes(kcBean.shortSelectedSamples)}
+        #{variantBean.getNumberVisibleGenes() !=variantBean.getNumberAllGenes(kcBean.shortSelectedSamples) ? '(Not all reported genes are listed in this view!)' : ''}</b>
+      <h:panelGroup rendered="#{variantBean.type == geneSummaryTypeEnum.LIMITED}"> <i
+        style="font-size: 0.75rem;">The Genetic Biomarker default view contains a curated set of genes from the MASTER program.</i></h:panelGroup>
+    </p:outputPanel>
+  </p:card>
+
+  <p:card styleClass="mbm_card_tab" id="mbm_filter">
+    <p:accordionPanel activeIndex="null" style="padding: 0;">
+      <p:tab>
+        <f:facet name="title" style="font-weight: normal;">
+          <p:outputPanel id="filter_title"><b>Dataset &amp; Filter</b> <i
+            style="font-size: 0.75rem;">Open here to see the used dataset and filter.</i></p:outputPanel>
+        </f:facet>
+        <p:outputPanel style="margin-left: 1rem;">
+          <p:outputPanel id="filter_values" style="margin-left: 1rem;">
+            <p:outputPanel id="common_filter_values" styleClass="mbm_card_tab_values">
+              <mbm:text_filter param="mbm_gene_name"/>
+              <mbm:dropdown_filter param="mbm_alteration_type"/>
+            </p:outputPanel>
+          </p:outputPanel>
+          <p:accordionPanel activeIndex="null" style="padding: 0.2rem; " multiple="true">
+            <p:tab titleStyle="background-color: transparent; border: none;">
+              <f:facet name="title" style="font-weight: normal;">
+                <h:outputText value="Customize used dataset" style="font-weight: bold;"/>
+                <i class="pi pi-info-circle" style="margin-left: 0.2rem;"
+                   title="Initially, we do not display RNA expression data in the normal range or CNV data in which the CNV type is TCNneutral or NA if there is no other alteration in the gene. Genes are included if at least one criteria is matching."/>
+              </f:facet>
+              <p:outputPanel id="condition_values" style="margin-left: 1rem;">
+                <p:outputPanel styleClass="mbm_card_tab_values">
+                  <mbm:checkbox_condition param="mbm_otherexpression_include"
+                                          rendered="#{filterBean.isMBMConditionUsed('mbm_otherexpression_include')}"/>
+                 <mbm:checkbox_condition param="mbm_cnvtypes_with_neutral"
+                                         rendered="#{filterBean.isMBMConditionUsed('mbm_cnvtypes_with_neutral')}"/>
+                </p:outputPanel>
+              </p:outputPanel>
+            </p:tab>
+            <p:tab titleStyle="background-color: transparent; border: none;">
+              <f:facet name="title" style="font-weight: normal;">
+                <h:outputText value="Advanced filter for used dataset" style="font-weight: bold;"/>
+                <i class="pi pi-info-circle" style="margin-left: 0.2rem;"
+                   title="Enter or select values to filter the Genetic Biomarker view for the changed attributes or characteristics."/>
+              </f:facet>
+              <p:outputPanel id="advanced_filter_values" style="margin-left: 1rem;">
+                <p:outputPanel id="advanced_common_filter_values" styleClass="mbm_card_tab_values">
+
+                  <mbm:dropdown_filter param="mbm_chromosome"/>
+                  <p:card styleClass="mbm_filter_cards mbm_filter_cards_size"
+                          style="background: #{filterBean.filterColor['mbm_selected_biomarker']}">
+                    <h:outputText value="#{filterBean.filterNames['mbm_position']}"
+                                  styleClass="mbm_filter_cards_output_text"/>
+                    <i class="pi pi-info-circle mbm_filter_info"
+                       title="#{filterBean.filterDescriptions['mbm_position']}"/>
+                    <p:selectOneMenu
+                      value="#{filterBean.filterValues['mbm_position'].chromosome}"
+                      style="width: 3.5rem;">
+                      <f:selectItems
+                        value="#{filterBean.dropdownValues['mbm_position']}"/>
+                    </p:selectOneMenu>
+                    <h:outputText id="filter_pos_display"
+                                  value=": #{filterBean.filterValues['mbm_position'].start_position} - #{filterBean.filterValues['mbm_position'].end_position}"
+                                  styleClass="mbm_filter_cards_output_text"/>
+                    <p:slider
+                      minValue="#{filterBean.defaultValues['mbm_position'].start_position}"
+                      maxValue="#{filterBean.defaultValues['mbm_position'].end_position}"
+                      for="filter_pos_chromosome_start,filter_pos_chromosome_end"
+                      display="filter_pos_display" range="true"
+                      displayTemplate=": {min} - {max}"
+                      styleClass="mbm_filter_cards_slider"/>
+                    <h:inputHidden id="filter_pos_chromosome_start"
+                                   value="#{filterBean.filterValues['mbm_position'].start_position}"/>
+                    <h:inputHidden id="filter_pos_chromosome_end"
+                                   value="#{filterBean.filterValues['mbm_position'].end_position}"/>
+                  </p:card>
+
+                  <mbm:dropdown_filter param="mbm_pos_on_protein"/>
+                  <mbm:dropdown_filter param="mbm_pos_on_gene"/>
+                  <mbm:dropdown_filter param="mbm_classification"/>
+
+                  <mbm:float_range_filter param="mbm_dna_allele_frequency"/>
+                  <mbm:float_range_filter param="mbm_rna_allele_frequency"/>
+
+                  <mbm:text_filter param="mbm_dbsnp"/>
+
+                  <mbm:dropdown_filter param="mbm_cnv_type"/>
+                  <mbm:float_range_filter param="mbm_tcn"/>
+                  <mbm:float_range_filter param="mbm_tcn_ploidy"/>
+                  <mbm:int_range_filter param="mbm_event_size"/>
+
+                  <mbm:text_filter param="mbm_fusion"/>
+                  <mbm:int_range_filter param="mbm_reads"/>
+
+                  <mbm:float_range_filter param="mbm_foldchange"/>
+                  <mbm:int_range_filter param="mbm_rank"/>
+                  <mbm:float_range_filter param="mbm_zscore"/>
+                  <mbm:float_range_filter param="mbm_expression"/>
+
+                  <mbm:dropdown_filter param="mbm_knowledge_bases"/>
+                  <mbm:text_filter param="mbm_pathways"/>
+                  <p:card styleClass="mbm_filter_cards mbm_filter_cards_size"
+                          style="background: #{filterBean.filterColor['mbm_selected_biomarker']}">
+                    <p:outputPanel styleClass="mbm_filter_card_panel">
+                      <p:selectBooleanCheckbox
+                        value="#{filterBean.filterValues['mbm_selected_biomarker']}"/>
+                      <h:outputText
+                        value="#{filterBean.filterNames['mbm_selected_biomarker']}"
+                        styleClass="mbm_filter_cards_checkbox_output_text"/>
+                    </p:outputPanel>
+                  </p:card>
+                </p:outputPanel>
+              </p:outputPanel>
+            </p:tab>
+          </p:accordionPanel>
+          <p:divider/>
+          <p:outputPanel style="display: flow-root; padding: 0.25rem">
+            <p:commandLink onclick="PF('blockUIWidget').block();"
+                           update="@([id$=filter_title]) @widgetVar(variantTable) @([id$=mbm_info_header])"
+                           process="@this @([id$=advanced_filter_values]) @([id$=filter_values]) @([id$=condition_values])"
+                           style="float: left;margin: 0 0.25rem 0 0.25rem;"
+                           action="#{kcBean.filterGenomicDataBySample()}"
+                           oncomplete="PF('blockUIWidget').unblock();"
+                           id="mbm_filter_button">
+              <p:outputPanel id="gb_filter_button_1"
+                             styleClass="buttonApply">
+                <h:outputText value="Apply filter"/>
+              </p:outputPanel>
+            </p:commandLink>
+            <p:commandLink style="float: right;margin: 0 0.25rem 0 0.25rem;"
+                           action="#{ filterBean.resetDatasetAndFilter()}"
+                           onstart="PF('blockUIWidget').block();"
+                           oncomplete="PF('blockUIWidget').unblock();$('[id$=mbm_filter_button]').click();"
+                           process="@this"
+                           update="@widgetVar(variantTable) @([id$=advanced_filter_values]) @([id$=filter_values])
+                           @([id$=condition_values]) @([id$=filter_title]) @([id$=mbm_info_header])">
+              <p:outputPanel id="reset_conditions_button" styleClass="buttonApply">
+                <h:outputText value="Reset filter"/>
+              </p:outputPanel>
+            </p:commandLink>
+          </p:outputPanel>
+        </p:outputPanel>
+            </p:tab>
+        </p:accordionPanel>
+    </p:card>
+
+  <p:card styleClass="mbm_card_tab" id="mbm_downloads"
+          rendered="#{variantBean.downloadsAvailable ne null and variantBean.downloadsAvailable.size() gt 0 }">
+    <p:accordionPanel activeIndex="null" style="padding: 0;">
+      <p:tab id="downloadtab">
+        <f:facet name="title" style="font-weight: normal;"><p:outputPanel
+          id="download_title">
+          <i class="pi pi-exclamation-circle" style="font-size: 1.2rem;"/>
+          #{variantBean.downloadsAvailable.size()} downloads available for this patient.
+          <i
+            style="font-size: 0.75rem;">Open here to see all downloads.</i></p:outputPanel>
+        </f:facet>
+        <p:outputPanel style="margin-left: 1rem;" id="downloadtab_panel">
+          <p:outputPanel styleClass="mbm_card_tab_values">
+            <ui:repeat value="#{variantBean.downloadsAvailable}" var="name">
+              <p:commandLink styleClass="download_button" ajax="false"
+                             type="button"
+                             onclick="PrimeFaces.monitorDownload(startDownload, stopDownload);"
+                             value="#{name}">
+                <p:fileDownload value="#{variantBean.getStreamedContentForFile(name)}"/>
+                <i class="pi pi-download" style="margin-left: 0.5rem;"/>
+              </p:commandLink>
+            </ui:repeat>
+          </p:outputPanel>
+                </p:outputPanel>
+            </p:tab>
+        </p:accordionPanel>
+    </p:card>
+
+  <p:card styleClass="mbm_card_tab" id="mbm_repeated_biomarker"
+          rendered="#{kcBean.config.control_elements.genetic_biomarker.repeated_biomarker ne null and kcBean.config.control_elements.genetic_biomarker.repeated_biomarker.size() gt 0}">
+    <p:accordionPanel activeIndex="null" style="padding: 0;">
+      <p:tab>
+        <f:facet name="title" style="font-weight: normal;"><p:outputPanel><h:outputText
+          value="Show important biomarker from other views"/> </p:outputPanel>
+        </f:facet>
+        <ui:repeat var="biomarker_type_key"
+                   value="#{kcBean.config.control_elements.genetic_biomarker.repeated_biomarker.keySet()}">
+          <ui:repeat var="biomarker_type_value"
+                     value="#{kcBean.config.control_elements.genetic_biomarker.repeated_biomarker.get(biomarker_type_key)}"
+                     rendered="#{biomarker_type_key.equals('IBM')}">
+            <p:tab title="#{biomarker_type_value}">
+
+              <ui:repeat var="integrated_biomarker"
+                         value="#{kcBean.getIntegratedBiomarkerByType(biomarker_type_value, kcBean.shortSelectedSamples)}">
+                <p:outputPanel rendered="#{integrated_biomarker.type eq IBMTypeEnum.BASKET}">
+                  <ui:include src="biomarker/baskets.xhtml"/>
+                </p:outputPanel>
+              </ui:repeat>
+
+            </p:tab>
+          </ui:repeat>
+        </ui:repeat>
+      </p:tab>
+    </p:accordionPanel>
+  </p:card>
+</ui:composition>
+
+

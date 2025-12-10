@@ -1,0 +1,725 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+
+    <p:outputPanel rendered="#{integratedBiomarkerBean.selectedIbmEntries ne null
+     and not empty integratedBiomarkerBean.selectedIbmEntries}" id="ibm_mtb_information_edit_panel">
+
+        <p:accordionPanel multiple="true" widgetVar="ibm_mtb_information_edit_accordion" id="ibm_mtb_information_edit_accordion">
+
+            <!-- entity tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestEntity ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestEntity.type.toString()}"
+                   id="entity_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- entity -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestEntity.getEntryByType(IBMEntryTypeEnum.ENTITY).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:inputText type="text" id="entity_input"
+                                 value="#{integratedBiomarkerBean.selectedIbmEntries.newestEntity.getEntryByType(IBMEntryTypeEnum.ENTITY).stringValue}">
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestEntity, userBean.username)}"/>
+                    </p:inputText>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                          id="entity_comment"
+                          value="#{integratedBiomarkerBean.selectedIbmEntries.newestEntity.comment}"
+                          styleClass="noBorder fontSize9pt"
+                          style="margin-bottom:10px; word-wrap:break-word;"
+                          placeholder="Enter a Comment Text...">
+                          <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                          </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestEntity, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- basket tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.type.toString()}"
+                   id="basket_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- pi3k-akt-mtor -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.MTOR).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="pi3k_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+
+                    <!-- tyrosine kinase -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.RTK).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="tyrosine_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.RTK).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                    <!-- raf-mek-erk -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.RAS).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="raf_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.RAS).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+                    <!-- dna damage response -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="dna_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                      <p:ajax event="change"
+                              listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                  <!-- developmental pathways -->
+
+                  <h:outputText
+                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.DEVELOP).type.toString()}:"
+                    styleClass="noBorder fontSize9pt"/>
+                  <p:textEditor
+                    id="dev_pathway_input"
+                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValueAsHTMLString}"
+                    styleClass="noBorder fontSize9pt"
+                    style="margin-bottom:10px; word-wrap:break-word;">
+                    <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                      <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                      <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                      <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                    </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                    <!-- immunotherapy -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="immunotherapy"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+                                 <span class="ql-formats">
+            <select class="ql-font"/>
+            <select class="ql-size"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+                                                        <option
+                                                          value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option
+                value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option
+                value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option
+                value="rgb(0,150,152)"/> <!-- cyan -->
+              <option
+                value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option
+                value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option
+                value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option
+                value="rgb(252,90,141)"/> <!-- rosa -->
+	                                                </select>
+            <select class="ql-background"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+            <button class="ql-image"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                    <!-- cell cycle -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="cell_cycle_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                    <!-- other -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.OTHER).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:textEditor
+                            id="other_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValueAsHTMLString}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;"
+                            escape="false">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                  <p:textEditor
+                    id="basket_comment"
+                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestBasket.comment}"
+                    styleClass="noBorder fontSize9pt"
+                    style="margin-bottom:10px; word-wrap:break-word;"
+                    placeholder="Enter a comment...">
+                    <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                      <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                      <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                      <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                    </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestBasket, userBean.username)}"/>
+                    </p:textEditor>
+
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- Additional Information -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation.type.toString()}"
+                   id="additionalInformation_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- info -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation.getEntryByType(IBMEntryTypeEnum.INFO).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel>
+                    <p:textEditor
+                            id="additionalInformation_input"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation.getEntryByType(IBMEntryTypeEnum.INFO).stringValue}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;"
+                            placeholder="Enter an Additional Information...">
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation, userBean.username)}"/>
+                    </p:textEditor>
+                </p:outputPanel>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                                id="additionalInformation_comment"
+                                value="#{integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation.comment}"
+                                styleClass="noBorder fontSize9pt"
+                                style="margin-bottom:10px; word-wrap:break-word;"
+                                placeholder="Enter a Comment Text...">
+                          <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                          </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAdditionalInformation, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+
+                </p:panelGrid>
+            </p:tab>
+
+            <br/>
+
+        </p:accordionPanel>
+    </p:outputPanel>
+
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+          <!-- save button -->
+          <p:commandLink
+            action="#{integratedBiomarkerBean.saveIbmMTBInformationEdit()}"
+            id="save_btn"
+            update="@widgetVar(ibm_mtb_information_edit_dialog) @([id$=bms_tab_view_card]) @([id$=bms_tab_details_card])"
+            process="@this"
+            style="float: right;"
+            onclick="PF('blockUIWidget').block();">
+            <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    action="#{integratedBiomarkerBean.cancelIbmBiomarkerEdit()}"
+                    id="cancel_btn"
+                    update="@widgetVar(ibm_mtb_information_edit_dialog)"
+                    process="@this"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

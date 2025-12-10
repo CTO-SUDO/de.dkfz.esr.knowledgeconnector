@@ -1,0 +1,299 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:outputPanel>
+
+        <p:accordionPanel multiple="true" widgetVar="multiple">
+
+            <!-- Knowledge bases: -->
+            <p:tab title="Knowledge bases integrated in the Knowledge Connector and their status">
+
+                <h4>Knowledge bases integrated in the Knowledge Connector and their status:</h4>
+
+                <p:outputPanel
+                  class="p-m-0">Integrated knowledge bases in the Knowledge Connector are currently:</p:outputPanel>
+
+                <ul class="zeichenkette">
+                    <li>
+                        <b>CIViC</b> (Clinical Interpretation of Variants in Cancer)Malachi Griffith; Nicholas C Spies;
+                        Kilannin Krysiak; Joshua F McMichael; Adam C Coffman; Arpad M Danos et al. (2017): CIViC is a community
+                        knowledgebase for expert crowdsourcing the clinical interpretation of variants in cancer. In: Nat Genet 49
+                        (2), S. 170–174. DOI: 10.1038/ng.3774
+                    </li>
+                    <li>
+                        <b>CKB-JAX</b> (The Clinical Knowledgebase – Powered by The Jackson Laboratory)Patterson, Sara E.; Liu, Rangjiao;
+                        Statz, Cara M.; Durkin, Daniel; Lakshminarayana, Anuradha; Mockus, Susan M. (2016): The clinical trial landscape
+                        in oncology and connectivity of somatic mutational profiles to targeted therapies. In: Human genomics 10, S. 4.
+                        DOI: 10.1186/s40246-016-0061-7Licenced by the MASTER Program at the NCT Heidelberg.
+                    </li>
+                    <li>
+                        <b>Ensembl</b> Hunt, Sarah E.; McLaren, William; Gil, Laurent; Thormann, Anja; Schuilenburg, Helen;
+                        Sheppard, Dan et al. (2018): Ensembl variation resources. In: Database : the journal of biological databases
+                        and curation 2018. DOI: 10.1093/database/bay119
+                    </li>
+                    <li>
+                        <b>OncoKB</b> Chakravarty, Debyani; Gao, Jianjiong; Phillips, Sarah M.; Kundra, Ritika; Zhang, Hongxin; Wang,
+                        Jiaojiao et al. (2017): OncoKB: A Precision Oncology Knowledge Base. In: JCO precision oncology 2017. DOI: 10.1200/PO.17.00011
+                    </li>
+                  <li>
+                    <b>Reactome</b> Wu, Guanming; Haw, Robin (2017): Functional Interaction Network Construction and Analysis for Disease Discovery.
+                    In: Methods in molecular biology (Clifton, N.J.) 1558, S. 235–253. DOI: 10.1007/978-1-4939-6783-4_11
+                  </li>
+                </ul>
+
+              <p:outputPanel
+                class="p-m-0">Current status of the external knowledge bases in the Knowledge Connector:</p:outputPanel>
+
+              <p:outputPanel class="p-m-0">
+                <b>CIViC:</b> #{kcBean.civicOverview.dateFormatted} (only accepted evidence records included), Number of genes: #{kcBean.civicOverview.count.toString()}
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">Release information from CIViC: <a
+                href="https://civicdb.org/releases"
+                target="_blank"
+                style="color: #23527c; text-decoration: underline;">https://civicdb.org/releases</a>
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">
+                <b>CKB-JAX:</b> #{kcBean.jaxOverview.dateFormatted}, Number of genes: #{kcBean.jaxOverview.count.toString()}
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">Release information from CKB: <a
+                href="https://ckb.jax.org/"
+                target="_blank"
+                style="color: #23527c; text-decoration: underline;">https://ckb.jax.org/</a>
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">
+                <b>Ensembl:</b> #{kcBean.ensemblOverview.dateFormatted}, Number of genes: #{kcBean.ensemblOverview.count.toString()}
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">Release information from Ensembl: <a
+                href="https://www.ensembl.info/category/01-release/"
+                target="_blank"
+                style="color: #23527c; text-decoration: underline;">https://www.ensembl.info/category/01-release/</a>
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">
+                <b>OncoKB:</b> #{kcBean.oncoKBOverview.dateFormatted}, Number of genes: #{kcBean.oncoKBOverview.count.toString()}
+              </p:outputPanel>
+              <p:outputPanel> Release information from OncoKB: <a href="https://www.oncokb.org/news"
+                                                                  target="_blank"
+                                                                  style="color: #23527c; text-decoration: underline;">https://www.oncokb.org/news</a>
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">
+                <b>Reactome:</b> #{kcBean.reactomOverview.dateFormatted} Number of genes: #{kcBean.reactomOverview.count.toString()}
+              </p:outputPanel>
+              <p:outputPanel class="p-m-0">Release information from Reactome: <a
+                href="https://reactome.org/"
+                target="_blank"
+                style="color: #23527c; text-decoration: underline;">https://reactome.org/</a>
+              </p:outputPanel>
+            </p:tab>
+
+          <!-- Genetic Biomarker: CNV data -->
+          <p:tab title="Genetic Biomarker: Initial gene list">
+            <h4>Genetic Biomarker: Initial gene list</h4>
+
+            <p:outputPanel
+              class="p-m-0">The initial view on the Genetic Biomarker does not include all genes found to be altered, but only a patient-independent set of genes consisting of the following gene lists curated by the MASTER program:
+            </p:outputPanel>
+
+            <ul class="zeichenkette">
+              <li>Relevant Genes for MASTER Baskets (basket.tsv)
+              </li>
+              <li>Genes of interest in RNA expressions (GOIsforexpression.txt)
+              </li>
+              <li>Genes for which therapeutic options are known (druggableLesions.txt)
+              </li>
+              <li>Genes selected based on the Cancer Gene Census (CancerGeneCensusOncoKB220111.tsv)
+              </li>
+            </ul>
+
+            <p:outputPanel
+              class="p-m-0">In the menu directly to the left of the Genetic Biomarker slot, other predefined sets of genes or all of the patient's present genes can also be selected for display. </p:outputPanel>
+          </p:tab>
+
+            <!-- Canonical Transcript : -->
+          <p:tab title="Genetic Biomarker: Canonical Transcript">
+
+            <h4>Genetic Biomarker: Canonical Transcript</h4>
+
+            <p:outputPanel
+              class="p-m-0">The canonical transcript is generated for SNVs, Germline SNVs, Indels and Germline Indels by the Knowledge Connector from their ANNOVAR_TRANSCRIPTS annotation (Example: "PIK3R2:ENST00000593731.1:exon3:c.C379T:p.L127F, PIK3R2:ENST00000426902.1:exon2:c.C379T:p.L127F, PIK3R2:ENST00000222254.8:exon3:c.C379T:p.L127F") and the current export from Ensembl.
+            </p:outputPanel>
+            <p:outputPanel class="p-m-0">
+              Using the Ensembl data, the transcripts of ANNOVAR_TRANSCRIPTS are enriched with the transcript support level (TSL), the base pair length (BP length), and the biotype from Ensembl.
+              After the enrichment, the Knowledge Connector algorithm sorts the records according to the following criteria:
+            </p:outputPanel>
+            <ul class="zeichenkette">
+              <li>1. exist the transcript from ANNOVAR_TRANSCRIPTS in the current Ensembl export.
+              </li>
+              <li>2. is the biotype "protein_coding".
+              </li>
+              <li>3. is it the lowest TSL.
+              </li>
+              <li>4. is it the highest BP_length.
+              </li>
+            </ul>
+            <p:outputPanel class="p-m-0">An example how the resulting list could look like:
+            </p:outputPanel>
+            <ul class="zeichenkette">
+              <li>ENST00000222254.8:exon3:c.C379T:p.L127F:tsl.1:bp_length.3980:biotype.protein_coding
+              </li>
+              <li>ENST00000426902.1:exon2:c.C379T:p.L127F:tsl.2:bp_length.3273:biotype.nonsense_mediated_decay
+              </li>
+              <li>ENST00000593731.1:exon3:c.C379T:p.L127F
+              </li>
+            </ul>
+            <p:outputPanel
+              class="p-m-0">If the first entry in the generated list has the biotype "protein_coding" and does not match the second entry in TSL, BP length and biotype it will be chosen as canonical transcript and marked with
+              <h:outputText value=" ✱"
+                            style="font-size: 1rem; margin-right: 2px; color: #689F38;"/>.
+              If it does not contain the biotype "protein_coding" or if it matches the second entry in TSL, BP length and biotype, the entry will be marked as ambiguous with
+              <h:outputText value=" ✱"
+                            style="font-size: 1rem; margin-right: 2px; color: #fbb22d;"/>.
+              If there is no entry for the transcript from ANNOVAR_TRANSCRIPTS in the current Ensembl export, the entry is marked with a red
+              <h:outputText value=" ✱"
+                            style="font-size: 1rem; margin-right: 2px; color: #D32F2F;"/>.
+            </p:outputPanel>
+            <p:outputPanel
+              class="p-m-0">If a canonical transcript could be identified, it is used to determine the position on the protein and on the genome, which are displayed in the columns "Genes" and "Biomarker Characteristics".</p:outputPanel>
+            <p:outputPanel
+              class="p-m-0">The positions on the protein and the gene are further used to V-tag the drug information and to identify the biological effects of alterations.</p:outputPanel>
+          </p:tab>
+
+            <!-- Genetic Biomarker: Expression data -->
+          <p:tab title="Genetic Biomarker: Expression data">
+
+            <h4>Genetic Biomarker: Expression data</h4>
+
+            <p:outputPanel
+              class="p-m-0">As the amount of expression data from RNA sequencing is overwhelming, the Knowledge Connector initially hides genes whose expression is within the normal range if no other alteration is present in the gene. The user can, of course, unhide the data at any time.
+            </p:outputPanel>
+            <p:outputPanel
+              class="p-m-0">Overexpression and underexpression are defined by the following two parameters, one of each is sufficient:
+            </p:outputPanel>
+            <ul class="zeichenkette">
+              <li>Overexpression: Zscore &gt;=
+                ${kcBean.config.control_elements.default_filter.rna_overexpression_zscore}
+              </li>
+              <li>Underexpression: Zscore &lt;=
+                ${kcBean.config.control_elements.default_filter.rna_underexpression_zscore}
+              </li>
+            </ul>
+          </p:tab>
+
+          <!-- Genetic Biomarker: CNV data -->
+          <p:tab title="Genetic Biomarker: CNV data">
+
+            <h4>Genetic Biomarker: CNV data</h4>
+
+            <p:outputPanel
+              class="p-m-0">As the amount of data from the CNV pipeline is overwhelming, the Knowledge Connector hides genes where the CNV type is TCNneutral or not specified if no other alteration is present in the gene. The user can, of course, unhide the data at any time.
+            </p:outputPanel>
+          </p:tab>
+
+            <!-- Genetic Biomarker: Variant tag -->
+            <p:tab title="Genetic Biomarker: Variant tag">
+
+                <h4>Genetic Biomarker: Variant tag</h4>
+              <p:outputPanel
+                class="p-m-0">To highlight information, which was documented in the knowledge bases for the exact
+                same alteration as detected in a patient the entry is marked with a blue <p:tag
+                  styleClass="p-mr-2"
+                  value="V"/>. For this, the documented
+                alterations of the knowledge bases are scanned for the occurrence of the same text as received from
+                the sequencing data. The following table shows an example of how information from CKB-JAX and CIViC
+                is marked with the <p:tag styleClass="p-mr-2" value="V"/> tag for the
+                <b>BRAF V600E</b> alteration.</p:outputPanel>
+
+                <table>
+                    <tr class="tableStyleMenu">
+                        <th class="tableStyleMenu">Gene</th>
+                        <th class="tableStyleMenu">Alteration</th>
+                        <th class="tableStyleMenu">Source</th>
+                        <th class="tableStyleMenu">V-Tag</th>
+                    </tr>
+                    <tr class="tableStyleMenu">
+                        <td class="tableStyleMenu">BRAF</td>
+                        <td class="tableStyleMenu">V600E</td>
+                        <td class="tableStyleMenu">CKB-JAX</td>
+                        <td class="tableStyleMenu"><p:tag styleClass="p-mr-2" value="V"/></td>
+                    </tr>
+                    <tr class="tableStyleMenu">
+                        <td class="tableStyleMenu">BRAF</td>
+                        <td class="tableStyleMenu">V600M</td>
+                        <td class="tableStyleMenu">CKB-JAX</td>
+                      <td class="tableStyleMenu"/>
+                    </tr>
+                    <tr class="tableStyleMenu">
+                        <td class="tableStyleMenu">BRAF</td>
+                        <td class="tableStyleMenu">V600E and V600M</td>
+                        <td class="tableStyleMenu">CIViC</td>
+                        <td class="tableStyleMenu"><p:tag styleClass="p-mr-2" value="V"/></td>
+                    </tr>
+                </table>
+
+            </p:tab>
+
+            <!-- Genetic Biomarker: Alteration type based filtering of drugs and effects in the More Info tables -->
+          <p:tab
+            title="Genetic Biomarker: Alteration type based filtering of drugs and effects in the More Info tables">
+
+            <h4>Genetic Biomarker: Alteration type based filtering of drugs and effects in the More Info tables</h4>
+            <p:outputPanel
+              class="p-m-0">To avoid overloading the user with inappropriate information, the information obtained
+              in the More Info tables of a specific alteration row is filtered according to the type of alteration.
+              For example, drugs or therapies documented for amplification of a gene are listed for a CNV detected
+              in a patient, but not for a SNV in the same gene. For a complete list of rules for alteration-specific
+              filtering of information, please contact knowledge-connector@dkfz-heidelberg.de.
+            </p:outputPanel>
+            <p:outputPanel
+              class="p-m-0">Users can always obtain a comprehensive and unfiltered listing of drugs, therapies,
+              or effects included in the Knowledge Connector knowledge base via the gene's More Info tables.
+            </p:outputPanel>
+          </p:tab>
+
+            <!-- Genetic Biomarker: Visibility of user input in the More Info tables -->
+          <p:tab title="Genetic Biomarker: Visibility of user input in the More Info tables">
+
+            <h4>Genetic Biomarker: Visibility of user input in the More Info tables</h4>
+            <p:outputPanel
+              class="p-m-0">Additions and changes made by the user in the More Info tables are visible immediately
+              after saving in the More Info tables themselves. In the parent table above the More Info tables containing
+              the genetic biomarker, however, they are not directly visible.
+            </p:outputPanel>
+            <p:outputPanel
+              class="p-m-0">The reason for this behavior is that the creation of the database view underlying the
+              genetic biomarker table is time-consuming and therefore not possible at runtime of a user session.
+              This database view is updated every night, so that added or modified data is not visible in the genetic
+              biomarker table until the next day.
+            </p:outputPanel>
+          </p:tab>
+
+        </p:accordionPanel>
+    </p:outputPanel>
+
+  <p:outputPanel style="clear:both;"/>
+
+    <f:facet name="footer">
+        <!-- cancel button   -->
+        <p:outputPanel>
+            <p:commandLink onclick="PF('infoText').hide()">
+              <p:outputPanel styleClass="buttonApply" style="float: right">
+                <h:outputText value="Close"/>
+              </p:outputPanel>
+            </p:commandLink>
+        </p:outputPanel>
+    </f:facet>
+</ui:composition>

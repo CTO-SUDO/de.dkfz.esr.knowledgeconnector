@@ -1,0 +1,313 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+>
+    <!--@elvariable id="recommendationsByPriorityIndex" type="de.dkfz.esr.kc_dto.kc_pool.RecommendationWithEvidences"-->
+    <p:importEnum
+      type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+      var="evidenceState"/>
+    <p:importEnum
+      type="de.dkfz.esr.kc_dto.enums.StudyAvailabilityEnum"
+      var="studyAvailabilityEnum"/>
+    <p:importEnum
+      type="de.dkfz.esr.kc_dto.enums.EvidenceTypeEnum"
+      var="evidenceType"/>
+
+    <p:tab title="Recommendation" id="recommendation_tab">
+        <!-- evidence boxes -->
+
+        <p:dataTable var="recommendation"
+                     stripedRows="true"
+                     showGridlines="true"
+                     size="small"
+                     id="recommendation_table"
+                     value="#{presentationBean.getSortedRecommendationsAsTuples()}"
+                     widgetVar="recommendationTableTop"
+                     varStatus="status"
+                     emptyMessage="No recommendations available"
+                     rowIndexVar="row">
+
+            <f:facet name="header">
+                <p:outputPanel>
+                    <h:outputText value="Recommendations"/>
+                </p:outputPanel>
+            </f:facet>
+
+            <p:column>
+
+                <p:outputPanel id="recommendation_panel_left"
+                               rendered="#{recommendation.getX() ne null}">
+                    <f:subview id="left">
+                        <ui:include
+                                src="presentation_recommendation_content.xhtml">
+                            <ui:param name="recommendation"
+                                      value="#{recommendation.getX()}"/>
+                            <ui:param name="prognostic_diagnostic_biomarker"
+                                      value="false"/>
+                        </ui:include>
+                    </f:subview>
+                </p:outputPanel>
+
+            </p:column>
+
+            <p:column>
+
+                <p:outputPanel id="recommendation_panel_right"
+                               rendered="#{recommendation.getY() ne null}">
+                    <f:subview id="right">
+                        <ui:include
+                                src="presentation_recommendation_content.xhtml">
+                            <ui:param name="recommendation"
+                                      value="#{recommendation.getY()}"/>
+                            <ui:param name="prognostic_diagnostic_biomarker"
+                                      value="false"/>
+                        </ui:include>
+                    </f:subview>
+                </p:outputPanel>
+
+            </p:column>
+
+        </p:dataTable>
+
+        <br/>
+        <br/>
+
+        <!--#################################################################################################################################-->
+
+        <!-- additional information -->
+      <h:outputText value="MTB Discussion Notes:"
+                      style="font-weight: bold;"/>
+        <p:textEditor
+                id="other_notes_input"
+                value="#{presentationBean.presentation.additional_information}"
+                styleClass="noBorder  headerColor"
+                rendered="#{!presentationBean.presentation.finished}"
+                style="width: 100%; margin-bottom:0.5rem; word-wrap:break-word;font-size: #{presentationBean.fontSize}rem"
+                placeholder="Type in Text...">
+            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+            </f:facet>
+        </p:textEditor>
+        <h:outputText
+                value="#{presentationBean.presentation.additional_information}"
+                rendered="#{presentationBean.presentation.finished}"
+                id="presentationAdditionalInformation"
+                escape="false"/>
+        <br/>
+        <br/>
+
+        <!-- recommendation table -->
+        <p:outputPanel styleClass="centerStyle">
+            <p:dataTable var="recommendationsByPriorityIndex"
+                         id="presentation_recommendation_table"
+                         stripedRows="true"
+                         showGridlines="true"
+                         allowUnsorting="true"
+                         size="small"
+                         value="#{presentationBean.getRecommendationsByPriorityIndex()}"
+                         widgetVar="recommendationTable"
+                         emptyMessage="No data found for this patient"
+                         rowIndexVar="row">
+
+                <!-- Select -->
+                <p:column
+                        headerText="MTB Report"
+                        style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 10%;">
+                    <p:selectBooleanCheckbox
+                            id="mtb_report_checkbox"
+                            disabled="#{presentationBean.presentation.finished}"
+                            value="#{recommendationsByPriorityIndex.selected}"/>
+                </p:column>
+
+                <!-- Biomarker -->
+                <p:column headerText="Biomarker"
+                          style="width: 30%;">
+
+                    <p:outputPanel>
+                        <ui:repeat var="finding"
+                                   value="#{recommendationsByPriorityIndex.getAllFindings()}">
+                            <p:outputPanel styleClass="aligned_panels disable_p">
+
+                                <p:outputPanel
+                                  rendered="#{finding.evidence_state eq evidenceState.POSITIVE}"
+                                  style="display: flex">
+                                    <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+                                    <h:outputText value="#{finding.report_text}"
+                                                  style="margin-left: 0.2rem; vertical-align: top;"
+                                                  escape="false"/>
+                                </p:outputPanel>
+                                <p:outputPanel
+                                  rendered="#{finding.evidence_state eq evidenceState.NEGATIVE}"
+                                  style="display: flex">
+                                    <i class="pi pi-minus imageStudy" style="color: red;"/>
+                                    <h:outputText value="#{finding.report_text}"
+                                                  style="margin-left: 0.2rem; vertical-align: top;"
+                                                  escape="false"/>
+                                </p:outputPanel>
+                            </p:outputPanel>
+                        </ui:repeat>
+                    </p:outputPanel>
+                  <h:inputHidden value="#{recommendationsByPriorityIndex.free_text}"/>
+                </p:column>
+
+                <!-- Trials -->
+                <p:column headerText="Trials"
+                          style="width: 15%;">
+
+                    <p:outputPanel>
+                        <ui:repeat var="trial"
+                                   value="#{recommendationsByPriorityIndex.trials}">
+                            <p:outputPanel styleClass="aligned_panels disable_p"
+                                           rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY}">
+                                <h:graphicImage name="/images/S_gruen2.png"
+                                                style="margin-right: 0.2rem; width: 1rem;"/>
+                                <h:outputText
+                                  styleClass="margin_zero_textbox"
+                                  value="#{trial.nct_id}"
+                                  escape="false"/>
+                            </p:outputPanel>
+                          <p:outputPanel styleClass="aligned_panels disable_p"
+                                         rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE}">
+                            <h:graphicImage name="/images/S_gelb2.png"
+                                            style="margin-right: 0.2rem; width: 1rem;"/>
+                            <h:outputText
+                              styleClass="margin_zero_textbox"
+                              value="#{trial.nct_id}"
+                              escape="false"/>
+                          </p:outputPanel>
+                          <p:outputPanel styleClass="aligned_panels disable_p"
+                                         rendered="#{trial.availability eq studyAvailabilityEnum.WORLD}">
+                            <h:graphicImage name="/images/S_rot2.png"
+                                            style="margin-right: 0.2rem; width: 1rem;"/>
+                            <h:outputText
+                              styleClass="margin_zero_textbox"
+                              value="#{trial.nct_id}"
+                              escape="false"/>
+                          </p:outputPanel>
+                        </ui:repeat>
+                    </p:outputPanel>
+
+                </p:column>
+                <!-- Recommendation -->
+                <p:column headerText="Recommendation"
+                          style="width: 35%;">
+
+                  <p:outputPanel id="recommendation_row_output">
+                    <h:outputText
+                      rendered="#{recommendationsByPriorityIndex.function ne null}"
+                      value="#{recommendationsByPriorityIndex.function.getOutput_DE()}"/>
+
+                    <h:outputText
+                      rendered="#{recommendationsByPriorityIndex.function eq null or empty recommendationsByPriorityIndex.function.getOutput_DE()}"
+                      value="#{recommendationsByPriorityIndex.basket}"/>
+                  </p:outputPanel>
+
+                </p:column>
+
+              <!-- Evidence Level -->
+              <p:column headerText="Evidence Level"
+                        style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 10%;">
+                <h:outputText
+                  id="recommendation_row_evidence"
+                  value="#{recommendationsByPriorityIndex.cumulative_evidence}"
+                  rendered="#{!recommendationBean.isFurtherRecommendation(recommendationsByPriorityIndex.basket)}"/>
+              </p:column>
+
+              <!-- Order -->
+              <p:column headerText="Order"
+                        style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 5%;">
+
+                <p:outputPanel style="float: right; text-shadow: none;"
+                               rendered="#{!presentationBean.presentation.finished and recommendationsByPriorityIndex.priority_index lt (presentationBean.recommendations.size()-1)}">
+                        <p:commandLink
+                          id="raise_priority_index"
+                          action="#{presentationBean.raisePriorityIndex(recommendationsByPriorityIndex)}"
+                          process="@this @widgetVar(recommendationTable) @widgetVar(recommendationTableTop)"
+                          update="@widgetVar(recommendationTable) @widgetVar(recommendationTableTop)"
+                          onclick="PF('blockUIWidget').block();">
+                            <p:outputPanel
+                              style="color: white;">
+                                <h:graphicImage
+                                  name="/images/arrow_down_grey.svg"
+                                  styleClass="iconSettings2"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:outputPanel>
+
+                <p:outputPanel style="float: right; text-shadow: none;"
+                               rendered="#{!presentationBean.presentation.finished and recommendationsByPriorityIndex.priority_index gt 0}">
+                        <p:commandLink
+                          id="lower_priority_index"
+                          action="#{presentationBean.lowerPriorityIndex(recommendationsByPriorityIndex)}"
+                          onclick="PF('blockUIWidget').block();"
+                          process="@this @widgetVar(recommendationTable)"
+                          update="@widgetVar(recommendationTable) @widgetVar(recommendationTableTop)">
+                            <p:outputPanel style="color: white;">
+                                <h:graphicImage
+                                  name="/images/arrow_up_grey.svg"
+                                  styleClass="iconSettings2"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:outputPanel>
+                </p:column>
+
+                <!-- Priorität -->
+                <p:column headerText="Priority"
+                          style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 5%;">
+                    <p:inputNumber style="width: 100%;"
+                                   id="recommendation_row_priority"
+                                   disabled="#{presentationBean.presentation.finished}"
+                                   value="#{recommendationsByPriorityIndex.priority}"/>
+                </p:column>
+
+            </p:dataTable>
+        </p:outputPanel>
+    </p:tab>
+</ui:composition>

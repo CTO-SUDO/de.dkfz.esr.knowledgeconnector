@@ -1,0 +1,171 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:outputPanel id="mtb_report_download_panel">
+
+        <h:outputText value="Please choose a template file for the tumor board report:"
+                      style="font-weight: bold;"/>
+        <p:selectOneMenu id="reportTemplateFile" value="#{presentationBean.mtb_file}"
+                         style="margin-right: 0.5%; margin-left: 0.5%; width: 100%">
+            <f:selectItems value="#{presentationBean.mtb_files}"/>
+            <p:ajax event="change" process="@this"
+                    update="@([id$=apply_mtb_report_download_button])"/>
+        </p:selectOneMenu>
+
+        <br/>
+        <br/>
+        <!-- date tab -->
+        <h:outputText value="Please enter the identifying patient data:"
+                      style="font-weight: bold;"/>
+        <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                     columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+            <h:outputText value="First name:" style="font-weight: bold;"/>
+
+            <p:inputText style="width: 100%;" id="firstName"/>
+
+            <h:outputText value="Last name:" style="font-weight: bold;"/>
+
+            <p:inputText style="width: 100%;" id="lastName"/>
+
+            <h:outputText value="Question:" style="font-weight: bold;"/>
+            <p:outputPanel rendered="#{presentationBean.useQuestion()}">
+                <p:textEditor
+                  id="question_true" widgetVar="question_true"
+                  styleClass="noBorder headerColor"
+                  style="width: 100%; margin-bottom:0.5rem; word-wrap:break-word;font-size: #{presentationBean.fontSize}rem"
+                  placeholder="Enter question text">
+                    <f:facet name="toolbar">
+                        <span class="ql-formats"/>
+                        <span class="ql-formats"/>
+                        <span class="ql-formats"/>
+                        <span class="ql-formats"/>
+                    </f:facet>
+                </p:textEditor>
+            </p:outputPanel>
+            <p:outputPanel rendered="#{!presentationBean.useQuestion()}">
+                <h:outputText
+                  value="Therapeutisch oder humangenetisch relevante genetische Veränderungen?"
+                  id="question_false"/>
+            </p:outputPanel>
+        </p:panelGrid>
+
+        <br/>
+        <br/>
+
+        <h:outputText value="Please enter the physician who will sign the tumor board report:"
+                      style="font-weight: bold;"/>
+        <p:inputText style="width: 100%; margin-top: 10px;" id="physician"/>
+
+        <input type="hidden" value="#{presentationBean.reportAdditionalInformation}" id="reportAdditionalInformation"/>
+        <input type="hidden" value="#{presentationBean.reportComment}" id="reportComment"/>
+        <input type="hidden" value="#{presentationBean.reportAnalysis}" id="reportAnalysis"/>
+        <input type="hidden"
+               value="#{presentationBean.getTumorboardApplicant(kcBean.patient.tumorboards)}"
+               id="reportApplicant"/>
+        <input type="hidden" value="#{presentationBean.therapies}" id="reportTherapies"/>
+        <input type="hidden" value="#{presentationBean.diagnosis}" id="reportDiagnosis"/>
+        <input type="hidden" value="#{presentationBean.morphologies}" id="reportMorphologies"/>
+        <input type="hidden" value="#{presentationBean.topologies}" id="reportTopologies"/>
+        <input type="hidden"
+               value="#{presentationBean.getTumorboardParticipants(kcBean.patient.tumorboards)}"
+               id="reportParticipants"/>
+        <input type="hidden" value="#{presentationBean.jsonPrognosticBiomarkers}" id="reportPrognosticBiomarkers"/>
+        <input type="hidden" value="#{presentationBean.jsonDiagnosticBiomarkers}" id="reportDiagnosticBiomarkers"/>
+        <input type="hidden" value="#{presentationBean.suggestions}" id="reportSuggestions"/>
+        <input type="hidden" value="#{presentationBean.germlines}" id="reportGermLines"/>
+        <input type="hidden" value="#{presentationBean.getComplexTherapies()}"
+               id="complex_therapies"/>
+        <input type="hidden" value="#{presentationBean.getJsonTrials()}"
+               id="trials"/>
+        <input type="hidden" value="#{presentationBean.getDiagnostics()}"
+               id="diagnostics"/>
+        <br/>
+        <br/>
+
+        <p:outputPanel rendered="#{presentationBean.sampleIDs ne null and presentationBean.sampleIDs.size() gt 1}">
+
+            <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                         columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                <h:outputText value="Sample for report: " style="font-weight: bold;"/>
+
+                <p:selectOneMenu id="reportSample" value="#{presentationBean.sampleForReport}" style="margin-right: 0.5%; margin-left: 0.5%; width: 100%">
+                    <f:selectItems value="#{presentationBean.sampleIDs}"/>
+                    <p:ajax event="change" process="@this" update="valueOutput"/>
+                </p:selectOneMenu>
+
+            </p:panelGrid>
+
+            <br/>
+            <p:outputPanel id="valueOutput">
+                <h:outputText value="If you have used more than one biosample for tumor board recommendations, the following information will only be included in the tumor board report from the biosample selected in this dialog:"/>
+                <br/><h:outputText value=" - Purity: "/>
+                <h:outputText value="#{presentationBean.findPurity(presentationBean.sampleForReport)}" style="font-weight: bold;" id="reportPurity"/>
+                <br/><h:outputText value=" - Ploidy: "/>
+                <h:outputText value=" #{presentationBean.findPloidy(presentationBean.sampleForReport)}" style="font-weight: bold;" id="reportPloidy"/>
+                <br/><h:outputText value=" - Tumor Mutational Burden: "/>
+                <h:outputText id="reportTMB" value="#{presentationBean.findTMB(presentationBean.sampleForReport)}" style="font-weight: bold;" rendered="#{presentationBean.findTMB(presentationBean.sampleForReport) ne -1}"/>
+                <br/><h:outputText value=" - HRD: " />
+                <h:outputText id="reportHRD" value=" #{presentationBean.findHRD(presentationBean.sampleForReport)}" style="font-weight: bold;"/>
+                <br/><h:outputText value=" - LST: " />
+                <h:outputText id="reportLST" value=" #{presentationBean.findLST(presentationBean.sampleForReport)}" style="font-weight: bold;"/>
+                <br/><h:outputText value=" - TAI: " />
+                <h:outputText id="reportTAI" value=" #{presentationBean.findTAI(presentationBean.sampleForReport)}" style="font-weight: bold;"/>
+                <br/><h:outputText value=" - Plot of the Mutational Signatures"/>
+                <br/><h:outputText value="You would need to manually transfer the information of additional biosamples into the tumor board report."/>
+                <input type="hidden" value="#{presentationBean.reportSNV}" id="report_snv"/>
+                <input type="hidden" value="#{presentationBean.reportIndel}" id="report_indel"/>
+                <input type="hidden"
+                       value="#{presentationBean.getHLATypesFromSample(presentationBean.sampleForReport)}"
+                       id="hla_types"/>
+            </p:outputPanel>
+            <br/>
+        </p:outputPanel>
+    </p:outputPanel>
+
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel id="mtb_download_buttons">
+            <!-- download button -->
+            <p:commandLink style="float: right;"
+                           onclick="generateReport('#{presentationBean.getSelectedMTBReportFile(presentationBean.getMtb_file())}', '#{presentationBean.getOutput()}')"
+                           update="@widgetVar(mtb_report_download_dialog)"
+                           process="@this @([id$=mtb_report_download_panel])"
+                           onstart="PF('blockUIWidget').block();"
+                           oncomplete="PF('mtb_report_download_dialog').hide();"
+                           id="apply_mtb_report_download_button">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Download Report"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_mtb_report_download_button"
+                    style="float: right;"
+                    oncomplete="PF('mtb_report_download_dialog').hide();">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

@@ -1,0 +1,180 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.StudyAvailabilityEnum"
+                  var="studyAvailabilityEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.AssignedRecommendationsEnum"
+                  var="assignedRecommendationsEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                  var="evidenceStateEnum"/>
+
+    <p:outputPanel
+            rendered="#{(moreInfoBean.selectedDrugInformation ne null
+             or moreInfoBean.selectedBiomarkerDescription ne null or moreInfoBean.selectedBeaObject ne null
+              or moreInfoBean.selectedPharmacogenomicRecommendation ne null)
+              and recommendationBean.assignedRecommendations ne null}"
+            id="assign_dialog_panel">
+
+        <h4>Choose a Recommendation:</h4>
+        <br/>
+
+        <!-- recommendations -->
+        <ui:repeat id="recommendations"
+                   value="#{recommendationBean.assignedRecommendations.recommendations}"
+                   var="recommendation">
+
+            <p:outputPanel>
+                <p:panelGrid columns="3" layout="grid"
+                             styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-1, ui-grid-col-11,ui-grid-col-11">
+                    <p:selectBooleanCheckbox id="rec_checkbox" value="#{recommendation.selected}">
+                        <p:ajax event="change"/>
+                    </p:selectBooleanCheckbox>
+                    <h:outputText
+                            value="Recommendation #{recommendation.order_nr + 1}: #{recommendationBean.getRecommendationStringByID(recommendation.recommendation_id)}"/>
+                </p:panelGrid>
+            </p:outputPanel>
+        </ui:repeat>
+
+        <br/>
+
+        <!-- Support / Contradiction -->
+        <h:outputText value="Support / Contradiction:"/>
+        <br/>
+        <br/>
+        <p:outputPanel>
+
+            <h:panelGroup styleClass="ui-inputgroup">
+                <h:panelGroup id="evidenceStateIcon" styleClass="ui-inputgroup-addon">
+                    <h:graphicImage name="/images/Kasten_gruen.png"
+                                    styleClass="imageCorrection"
+                                    rendered="#{recommendationBean.assignedRecommendations.evidence_state eq evidenceStateEnum.POSITIVE}"/>
+                    <h:graphicImage name="/images/Kasten_rot.png"
+                                    styleClass="imageCorrection"
+                                    rendered="#{recommendationBean.assignedRecommendations.evidence_state eq evidenceStateEnum.NEGATIVE}"/>
+                </h:panelGroup>
+                <p:selectOneMenu
+                        value="#{recommendationBean.assignedRecommendations.evidence_state}"
+                        style="width: 100%;" appendTo="@this"
+                        id="evidence_state" var="item">
+                    <f:selectItem itemEscaped="false"
+                                  itemLabel="#{msg.RefPlus}"
+                                  itemValue="#{evidenceStateEnum.POSITIVE}"
+                                  var="item"/>
+                    <f:selectItem itemEscaped="false"
+                                  itemLabel="#{msg.RefMinus}"
+                                  itemValue="#{evidenceStateEnum.NEGATIVE}"
+                                  var="item"/>
+                    <p:column>
+                        <p:outputPanel rendered="#{item eq evidenceStateEnum.POSITIVE}">
+                            <h:graphicImage name="/images/Kasten_gruen.png"
+                                            styleClass="imageCorrection"/> #{msg.RefPlus}
+                        </p:outputPanel>
+                        <p:outputPanel rendered="#{item eq evidenceStateEnum.NEGATIVE}">
+                            <h:graphicImage name="/images/Kasten_rot.png"
+                                            styleClass="imageCorrection"/> #{msg.RefMinus}
+                        </p:outputPanel>
+                    </p:column>
+                    <p:ajax update="@parent:@parent:evidenceStateIcon"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+
+        </p:outputPanel>
+
+    </p:outputPanel>
+
+    <br/>
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <!-- assign buttons -->
+            <p:commandLink
+              rendered="#{moreInfoBean.selectedDrugInformation ne null and recommendationBean.assignedRecommendations.type eq assignedRecommendationsEnum.DRUG }"
+              id="assign_button"
+              resetValues="true"
+              update="@widgetVar(biomarkerRecommendationTable) @([id$=assign_dialog_panel])"
+              process="@this @([id$=assign_dialog_panel])"
+              action="#{recommendationBean.copyToAssignedRecommendations(moreInfoBean.selectedDrugInformation, userBean.username)}"
+              style="float: right;"
+                    onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Assign"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink
+                    rendered="#{moreInfoBean.selectedBiomarkerDescription ne null and recommendationBean.assignedRecommendations.type eq assignedRecommendationsEnum.BIOMARKER }"
+                    id="biomarker_inf_assign_button"
+                    resetValues="true"
+                    update="@widgetVar(biomarkerRecommendationTable) @([id$=assign_dialog_panel])"
+                    process="@this @([id$=assign_dialog_panel])"
+                    action="#{recommendationBean.copyToAssignedRecommendations(moreInfoBean.selectedBiomarkerDescription, userBean.username)}"
+                    style="float: right;"
+                    onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Assign"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink
+              rendered="#{moreInfoBean.selectedBeaObject ne null and recommendationBean.assignedRecommendations.type eq assignedRecommendationsEnum.EFFECT }"
+              id="effect_inf_assign_button"
+              resetValues="true"
+              update="@widgetVar(biomarkerRecommendationTable) @([id$=assign_dialog_panel])"
+              process="@this @([id$=assign_dialog_panel])"
+              action="#{recommendationBean.copyToAssignedRecommendations(moreInfoBean.selectedBeaObject, userBean.username)}"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Assign"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink
+              rendered="#{moreInfoBean.selectedPharmacogenomicRecommendation ne null and recommendationBean.assignedRecommendations.type eq assignedRecommendationsEnum.PHARMACOGENOMIC }"
+              id="pharmacogenomic_assign_button"
+              resetValues="true"
+              update="@widgetVar(biomarkerRecommendationTable) @([id$=assign_dialog_panel])"
+              process="@this @([id$=assign_dialog_panel])"
+              action="#{recommendationBean.copyToAssignedRecommendations(moreInfoBean.selectedPharmacogenomicRecommendation, userBean.username)}"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Assign"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+              id="cancel_button"
+              update="@([id$=assign_dialog_panel])"
+              process="@this"
+              action="#{recommendationBean.cancelAssignedRecommendations()}"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

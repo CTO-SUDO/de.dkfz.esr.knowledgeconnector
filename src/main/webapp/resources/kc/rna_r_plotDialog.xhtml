@@ -1,0 +1,33 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <p:outputPanel id="rna_r_plot_panel">
+        <p:outputPanel style="margin-bottom: 5px;">
+            Loading the diagram can take a few seconds. <br/>
+            If the RNA plot is not displayed correctly, please click
+            <b> <a href="#{variantBean.getRNARPlotLink()}"
+                   target="_blank" style="color: #495057; text-decoration: underline;" id="rna_r_plot_btn">here</a></b>:
+        </p:outputPanel>
+        <p:outputPanel rendered="#{not empty variantBean.rna_r_plot_pid}">
+            <iframe src="#{variantBean.getRNARPlotLink()}"
+                    style="width: 100%; height: 720px; border: 1px solid #304f86;"></iframe>
+        </p:outputPanel>
+
+
+    </p:outputPanel>
+
+</ui:composition>

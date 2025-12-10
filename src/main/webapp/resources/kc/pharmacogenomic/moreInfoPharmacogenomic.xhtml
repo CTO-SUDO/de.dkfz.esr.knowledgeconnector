@@ -1,0 +1,254 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <!--@elvariable id="biomarkerDataType" type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"-->
+    <!--@elvariable id="pharmacogenomic" type="de.dkfz.esr.kc_dto.kdb.WDB_PharmacogenomicRecommendation"-->
+
+    <!-- ########################### Pharmacogenomic accordion ####################################-->
+    <p:accordionPanel widgetVar="pharmacogenomic_more_info_tab"
+                      styleClass="otherInformationPanel moreinfoTable"
+                      activeIndex="null" id="pharmacogenomic_more_info_accordion">
+        <p:tab title="Pharmacogenomic" id="pharmacogenomic_more_info_tab"
+               rendered="#{moreInfoBean.beas ne null and biomarkerDataType ne null}">
+            <p:card id="pharmacogenomic_more_info_card">
+
+                <p:dataTable var="pharmacogenomic"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{moreInfoBean.pharmacogenomics}"
+                             widgetVar="pharmacogenomicMoreInfoDataTable"
+                             id="pharmacogenomicMoreInfoDataTable"
+                             varStatus="status"
+                             emptyMessage="No data found"
+
+                             paginator="true"
+                             rows="10"
+                             rowIndexVar="row"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                             rowsPerPageTemplate="10,25,50"
+                             pageLinks="5"
+
+                             onerror="errorConnection"
+                             sortMode="multiple"
+                             allowUnsorting="true"
+                             rowKey="#{pharmacogenomic.id}">
+
+                    <f:facet name="header">
+                        <h:outputText
+                          id="pharmacogenomic_more_info_header"
+                          value="Pharmacogenomic for #{moreInfoBean.info}"/>
+                    </f:facet>
+
+                    <!--#### Drug ####-->
+
+                    <p:column headerText="Drug" sortBy="#{pharmacogenomic.drugName}"
+                              sortPriority="2"
+                              sortOrder="asc" filterBy="#{pharmacogenomic.drugName}"
+                              filterMatchMode="contains">
+                        <h:outputText id="drug_row"
+                                      value="#{pharmacogenomic.drugName}"/>
+                    </p:column>
+
+                    <p:column headerText="Recomendation"
+                              filterBy="#{pharmacogenomic.recommendation}"
+                              filterMatchMode="contains">
+                        <h:outputText id="recomendation"
+                                      value="#{pharmacogenomic.recommendation}" escape="false"/>
+                    </p:column>
+
+                    <!--#### Knowledge Base: ####-->
+
+                    <p:column headerText="Knowledge Base" field="knowledgebase"
+                              sortBy="#{pharmacogenomic.getKnowledgebaseWithPriority(kcBean.customProjects)}"
+                              id="knowledge_base_column"
+                              sortPriority="3"
+                              sortOrder="asc" filterMatchMode="exact" style="width: 12rem;">
+                        <f:facet name="filter">
+                            <p:selectOneMenu id="knowledge_base_column_filter"
+                                             onchange="PF('pharmacogenomicMoreInfoDataTable').filter()"
+                                             styleClass="custom-filter" style="width: 100%;">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{moreInfoBean.drug_knowledgebases}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(pharmacogenomic.knowledgebase) ne null}">
+                            <p:outputPanel
+                              id="knowledge_base_row_1"
+                              rendered="#{!kcBean.checkIfCustomProject(pharmacogenomic.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(pharmacogenomic.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;">#{pharmacogenomic.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel
+                              id="knowledge_base_row_2"
+                              rendered="#{kcBean.checkIfCustomProject(pharmacogenomic.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(pharmacogenomic.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;font-weight:bold">#{pharmacogenomic.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(pharmacogenomic.knowledgebase) eq null}">
+                            <h:outputText
+                              id="knowledge_base_row_3"
+                              rendered="#{!kcBean.checkIfCustomProject(pharmacogenomic.knowledgebase)}"
+                              value="#{pharmacogenomic.knowledgebase}"/>
+                            <h:outputText
+                              id="knowledge_base_row_4"
+                              rendered="#{kcBean.checkIfCustomProject(pharmacogenomic.knowledgebase)}"
+                              value="#{pharmacogenomic.knowledgebase}"
+                              style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Evidence Level: ####-->
+                    <p:column headerText="Evidence Level"
+                              sortBy="#{pharmacogenomic.levelOfEvidenceScoreFloat}"
+                              sortPriority="1" sortOrder="desc"
+                              filterBy="#{pharmacogenomic.simpleEvidenceLevel}"
+                              converter="simpleEvidenceLevelConverter"
+                    >
+                        <f:facet name="filter">
+                            <p:selectOneMenu
+                              onchange="PF('pharmacogenomicMoreInfoDataTable').filter()"
+                              styleClass="custom-filter" style="width: 100%;"
+                              filter="true"
+                              filterMatchMode="exact">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems
+                                  value="#{moreInfoBean.pharmacogenomic_evidence_level}"
+                                  var="level"
+                                  itemValue="#{level}"
+                                  itemLabel="#{level.name}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+
+                        <p:outputPanel>
+                            <h:outputText id="level_of_evidence_row"
+                                          value="#{pharmacogenomic.level_of_evidence}"
+                                          rendered="#{pharmacogenomic.level_of_evidence ne null and not empty pharmacogenomic.level_of_evidence}"/>
+                            <h:outputText value=" (#{pharmacogenomic.level_of_evidence_source})"
+                                          rendered="#{ pharmacogenomic.level_of_evidence ne null and not empty pharmacogenomic.level_of_evidence and not empty pharmacogenomic.level_of_evidence_source}"/>
+                            <p:outputPanel
+                              rendered="#{pharmacogenomic.level_of_evidence ne null and not empty pharmacogenomic.level_of_evidence and pharmacogenomic.level_of_evidence_text ne null and not empty pharmacogenomic.level_of_evidence_text}">
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 3px;"
+                                   title="#{pharmacogenomic.level_of_evidence_text}"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Reference: ####-->
+                    <p:column headerText="Reference"
+                              filterBy="#{pharmacogenomic.referencesString}"
+                              filterMatchMode="contains"
+                    >
+                        <ui:repeat id="reference_content" value="#{pharmacogenomic.references}"
+                                   var="reference">
+                            <p:outputPanel id="reference_panel">
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) ne null}">
+                                    <h:outputLink
+                                      style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+
+                                      value="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference)}"
+                                      target="_blank">
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() le 30}"
+                                          id="reference_row_1"
+                                          escape="false"
+                                          value="#{reference.reference}"/>
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() gt 30}"
+                                          id="reference_row_2"
+                                          escape="false"
+                                          value="#{reference.reference.substring(0,27)}..."/>
+                                    </h:outputLink>
+                                    <h:outputText value=" (#{reference.level_of_evidence})"
+                                                  rendered="#{not empty reference.level_of_evidence}"/>
+                                </p:outputPanel>
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) eq null}">
+                                    <h:outputText
+                                      id="reference_row_3"
+                                      rendered="#{reference.reference.length() le 30}"
+                                      escape="false"
+                                      value="#{reference.reference}"/>
+
+                                    <h:outputText
+                                      id="reference_row_4"
+                                      rendered="#{reference.reference.length() gt 30}"
+                                      escape="false"
+                                      value="#{reference.reference.substring(0,27)}..."/>
+                                    <h:outputText value=" (#{reference.level_of_evidence})"
+                                                  rendered="#{ not empty reference.level_of_evidence}"/>
+                                </p:outputPanel>
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 3px;"
+                                   title="#{reference.title} (#{reference.reference})"/>
+                            </p:outputPanel>
+                            <br/>
+                        </ui:repeat>
+                    </p:column>
+
+                    <!--#### Buttons in column ####-->
+
+                    <p:column style="width: 80px;">
+                        <!-- Assign: -->
+                        <p:commandLink
+                          id="assign_button"
+                          rendered="#{(view.viewId eq '/user/recommendations.xhtml' ? true : false) and kcBean.checkIfCustomProject(pharmacogenomic.knowledgebase)}"
+                          action="#{kcBean.callAssignDialog(pharmacogenomic)}"
+                          update="@widgetVar(assign_dialog)"
+                          process="@this"
+                          oncomplete="PF('assign_dialog').show();">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Assign"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                        <br/>
+                        <p:commandLink
+                          action="#{biomarkerBean.openPharmacogenomicMoreInfoDialog(pharmacogenomic)}"
+                          update="@widgetVar(pharmacogenomic_more_info_dialog)"
+                          process="@this"
+                          onclick="PF('blockUIWidget').block();">
+                            <p:outputPanel styleClass="newButton"
+                                           id="pharmacogenomic_biomarker_dialog_button">
+                                <h:outputText
+                                  value="#{pharmacogenomic.editable(userBean.username) ? 'Edit':'Details'}"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+
+                <br/>
+                <br/>
+            </p:card>
+        </p:tab>
+    </p:accordionPanel>
+
+</ui:composition>

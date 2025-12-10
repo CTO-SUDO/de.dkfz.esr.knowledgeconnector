@@ -1,0 +1,232 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+
+    <p:tab title="Baskets" rendered="#{kcBean.useIBMs()}" id="basket_tab">
+        <!--@elvariable id="ibm" type="de.dkfz.esr.kc_dto.kc_pool.IBMs"-->
+        <ui:include
+          src="presentation_general_ibms.xhtml">
+            <ui:param name="unique_id" value="basket_"/></ui:include>
+        <br/>
+        <ui:repeat var="ibm"
+                   value="#{presentationBean.getIBMsBySample(kcBean.getShortSelectedSamples())}"
+                   rendered="#{presentationBean.ibms ne null}">
+            <p:outputPanel rendered="#{ibm ne null}" id="presentation_sample_panel2">
+                <p:divider/>
+                <p:outputPanel style="display: flex">
+                    <p:outputPanel> <h:outputText
+                      styleClass="bold"
+                      value="Sample: "/>
+                    </p:outputPanel><p:outputPanel style="margin-left: 1rem"><h:outputText
+                  id="#{ibm.biosample_id}_presentation_sample"
+                  value="#{ibm.biosample_id}"/>
+                </p:outputPanel> </p:outputPanel>
+                <!-- BASKETS -->
+                <p:outputPanel id="basket" styleClass="ibStyle"
+
+                               rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET) ne null}">
+                    <!-- Box 1 - MTOR -->
+                    <p:dataTable var="bimarker"
+                                 id="mtor_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%; float: left;">
+                        <p:column headerText="PI3K-AKT-mTOR">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue}"
+                              var="mtor"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.MTOR) ne null and
+                                            not empty bimarker.getEntryByType(IBMEntryTypeEnum.MTOR).arrayValue }">
+                                <h:outputText rendered="#{not empty mtor}"
+                                              escape="false" value="#{mtor}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 2 - RTK -->
+                    <p:dataTable var="bimarker"
+                                 id="rtk_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%; float: left;">
+                        <p:column headerText="Tyrosine Kinase">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}"
+                              var="rtk"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.RTK) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.RTK).arrayValue}">
+                                <h:outputText rendered="#{not empty rtk}"
+                                              escape="false"
+                                              value="#{rtk}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 3 - RAS -->
+                    <p:dataTable var="bimarker"
+                                 id="ras_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%;  float: left;">
+                        <p:column headerText="RAF-MEK-ERK">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}"
+                              var="ras"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.RAS) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.RAS).arrayValue}">
+                                <h:outputText rendered="#{not empty ras}"
+                                              escape="false"
+                                              value="#{ras}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 4 - DNAREPAIR -->
+                    <p:dataTable var="bimarker"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 id="dna_table"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; float: left;">
+                        <p:column headerText="DNA Damage Response">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}"
+                              var="dnarepair"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR) ne null and  not empty bimarker.getEntryByType(IBMEntryTypeEnum.DNAREPAIR).arrayValue}">
+                                <h:outputText rendered="#{not empty dnarepair}"
+                                              escape="false"
+                                              value="#{dnarepair}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <p:outputPanel styleClass="clear"/>
+                    <br/>
+
+                    <!-- Box 5 - Developmental -->
+                    <p:dataTable var="bimarker"
+                                 id="dev_pathways_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%; float: left;">
+                        <p:column headerText="Developmental Pathways">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}"
+                              var="developmental"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.DEVELOP) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.DEVELOP).arrayValue}">
+                                <h:outputText
+                                  rendered="#{not empty developmental}"
+                                  escape="false"
+                                  value="#{developmental}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 6 - Immunotherapy -->
+                    <p:dataTable var="bimarker"
+                                 id="immunotherapy_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%; float: left;">
+                        <p:column headerText="Immunotherapy">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}"
+                              var="immunotherapy"
+                              rendered="#{bimarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.IMMUNOTHHERAPY).arrayValue}">
+                                <h:outputText
+                                  rendered="#{not empty immunotherapy}"
+                                  escape="false"
+                                  value="#{immunotherapy}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 7 - Cell Cycle -->
+                    <p:dataTable var="bimarker"
+                                 id="cell_cycle_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; margin-right: 2%; float: left;">
+                        <p:column headerText="Cell Cycle">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}"
+                              var="cellcycle"
+                              rendered="#{ bimarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.CELLCYCLE).arrayValue}">
+                                <h:outputText rendered="#{not empty cellcycle}"
+                                              escape="false"
+                                              value="#{cellcycle}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Box 8 - Other -->
+                    <p:dataTable var="bimarker"
+                                 id="other_table"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 value="#{ibm.getNewestEntryByType(IBMTypeEnum.BASKET)}"
+                                 style="width: 23.5%; float: left;">
+                        <p:column headerText="Other">
+                            <ui:repeat
+                              value="#{bimarker.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}"
+                              var="other"
+                              rendered="#{ bimarker.getEntryByType(IBMEntryTypeEnum.OTHER) ne null and not empty bimarker.getEntryByType(IBMEntryTypeEnum.OTHER).arrayValue}">
+                                <h:outputText rendered="#{not empty other}"
+                                              escape="false"
+                                              value="#{other}"/>
+                                <br/>
+                            </ui:repeat>
+                        </p:column>
+                    </p:dataTable>
+
+                    <p:outputPanel styleClass="clear"/>
+                    <br/>
+                </p:outputPanel>
+                <br/>
+                <br/>
+                <h:outputText styleClass="" value="snv = single nucleotide variant, ins = insertion, del = deletion, (non-)fs = (non-)frameshift, gain = copy-number gain, loss = copy-number loss,
+                                    amp = amplification, LOH = loss of heterozygosity, AI = allelic imbalance, hom = homozygous, het = heterozygous,
+                                    exp+ = increased expression, exp- = decreased expression, fus = fusion, sv = structural variant"/>
+                <p:divider/>
+            </p:outputPanel>
+        </ui:repeat>
+
+    </p:tab>
+</ui:composition>

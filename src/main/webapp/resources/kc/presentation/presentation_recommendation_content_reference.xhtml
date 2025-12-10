@@ -1,0 +1,71 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+  <!--@elvariable id="reference" type="de.dkfz.esr.kc_dto.kc_pool.EvidenceBase"-->
+  <p:importEnum
+    type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+    var="evidenceState"/>
+  <p:outputPanel
+    id="reference_panel"
+    rendered="#{reference.report_text ne null and not empty reference.report_text}"
+    styleClass="disable_p">
+
+    <p:outputPanel id="reference_img" style="float: left;">
+      <h:graphicImage
+        name="/images/Kasten_gruen.png"
+        rendered="#{reference.evidence_state eq evidenceState.POSITIVE}"
+        styleClass="imageStudy"/>
+      <h:graphicImage
+        name="/images/Kasten_rot.png"
+        rendered="#{reference.evidence_state eq evidenceState.NEGATIVE}"
+        styleClass="imageStudy"/>
+    </p:outputPanel>
+
+    <p:outputPanel id="reference_report_text" style="margin-left: 2rem;">
+      <h:outputText
+        value="#{reference.report_text}"
+        escape="false"/>
+      <h:outputText
+        rendered="#{reference.references ne null and not empty reference.references}"
+        value=" ("/>
+      <ui:repeat
+        value="#{reference.references}"
+        var="ref"
+        varStatus="status"
+        rendered="#{reference.references ne null and not empty reference.references}">
+        <h:outputLink
+          style="color: #4f4f4f; text-decoration: underline;"
+          rendered="#{ref.url ne null}"
+          value="#{ref.url}"
+          target="_blank">
+          <h:outputText
+            value="#{ref.reference}"/>
+        </h:outputLink>
+        <h:outputText
+          value="#{ref.reference}"
+          rendered="#{ref.url eq null}"/>
+
+        <h:outputText
+          rendered="#{!status.last}"
+          value=", "/>
+      </ui:repeat>
+      <h:outputText
+        rendered="#{reference.references ne null and not empty reference.references}"
+        value=")"/>
+    </p:outputPanel>
+  </p:outputPanel>
+
+</ui:composition>

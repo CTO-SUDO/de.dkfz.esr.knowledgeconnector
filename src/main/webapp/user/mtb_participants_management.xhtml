@@ -1,0 +1,166 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="../components/template.xhtml">
+    <!--@elvariable id="participant" type="de.dkfz.esr.kc_dto.tumorboard.TB_Participant"-->
+    <!--@elvariable id="tumorboard" type="de.dkfz.esr.kc_dto.tumorboard.Tumorboard"-->
+
+    <ui:define name="head">
+
+    </ui:define>
+    <ui:define name="body">
+        <p:card style="display: flow-root;">
+            <p:outputPanel>
+                <h:outputText value="Participant Management:" style="font-weight: bold;"/>
+            </p:outputPanel>
+            <br/>
+            <p:outputPanel>
+                <p:dataTable var="participant"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{administrationBean.participants}"
+                             widgetVar="participantTable"
+                             id="participantTable"
+                             style="min-width: 80rem"
+                             varStatus="status"
+                             emptyMessage="No data found"
+
+                             paginator="true"
+                             rows="25"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                             rowsPerPageTemplate="25,50,100"
+                             pageLinks="5"
+
+                             sortMode="multiple"
+                             allowUnsorting="true"
+
+                             rowKey="#{participant.participant_id}"
+                             rowIndexVar="row"
+                >
+                    <p:column headerText="Title" style="width: 5rem"
+                              sortBy="#{participant.title}"
+                              filterBy="#{participant.title}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.title}"/>
+                    </p:column>
+
+                    <p:column headerText="First name" style="width: 10rem"
+                              sortBy="#{participant.firstname}"
+                              filterBy="#{participant.firstname}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.firstname}"/>
+                    </p:column>
+
+                    <p:column headerText="Last name" style="width: 10rem"
+                              sortBy="#{participant.lastName}"
+                              filterBy="#{participant.lastName}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.lastName}"/>
+                    </p:column>
+
+                    <p:column headerText="Profession" style="width: 10rem"
+                              sortBy="#{participant.profession}"
+                              filterBy="#{participant.profession}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.profession}"/>
+                    </p:column>
+
+                    <p:column headerText="Site" style="width: 10rem"
+                              sortBy="#{participant.site}"
+                              filterBy="#{participant.site}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.site}"/>
+                    </p:column>
+
+                    <p:column headerText="Institute" style="width: 10rem"
+                              sortBy="#{participant.institute}"
+                              filterBy="#{participant.institute}"
+                              filterMatchMode="contains">
+                        <h:outputText value="#{participant.institute}"/>
+                    </p:column>
+
+                    <p:column headerText="Participated tumorboards" style="width: 10rem"
+                              sortBy="#{participant.tumorboards.size()}">
+                        <p:commandLink
+                          onclick="PF('blockUIWidget').block();"
+                          update="@widgetVar(participant_mtbs_dialog)"
+                          process="@this"
+                          action="#{administrationBean.prepareParticipantMTBDialog(participant)}">
+                            <h:outputText
+                              value="Participated in #{participant.tumorboards.size()} tumorboard(s)"/>
+                        </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="Guest" style="width: 5rem"
+                              sortBy="#{participant.guest}"
+                              filterBy="#{participant.guest}"
+                              filterMatchMode="equals" filterType="boolean">
+                        <f:facet name="filter">
+                            <p:selectOneMenu onchange="PF('participantTable').filter()">
+                                <f:selectItem itemLabel="All" itemValue=""/>
+                                <f:selectItem itemLabel="Guest" itemValue="true"/>
+                                <f:selectItem itemLabel="Regular" itemValue="false"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+                        <p:outputLabel value="#{participant.guest ? 'Guest' : 'Regular'}"/>
+                    </p:column>
+
+                    <p:column headerText="State" style="width: 5rem"
+                              sortBy="#{participant.active}"
+                              filterBy="#{participant.active}"
+                              filterMatchMode="equals" filterType="boolean">
+                        <f:facet name="filter">
+                            <p:selectOneMenu onchange="PF('participantTable').filter()">
+                                <f:selectItem itemLabel="All" itemValue=""/>
+                                <f:selectItem itemLabel="Active" itemValue="true"/>
+                                <f:selectItem itemLabel="Inactive" itemValue="false"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+                        <p:outputLabel value="#{participant.active ? 'Active' : 'Inactive'}"/>
+                    </p:column>
+
+                    <p:column style="width: 5rem">
+                        <p:commandLink
+                          actionListener="#{administrationBean.prepareEditParticipantMTBDialog(participant)}"
+                          process="@this"
+                          update="@widgetVar(edit_mtb_participant_dialog)"
+                          onstart="PF('blockUIWidget').block();">
+                            <p:outputPanel styleClass="buttonApply" style="margin-right: 10px;">
+                                <h:outputText value="Edit"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+            </p:outputPanel>
+            <p:outputPanel>
+                <p:commandLink
+                  actionListener="#{administrationBean.prepareNewParticipantMTBDialog()}"
+                  process="@this"
+                  update="@widgetVar(edit_mtb_participant_dialog)"
+                  onstart="PF('blockUIWidget').block();">
+                    <p:outputPanel styleClass="buttonApply" style="margin: 0.5rem;">
+                        <h:outputText value="Create new participant"/>
+                    </p:outputPanel>
+                </p:commandLink>
+            </p:outputPanel>
+        </p:card>
+    </ui:define>
+
+</ui:composition>

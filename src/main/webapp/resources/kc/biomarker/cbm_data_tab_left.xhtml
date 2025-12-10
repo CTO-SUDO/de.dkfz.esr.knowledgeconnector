@@ -1,0 +1,166 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="sample" type="java.lang.String"-->
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerMessageTypeEnum"
+                  var="biomarkerMessageTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerStateEnum"
+                  var="biomarkerStateEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                  var="biomarkerDataType"/>
+
+    <p:card>
+        <ui:repeat var="group"
+                   value="#{biomarkerBean.getOtherBiomarkerGroups()}">
+          <p:outputPanel>
+            <p:dataTable var="biomarker_entry"
+                         stripedRows="true"
+                         showGridlines="true"
+                         allowUnsorting="true"
+                         size="small"
+                         value="#{biomarkerBean.getOBMByGroup(group)}"
+                         widgetVar="bmBiomarkerTable"
+                         emptyMessage="No data found for this patient"
+                         rowIndexVar="row"
+                             rowKey="#{biomarker_entry.biomarker_id}"
+                             rowStyleClass="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataType.OBM) ne null and
+                                      biomarker_entry.biomarker_id eq biomarkerBean.getSelectedBiomarkerByType(biomarkerDataType.OBM).biomarker_id? 'backgroundTableRow' : ''}">
+                  <p:column
+                    style="width: 2rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                    <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+                    <p:selectBooleanCheckbox
+                      id="bm_checkbox"
+                      value="#{biomarker_entry.selected}">
+                      <p:ajax
+                        update="@([id$=biomarkerStatus]) @([id$=bms_right_detail_table])"
+                        listener="#{kcBean.switchBiomarkerUsed(biomarker_entry, biomarker_entry.selected,
+                                    kcBean.patient.pid ,userBean.username)}"
+                        onstart="PF('blockUIWidget').block();"
+                        oncomplete="PF('blockUIWidget').unblock();"/>
+                    </p:selectBooleanCheckbox>
+                            </p:column>
+
+                            <p:column
+                              style="width: 3.5rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                              <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                              <p:tag styleClass="p-mr-2"
+                                     value="#{biomarker_entry.state.getName().charAt(0)}"
+                                     id="biomarker_edited_tag"
+                                     rendered="#{biomarker_entry.state ne null and biomarker_entry.state ne biomarkerStateEnum.NEW}"/>
+                              <p:tooltip for="biomarker_edited_tag" position="right">
+                                <h:outputText
+                                  value="#{biomarker_entry.state.toString()} at "/>
+                                <h:outputText
+                                  value="#{biomarker_entry.entry_date}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value=" by #{biomarker_entry.entry_user}"/>
+                                    </p:tooltip>
+                                    <p:badge value="i"
+                                             rendered="#{biomarker_entry.message_type ne null and
+                                  biomarker_entry.message_type eq biomarkerMessageTypeEnum.INFO}"
+                                             styleClass="p-mr-2"
+                                             severity="info"
+                                             id="biomarker_info_badge"/>
+                                    <p:tooltip for="biomarker_info_badge" position="right">
+                                        <h:outputText value="Info: "/>
+                                        <h:outputText value=" by #{biomarker_entry.message_text}"/>
+                                    </p:tooltip>
+
+                                    <p:badge value="!"
+                                             rendered="#{biomarker_entry.message_type ne null and
+                                  biomarker_entry.message_type eq biomarkerMessageTypeEnum.WARNING}"
+                                             styleClass="p-mr-2"
+                                             severity="warning"
+                                             id="biomarker_warning_badge"/>
+                                    <p:tooltip for="biomarker_warning_badge" position="right">
+                                        <h:outputText value="Warning: "/>
+                                        <h:outputText value=" by #{biomarker_entry.message_text}"/>
+                                    </p:tooltip>
+
+                              <p:badge value="!"
+                                       rendered="#{biomarker_entry.message_type ne null and
+                                  biomarker_entry.message_type eq biomarkerMessageTypeEnum.ALERT}"
+                                       styleClass="p-mr-2"
+                                       severity="danger"
+                                       id="biomarker_alert_badge"/>
+                              <p:tooltip for="biomarker_alert_badge" position="right">
+                                <h:outputText value="Alert: "/>
+                                <h:outputText value="#{biomarker_entry.message_text}"/>
+                              </p:tooltip>
+
+                              <p:badge value="!" id="bm_qc_unvalid"
+                                       rendered="#{biomarker_entry.validated != null and !biomarker_entry.validated}"
+                                       styleClass="p-mr-2" severity="danger"/>
+                              <p:tooltip for="bm_qc_unvalid" position="right" style="color: white">
+                                <p:outputPanel>
+                                  <h:outputText
+                                    value="Set invalid by: #{biomarker_entry.validation_user}"/>
+                                </p:outputPanel>
+                              </p:tooltip>
+                              <p:badge value="✓" id="bm_qc_valid"
+                                       rendered="#{biomarker_entry.validated}"
+                                       styleClass="p-mr-2" severity="success"
+                                       style="font-size: 1rem;"/>
+                              <p:tooltip for="bm_qc_valid" position="right" style="color: white">
+                                <p:outputPanel>
+                                  <h:outputText
+                                    value="Set valid by: #{biomarker_entry.validation_user}"/>
+                                </p:outputPanel>
+                              </p:tooltip>
+                            </p:column>
+
+              <p:column headerText="#{group}"
+                                      style="min-width: 5rem; max-width: 10rem">
+                                <p:commandLink
+                                  id="bm_biomarker_name_btn"
+                                  style="float: left;"
+                                  action="#{kcBean.openSelectedCBM(biomarker_entry)}"
+                                  process="@this"
+                                  update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab)
+                                        @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog)
+                                        @widgetVar(bea_tab) @widgetVar(effect_dialog) @([id$=bms_left_detail_table]) @([id$=bms_right_detail_table])"
+                                  onclick="PF('blockUIWidget').block();"
+                                  oncomplete="PF('biomarkerAccordionPanelDetails').select(0);PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                                  <h:outputText
+                                    id="bm_biomarker_name"
+                                    value="#{biomarker_entry.biomarker}"/>
+                                  <p:confirm header="Confirmation"
+                                             message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                                             disabled="#{biomarkerBean.editedBiomarkerType eq null}"/>
+                                </p:commandLink>
+              </p:column>
+
+              <!-- Sample -->
+              <p:column headerText="Sample" style="width: 5rem;">
+                <p:outputPanel>
+                  <h:outputText
+                    style="word-wrap:break-word;"
+                    value="#{kcBean.getbiosampleIdShort(biomarker_entry.sample)}"/>
+                </p:outputPanel>
+              </p:column>
+
+            </p:dataTable>
+                    </p:outputPanel>
+                    <p:divider/>
+                </ui:repeat>
+            </p:card>
+
+</ui:composition>

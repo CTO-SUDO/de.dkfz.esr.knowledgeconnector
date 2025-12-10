@@ -1,0 +1,58 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:outputPanel styleClass="history">
+        <p:dataTable var="history"
+                     style="text-align: left;"
+                     value="#{recommendationBean.biomarkerDataHistory}"
+                     showGridlines="true"
+                     size="small"
+                     rows="5"
+                     paginator="true"
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                     rowsPerPageTemplate="5"
+                     paginatorPosition="top">
+            <p:column headerText="User">
+                <h:outputText value="#{history.actingUser}"/>
+            </p:column>
+
+            <p:column headerText="Action">
+                <h:outputText value="#{history.action}"/>
+            </p:column>
+
+            <p:column headerText="Quality Control">
+                <p:outputPanel rendered="#{history.isQC()}"
+                               style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                    <p:triStateCheckbox value="#{history.validatedString}"
+                                        styleClass="checkboxColor"
+                                        stateTwoIcon="pi pi-check"
+                                        stateThreeIcon="pi pi-times" disabled="true">
+                    </p:triStateCheckbox>
+                </p:outputPanel>
+            </p:column>
+
+            <p:column headerText="Date">
+                <h:outputText value="#{history.actingDate}">
+                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/></h:outputText>
+            </p:column>
+
+        </p:dataTable>
+    </p:outputPanel>
+
+</ui:composition>

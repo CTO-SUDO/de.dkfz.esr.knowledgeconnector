@@ -1,0 +1,43 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:composite="http://xmlns.jcp.org/jsf/composite"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+
+<composite:interface>
+    <composite:attribute name="value"/>
+    <composite:attribute name="editable"/>
+    <composite:attribute name="labelname"/>
+</composite:interface>
+
+<composite:implementation>
+
+    <p:selectOneMenu
+            value="#{cc.attrs.value}"
+            select2="true"
+            disabled="#{!cc.attrs.editable}"
+            style="width:100%;"
+            filter="true"
+            filterMatchMode="contains">
+        <f:selectItem itemLabel="#{cc.attrs.labelname}" itemValue=""/>
+        <f:selectItems value="#{variantBean.evidenceOptions}"/>
+        <p:ajax event="change" update="@this" process="@this"/>
+    </p:selectOneMenu>
+
+</composite:implementation>
+</html>

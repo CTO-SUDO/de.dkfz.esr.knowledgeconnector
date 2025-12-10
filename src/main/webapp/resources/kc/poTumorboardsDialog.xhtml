@@ -1,0 +1,39 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                  var="tumorboardStateEnum"/>
+
+    <p:outputPanel>
+        <ui:repeat value="#{patientOverviewBean.poDialogTumorbords}" var="tumorboard">
+            <p:tag styleClass="p-mr-2" severity="success" value="Open"
+                   style="font-size: 90%;"
+                   rendered="#{tumorboard.state eq tumorboardStateEnum.Open}"
+            />
+            <p:tag styleClass="p-mr-2" severity="warning" value="Closed"
+                   style="font-size: 90%;"
+                   rendered="#{tumorboard.state eq tumorboardStateEnum.Closed}"
+            />
+            <h:outputText value=" ("/>
+            <h:outputText value="#{tumorboard.date}">
+                <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+            </h:outputText>
+            <h:outputText value=")"/>
+            <br/>
+        </ui:repeat>
+    </p:outputPanel>
+</ui:composition>

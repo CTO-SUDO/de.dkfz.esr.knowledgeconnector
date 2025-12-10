@@ -1,0 +1,403 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:composite="http://xmlns.jcp.org/jsf/composite"
+      xmlns:p="http://primefaces.org/ui"
+                xmlns="http://www.w3.org/1999/xhtml">
+<!--@elvariable id="gene" type="de.dkfz.esr.kc_dto.kc_pool.GenomicData"-->
+
+<composite:interface>
+  <composite:attribute name="gene_data" required="true"/>
+  <composite:attribute name="row" required="true"/>
+</composite:interface>
+
+<composite:implementation>
+  <p:importEnum type="java.math.RoundingMode"
+                var="RoundingMode"/>
+  <p:dataTable var="gene"
+               stripedRows="false"
+               showGridlines="false"
+               size="small"
+               styleClass="undertable"
+
+               value="#{variantBean.filteredGeneData(cc.attrs.gene_data, kcBean.shortSelectedSamples)}"
+               widgetVar="genomicDataTable"
+               id="gdt_table"
+               varStatus="status"
+               emptyMessage="No data found for this patient"
+               paginator="false"
+               rowStyleClass="#{gene.id eq variantBean.selectedGene.id and gene.type eq variantBean.selectedGene.type ? 'backgroundTableRow' : ''}"
+
+               lazy="false"
+               rowKey="#{gene.id}">
+
+    <!-- Select -->
+    <p:column
+      style="text-align: center; width: 2.462rem; padding: 0.4rem 0 !important; border-left: 0;">
+      <p:selectBooleanCheckbox id="select" value="#{gene.biomarker}">
+        <p:ajax
+          update="@widgetVar(variantTable):@row(#{row}) @([id$=gb_select_column_checkbox]) @([id$=biomarkerStatus])"
+          listener="#{biomarkerOverviewBean.switchMBMBiomarkerUsed(gene, gene.biomarker, kcBean.patient.pid ,userBean.username)}"
+          onstart="PF('blockUIWidget').block();"
+          oncomplete="PF('blockUIWidget').unblock();"/>
+      </p:selectBooleanCheckbox>
+    </p:column>
+
+    <!-- Gene -->
+    <p:column style="padding: 0.4rem 0.4rem !important; width: 5.463rem;">
+      <h:outputText style="word-wrap:break-word;font-weight: bold;" id="gene" value="#{gene.gene}"/>
+      <h:outputText escape="false"
+                    rendered="#{gene.isWhiteListingGene()}"
+                    value="&lt;i class='pi pi-exclamation-circle' style='font-size: 0.9rem;padding:0.2rem'
+                    title='#{gene.type.toLowerCase().contains(&#39;snv&#39;)? &#39;SNV: Confidence &lt;= 8&#39; : (gene.type.toLowerCase().contains(&#39;indel&#39;)? &#39;Indel: Confidence &lt;= 7&#39; : &#39;&#39;)}'&gt;&lt;/i&gt;"
+      />
+    </p:column>
+
+    <!-- Sample -->
+    <p:column style="width: 5.463rem; padding: 0.4rem 0.4rem !important;">
+      <p:outputPanel
+        rendered="#{not empty gene.sample}">
+        <h:outputText
+          style="word-wrap:break-word;"
+          value="#{variantBean.getbiosampleIdShort(gene.sample)}"/>
+        <br/>
+      </p:outputPanel>
+    </p:column>
+
+    <!-- Conspicuous features -->
+    <p:column style="padding: 0.4rem 0.4rem !important;">
+
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('SNV')}">
+        <h:outputText style="font-weight: bold;" value="SNV: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;exonic_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('MNV')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.mnv}: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;exonic_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('SNV Germline')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.snv_germline}: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;exonic_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('Indel')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.indel}: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;exonic_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('Indel Germline')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.indel_germline}: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;exonic_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('gSmVs')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.gsmvs}: "/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.alterations.get(&#34;variant_classification&#34;).getAsString().replace(&#34;SNV&#34;,&#34;&#34;).trim()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('CNV')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.cnv}: "/>
+        <h:outputText style="word-wrap:break-word;" value="#{gene.cnv_typesAsString}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('SV')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.sv}: "/>
+        <h:outputText style="word-wrap:break-word;" value="#{gene.fusionHtml}"
+                      escape="false"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('Fusion')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.fusion}: "/>
+        <h:outputText style="word-wrap:break-word;" value="#{gene.fusionHtml}"
+                      escape="false"/>
+      </p:outputPanel>
+
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('RNA')}">
+        <h:outputText style="font-weight: bold;" value="#{msg.rna}: "/>
+        <i class="pi #{ gene.isOverExpression(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange, kcBean.config.control_elements.default_filter.rna_overexpression_rank, kcBean.config.control_elements.default_filter.rna_overexpression_zscore) ?
+'pi-arrow-up pi-arrow-up-green' : 'pi-arrow-hidden' }"
+           title="#{ gene.isOverExpression(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange, kcBean.config.control_elements.default_filter.rna_overexpression_rank, kcBean.config.control_elements.default_filter.rna_overexpression_zscore) ?
+'High expression (Fold-change &gt;= '.concat(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange.toString()).concat(' or rank &lt;= ').concat(kcBean.config.control_elements.default_filter.rna_overexpression_rank.toString()).concat(' or z-Score &gt;= ').concat(kcBean.config.control_elements.default_filter.rna_overexpression_zscore.toString()).concat(')')
+: ''}"/>
+        <i class="pi #{ gene.isUnderExpression(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange,kcBean.config.control_elements.default_filter.rna_underexpression_rank,kcBean.config.control_elements.default_filter.rna_underexpression_zscore) ?
+'pi-arrow-down pi-arrow-down-red'
+: 'pi-arrow-hidden' }" title="#{ gene.isUnderExpression(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange,kcBean.config.control_elements.default_filter.rna_underexpression_rank,kcBean.config.control_elements.default_filter.rna_underexpression_zscore) ?
+'Low expression (Fold-change &lt;= '.concat(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange.toString()).concat(' or rank &gt;= ').concat(kcBean.config.control_elements.default_filter.rna_underexpression_rank.toString()).concat(' or z-Score &lt;= ').concat(kcBean.config.control_elements.default_filter.rna_underexpression_zscore.toString()).concat(')')
+: '' }"/>
+      </p:outputPanel>
+
+      <p:outputPanel rendered="#{not empty gene.canonical_transcript}">
+        <h:outputText style="word-wrap:break-word;"
+                      value="#{gene.canonical_transcript.transcript}"/>
+        <h:outputText style="word-wrap:break-word;"
+                      value=".#{gene.canonical_transcript.transcript_version}"
+                      rendered="#{gene.canonical_transcript.transcript_version ne null}"/>
+        <h:outputText style="word-wrap:break-word;" value=":exon#{gene.canonical_transcript.exon}"
+                      rendered="#{gene.canonical_transcript.exon ne null}"/>
+        <!-- False -->
+        <h:outputText id="transcript_unknown_badge" value=" ✱"
+                      rendered="#{gene.canonical_transcript.isUnique() eq null}"
+                      style="font-size: 1rem; margin-right: 0.15rem; color: #D32F2F;"/>
+        <p:tooltip for="transcript_unknown_badge"
+                   value="The current Ensembl version does not contain any of the provided transcripts."
+                   position="right"/>
+        <!-- Sucess -->
+        <h:outputText id="transcript_unique_badge" value=" ✱"
+                      rendered="#{gene.canonical_transcript.isUnique() ne null and gene.canonical_transcript.isUnique() eq true}"
+                      style="font-size: 1rem; margin-right: 0.15rem; color: #689F38;"/>
+        <p:tooltip for="transcript_unique_badge" value="Transcript is unambiguous assignable."
+                   position="right"/>
+        <!-- Warning -->
+        <h:outputText id="transcript_not_unique_badge" value=" ✱"
+                      rendered="#{gene.canonical_transcript.isUnique() ne null and gene.canonical_transcript.isUnique() eq false}"
+                      style="font-size: 1rem; margin-right: 0.15rem; color: #fbb22d;"/>
+        <p:tooltip for="transcript_not_unique_badge"
+                   value="More than one of the provided transcripts have the best TLS and identical BP length or this transcript is not protein coding."
+                   position="right"/>
+        <br/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="c.#{gene.alterations.get(&#34;variant_on_gene&#34;).getAsString()}"
+                      rendered="#{gene.alterations.get(&#34;variant_on_gene&#34;) ne null}"/>
+        <h:outputText style="word-wrap:break-word;" value=", "
+                      rendered="#{gene.alterations.get(&#34;variant_on_gene&#34;) ne null and gene.alterations.get(&#34;variant_on_protein&#34;) ne null}"/>
+        <h:outputText style="word-wrap:break-word;"
+                      value="p.#{gene.alterations.get(&#34;variant_on_protein&#34;).getAsString()}"
+                      rendered="#{gene.alterations.get(&#34;variant_on_protein&#34;) ne null}"/>
+        <br/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{not empty gene.transcripts}">
+        <p:commandLink
+          onclick="PF('blockUIWidget').block();"
+          update="@widgetVar(genomic_biomarker_dialog)"
+          process="@this"
+          action="#{variantBean.prepareTranscriptsDialog(gene.gene, 'Transcripts', gene.transcripts)}">
+          <h:outputText
+            value="Show Detailed Transcripts (#{gene.transcripts.size()})"
+            style="text-decoration: underline; font-weight: bold; font-size: 1rem;"/>
+        </p:commandLink>
+        <br/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('SNV') or gene.type.equalsIgnoreCase('MNV') or gene.type.equalsIgnoreCase('SNV Germline') or gene.type.equalsIgnoreCase('Indel')
+            or gene.type.equalsIgnoreCase('Indel Germline') or gene.type.equalsIgnoreCase('gSmVs')}">
+        <h:outputText
+          value="Position: #{gene.alterations.get(&#34;chrom&#34;).getAsString()}:#{gene.alterations.get(&#34;position&#34;).getAsString()}"/>
+        <h:outputText
+          value=" #{gene.alterations.get(&#34;base_ref&#34;).getAsString()}>#{gene.alterations.get(&#34;base_alt&#34;).getAsString()}"
+          rendered="#{gene.alterations.get(&#34;base_ref&#34;) ne null and gene.alterations.get(&#34;base_alt&#34;) ne null}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('CNV')}">
+        <h:outputText
+          value="Position: #{gene.alterations.get(&#34;chrom&#34;).getAsString()}:#{gene.alterations.get(&#34;start&#34;).getAsString()}-#{gene.alterations.get(&#34;end&#34;).getAsString()}"/>
+        <h:outputText value=" (#{gene.alterations.get(&#34;length&#34;).getAsString()}bp)"
+                      rendered="#{gene.alterations.get(&#34;length&#34;) ne null }"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type.equalsIgnoreCase('CNV')}">
+        <h:outputText
+          value="TCN: #{gene.alterations.get(&#34;tcn&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}/#{gene.alterations.get(&#34;ploidy&#34;).getAsString()}P (#{gene.alterations.get(&#34;tcn_ploidy_ratio&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}-fold)"
+          rendered="#{gene.alterations.get(&#34;tcn&#34;) ne null and gene.alterations.get(&#34;ploidy&#34;) ne null and gene.alterations.get(&#34;tcn_ploidy_ratio&#34;) ne null}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;tumor_dna_af&#34;) ne null}">
+        <h:outputText
+          value="DNA-AF: Tumor: #{gene.alterations.get(&#34;tumor_dna_af&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;tumor_rna_af&#34;) ne null}">
+        <h:outputText
+          value="RNA-AF: Tumor: #{gene.alterations.get(&#34;tumor_rna_af&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;start_position&#34;) ne null and gene.alterations.get(&#34;end_position&#34;) ne null and gene.type.equalsIgnoreCase('Fusion')}">
+        <h:outputText
+          value="Position: #{gene.alterations.get(&#34;chrom&#34;).getAsString()}:#{gene.alterations.get(&#34;start_position&#34;).getAsString()}-#{gene.alterations.get(&#34;end_position&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;breakpoint&#34;) ne null}">
+        <h:outputText
+          value="Breakpoint: #{gene.alterations.get(&#34;breakpoint&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;breakpoint_1&#34;) ne null and gene.alterations.get(&#34;breakpoint_2&#34;) ne null}">
+        <h:outputText
+          value="Breakpoints: #{gene.alterations.get(&#34;breakpoint_1&#34;).getAsString()} | #{gene.alterations.get(&#34;breakpoint_2&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;event_size&#34;) ne null}">
+        <h:outputText value="Size: #{gene.alterations.get(&#34;event_size&#34;).getAsString()}bp"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;strand_1&#34;) ne null and gene.alterations.get(&#34;strand_2&#34;) ne null}}">
+        <h:outputText
+          value="Strand: #{gene.alterations.get(&#34;strand_1&#34;).getAsString()} | #{gene.alterations.get(&#34;strand_2&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;site_1&#34;) ne null and gene.alterations.get(&#34;site_2&#34;) ne null}">
+        <h:outputText
+          value="Sites: #{gene.alterations.get(&#34;site_1&#34;).getAsString()} | #{gene.alterations.get(&#34;site_2&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;split_reads_1&#34;) ne null and gene.alterations.get(&#34;split_reads_2&#34;) ne null and gene.type.equalsIgnoreCase('Fusion')}">
+        <h:outputText
+          value="Split Reads: #{gene.alterations.get(&#34;split_reads_1&#34;).getAsString()} | #{gene.alterations.get(&#34;split_reads_2&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;confidence&#34;) ne null and gene.type.equalsIgnoreCase('Fusion') }">
+        <h:outputText
+          value="Confidence: #{gene.alterations.get(&#34;confidence&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;reading_frame&#34;) ne null and gene.type.equalsIgnoreCase('Fusion')}">
+        <h:outputText
+          value="Reading Frame: #{gene.alterations.get(&#34;reading_frame&#34;).getAsString()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;fold_change&#34;) ne null}">
+        <h:outputText
+          value="Fold-change: #{gene.alterations.get(&#34;fold_change&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.alterations.get(&#34;z_score&#34;) ne null}">
+        <h:outputText
+          value="Z-score: #{gene.alterations.get(&#34;z_score&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;reference_cohort&#34;) ne null and gene.alterations.get(&#34;reference_cohort&#34;) ne null}">
+        <h:outputText
+          value="#{gene.alterations.get(&#34;reference_cohort&#34;).getAsString().replace('_148','')} Rank: #{gene.alterations.get(&#34;rpkm_rank&#34;).getAsString()}"/>
+      </p:outputPanel>
+
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;reference_cohort&#34;) eq null and gene.alterations.get(&#34;reference_cohort&#34;) ne null}">
+        <h:outputText
+          value="Rank: #{gene.alterations.get(&#34;rpkm_rank&#34;).getAsString()}"/>
+      </p:outputPanel>
+
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;reference_cohort&#34;) ne null and gene.alterations.get(&#34;expression&#34;) ne null}">
+        <h:outputText
+          value="#{gene.alterations.get(&#34;reference_cohort&#34;).getAsString().replace('_148','')} Expression: #{gene.alterations.get(&#34;expression&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;reference_cohort&#34;) eq null and gene.alterations.get(&#34;expression&#34;) ne null}">
+        <h:outputText
+          value="Expression: #{gene.alterations.get(&#34;expression&#34;).getAsBigDecimal().setScale(2, RoundingMode.HALF_UP).toString()}"/>
+      </p:outputPanel>
+
+      <p:outputPanel
+        rendered="#{gene.type.equalsIgnoreCase('RNA') and variantBean.isRNARankPlottable(gene)}">
+        <p:commandLink
+          id="show_rna_r_plot"
+          onclick="PF('blockUIWidget').block();"
+          update="@widgetVar(rna_r_plot_dialog)"
+          process="@this"
+          action="#{variantBean.prepareRNARPlotDialog(gene)}"
+          title="Show Comparison Cohort"
+        >
+          <h:outputText
+            value="Show Comparison Cohort"
+            style="text-decoration: underline; font-weight: bold;"/>
+        </p:commandLink>
+      </p:outputPanel>
+      <p:outputPanel
+        rendered="#{gene.alterations.get(&#34;gene_partner&#34;) ne null and gene.type ne 'RNA'}">
+        <p:commandLink
+          onclick="PF('blockUIWidget').block();"
+          update="@widgetVar(genomic_biomarker_dialog)"
+          process="@this"
+          action="#{variantBean.prepareGenePartnerDialog(gene, gene.type)}">
+          <h:outputText value="More Genes in Region"
+                        style="text-decoration: underline; font-weight: bold;"/>
+        </p:commandLink>
+        <br/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{gene.type ne 'RNA'}">
+        <p:commandLink
+          onclick="PF('blockUIWidget').block();"
+          update="@widgetVar(genomic_biomarker_dialog)"
+          process="@this"
+          action="#{variantBean.prepareGeneParameterDialog(gene, gene.type)}">
+          <h:outputText value="More Parameters"
+                        style="text-decoration: underline; font-weight: bold;"/>
+        </p:commandLink>
+        <br/>
+      </p:outputPanel>
+      <p:outputPanel rendered="#{variantBean.isVarsomeUsable(gene.type)}">
+        <h:outputLink style="color: #4f4f4f"
+                      value="#{variantBean.getVarsomeLink(gene.alterations)}"
+                      target="_blank">Varsome (Germline)</h:outputLink>
+        <br/>
+      </p:outputPanel>
+    </p:column>
+
+    <!-- Score -->
+    <p:column style="width: 6.063rem;padding: 0.4rem 0.4rem !important;"
+              rendered="#{variantBean.showScore() and variantBean.columnController.score}">
+    </p:column>
+
+    <!-- Evidence level -->
+    <p:column style="width: 10.462rem;padding: 0.4rem 0.4rem !important;">
+      <h:outputText id="evidence_level" style="word-wrap:break-word;"
+                    value="#{gene.evidence_level.name}"/>
+
+      <p:outputPanel rendered="#{gene.evidence_level ne null and not empty gene.evidence_level
+              and  gene.evidence_level.text ne null and not empty gene.evidence_level.text}">
+        <i class="pi pi-info-circle" style="font-size: 1rem; margin-left: 3px;"
+           title="#{gene.evidence_level.text}"/></p:outputPanel>
+    </p:column>
+
+    <!-- Knowledge Base -->
+    <p:column style="width: 10.462rem;padding: 0.4rem 0.4rem !important;">
+      <p:outputPanel id="ext_sources">
+        <ui:repeat value="#{gene.knowledgebases}" var="source"
+                   rendered="#{not empty gene.knowledgebases}">
+          <p:outputPanel rendered="#{kcBean.getKnowledgebaseLink(source) ne null}">
+            <a href="#{kcBean.getKnowledgebaseLink(source)}"
+               target="_blank"
+               style="color: #4f4f4f; text-decoration: underline;">
+              <h:outputText style="word-wrap:break-word;font-weight:bold;" value="#{source}"
+                            rendered="#{kcBean.isKnowledgeBaseCustom(source)}"/>
+              <h:outputText style="word-wrap:break-word;" value="#{source}"
+                            rendered="#{!kcBean.isKnowledgeBaseCustom(source)}"/>
+            </a>
+            <br/>
+          </p:outputPanel>
+          <p:outputPanel rendered="#{kcBean.getKnowledgebaseLink(source) eq null}">
+            <h:outputText style="word-wrap:break-word;font-weight:bold;"
+                          value="#{source}"
+                          rendered="#{kcBean.isKnowledgeBaseCustom(source)}"/>
+            <h:outputText style="word-wrap:break-word;"
+                          value="#{source}"
+                          rendered="#{!kcBean.isKnowledgeBaseCustom(source)}"/>
+            <br/>
+          </p:outputPanel>
+        </ui:repeat>
+      </p:outputPanel>
+    </p:column>
+
+    <p:column style="padding: 0.4rem 0.4rem !important;"/>
+
+    <!-- more info column-->
+    <p:column style="width: 7.062rem;padding: 0.4rem 0.4rem !important; border-right: 0;">
+      <p:commandLink
+        id="more_info"
+        action="#{kcBean.openMoreInfoGenomicData(cc.attrs.genesummary, gene)}"
+        update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog) @widgetVar(bea_tab) @widgetVar(effect_dialog) @widgetVar(variantTable)"
+        oncomplete="PF('blockUIWidget').unblock(); PF('drug_tab').select(0);scrollToElement('.main_content',$('.more_info_panel').offset().top);"
+        onclick="PF('blockUIWidget').block();">
+        <i class="pi pi-book" style="font-size: 1rem; padding-left: 0.2rem; color:#304f86"/>
+      </p:commandLink>
+    </p:column>
+
+  </p:dataTable>
+
+</composite:implementation>
+</ui:composition>

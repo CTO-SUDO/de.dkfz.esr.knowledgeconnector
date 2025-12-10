@@ -1,0 +1,59 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+  <!--@elvariable id="general" type="de.dkfz.esr.kc_dto.kc_pool.EvidenceBase"-->
+  <p:outputPanel
+    rendered="#{general.report_text ne null and not empty general.report_text}"
+    styleClass="disable_p">
+    <!-- circle icon -->
+    <p:outputPanel style="float: left;">
+      <i class="pi pi-circle-fill imageStudy" style="color: #2196F3;"/>
+    </p:outputPanel>
+
+    <p:outputPanel id="general_text" style="margin-left: 2rem;">
+      <h:outputText
+        value="#{general.report_text}" escape="false"/>
+      <h:outputText
+        rendered="#{general.references ne null and not empty general.references}"
+        value=" ("/>
+      <ui:repeat
+        value="#{general.references}"
+        var="ref"
+        varStatus="status"
+        rendered="#{general.references ne null and not empty general.references}">
+        <h:outputLink
+          style="color: #4f4f4f; text-decoration: underline;"
+          rendered="#{ref.url ne null}"
+          value="#{ref.url}"
+          target="_blank">
+          <h:outputText
+            value="#{ref.reference}"/>
+        </h:outputLink>
+        <h:outputText
+          value="#{ref.reference}"
+          rendered="#{ref.url eq null}"
+          escape="false"/>
+
+        <h:outputText
+          rendered="#{!status.last}"
+          value=", "/>
+      </ui:repeat>
+      <h:outputText
+        rendered="#{general.references ne null and not empty general.references}"
+        value=")"/>
+    </p:outputPanel>
+  </p:outputPanel>
+</ui:composition>

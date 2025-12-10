@@ -1,0 +1,52 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+
+    <ui:define name="head">
+
+    </ui:define>
+    <ui:define name="body">
+        <p:outputPanel id="disclaimer_panel" style="width: 100%;">
+
+            <p:card>
+                <p:outputPanel styleClass="noBorder clear">
+
+                    <h1>Disclaimer</h1>
+
+                    <h2>Knowledge Connector Medical Disclaimer</h2>
+                    <p>The Knowledge Connector (KC) is an application used exclusively for research purposes to collect information on potential associations between molecular alterations and drugs or prognoses from mostly publicly available knowledge bases and to assist physicians or other qualified healthcare providers in documenting treatment recommendations based on patient-specific molecular biomarkers.</p>
+                    <p>The KC makes no claim to the accuracy or completeness of the information provided. The information contained is not sorted or ranked in any way that reflects a statement of medical, clinical or therapeutic significance.</p>
+<p>The KC does not provide any medical or healthcare products, services or advice and is not intended to be, and cannot be, a substitute for professional medical assistance, evaluation, or advice. Only qualified users who can understand and interpret the information it contains should use the KC.</p>
+
+                </p:outputPanel>
+            </p:card>
+
+            <br/>
+
+            <p:outputPanel styleClass="clear"/>
+
+            <br/>
+            <br/>
+
+            <!-- Scroll back to top-->
+            <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                         icon="pi pi-arrow-up"/>
+
+        </p:outputPanel>
+
+    </ui:define>
+
+</ui:composition>

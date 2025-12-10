@@ -1,0 +1,24 @@
+/*-
+ * #%L
+ * Knowledge Connector
+ * %%
+ * Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+ * %%
+ * SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+ * SPDX-License-Identifier: MIT License
+ * 
+ * For more Details see LICENSE.txt
+ * #L%
+ */
+{
+  "realm": "",
+  "auth-server-url": "",
+  "ssl-required": "",
+  "resource": "",
+  "verify-token-audience": true,
+  "credentials": {
+    "secret": ""
+  },
+  "confidential-port": 0,
+  "policy-enforcer": {}
+}

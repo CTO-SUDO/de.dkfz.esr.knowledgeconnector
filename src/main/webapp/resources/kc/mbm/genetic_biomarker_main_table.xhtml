@@ -1,0 +1,321 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:mbm="http://xmlns.jcp.org/jsf/composite/kc/mbm"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="geneSummary" type="de.dkfz.esr.kc_dto.kc_pool.GeneSummary"-->
+
+
+  <p:outputPanel styleClass="variant_panel_content">
+
+        <p:dataTable var="geneSummary"
+                     stripedRows="true"
+                     showGridlines="true"
+                     size="small"
+
+                     value="#{variantBean.lazyGeneSummary}"
+                     widgetVar="variantTable"
+                     id="gb_biomarker_table"
+                     style="min-width: 100rem"
+                     varStatus="status"
+                     emptyMessage="No data found for this patient"
+
+                     paginator="true"
+                     rows="10"
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                     rowsPerPageTemplate="10,25,50"
+                     pageLinks="5"
+
+                     rowStyleClass="#{geneSummary.gene eq variantBean.selectedGeneSummary.gene ? 'backgroundTableRow' : ''}"
+                     expandedRow="#{variantBean.isGeneExpanded(geneSummary.gene)}"
+                     rowKey="#{geneSummary.gene}"
+                     rowIndexVar="row"
+
+                     lazy="true"
+        >
+          <ui:param name="shortSelectedSamples" value="#{kcBean.shortSelectedSamples}"/>
+          <p:ajax event="rowToggle" listener="#{variantBean.onRowToggle}"
+                  onstart="PF('blockUIWidget').block();"
+                  oncomplete="PF('blockUIWidget').unblock();"/>
+          <p:ajax event="page" onstart="PF('blockUIWidget').block();"
+                  oncomplete="PF('blockUIWidget').unblock();"/>
+          <!-- Select -->
+          <p:column id="gb_select_column"
+                    headerText="Selected biomarker"
+                    style="text-align: center; width: 2rem;"
+                    rendered="#{variantBean.columnController.selected_biomarker}">
+            <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+            <ui:param name="isUsedBiomarkerContainedInGene"
+                      value="#{filterBean.isUsedBiomarkerContainedInGene(geneSummary.gene,biomarkerOverviewBean.biomarkerDataList, shortSelectedSamples)}"/>
+            <p:selectBooleanCheckbox
+              id="gb_select_column_checkbox"
+              value="#{isUsedBiomarkerContainedInGene}"
+              disabled="true"
+              styleClass="#{isUsedBiomarkerContainedInGene ? 'nonhiddenCheckbox' : 'hiddenCheckbox'}"/>
+          </p:column>
+        <!-- Gene -->
+          <p:column style=" width: 5rem;" id="gb_gene_column"
+                    headerText="Gene">
+            <h:outputText id="gene" style="word-wrap:break-word;font-weight: bold;"
+                          value="#{geneSummary.gene}"/>
+
+            <h:outputText
+              escape="false"
+              rendered="#{geneSummary.isWhiteListingGene(kcBean.shortSelectedSamples)}"
+              value="&lt;i class='pi pi-exclamation-circle' style='font-size: 0.9rem;padding:0.2rem' title='#{variantBean.getWhiteListingText(geneSummary, kcBean.shortSelectedSamples)}'&gt;&lt;/i&gt;"/>
+
+            <h:graphicImage name="/images/basket_genes.png"
+                            styleClass="imageCorrection" style="margin-left: 0.2rem"
+                            rendered="#{variantBean.isBasketGene(kcBean.shortSelectedSamples, geneSummary.gene)}"/>
+            <br/>
+
+            <h:outputText id="entries" style="word-wrap:break-word;"
+                          value="Entries: #{geneSummary.getAlterationsBySample(shortSelectedSamples).size()}"/>
+            <p:rowToggler/>
+          </p:column>
+    <!-- Sample -->
+            <p:column id="gb_biosample_column"
+                      headerText="Sample" style="width: 5rem;">
+              <p:outputPanel
+                id="biosample_ids">
+                <ui:repeat
+                  value="#{geneSummary.getSamplesShortFiltered(shortSelectedSamples)}"
+                  var="biosample_id">
+                  <h:outputText
+                    style="word-wrap:break-word;"
+                    value="#{biosample_id}"/>
+                  <br/>
+                </ui:repeat>
+              </p:outputPanel>
+    </p:column>
+    <!-- Conspicuous features -->
+            <p:column id="consp_features_column"
+                      headerText="Biomarker Characteristics">
+                <p:outputPanel id="consp_features_panel">
+                  <p:outputPanel
+                    rendered="#{geneSummary.getSNVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="SNV: "/>
+                    <ui:repeat var="gene"
+                               value="#{geneSummary.getSNVs(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getGermlineSNVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="SNV Germline: "/>
+                    <ui:repeat var="gene"
+                               value="#{geneSummary.getGermlineSNVs(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getMNVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="MNV: "/>
+                    <ui:repeat var="gene" value="#{geneSummary.getMNVs(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getIndels(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="Indel: "/>
+                    <ui:repeat var="gene" value="#{geneSummary.getIndels(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getGermlineIndels(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="Indel Germline: "/>
+                    <ui:repeat var="gene"
+                               value="#{geneSummary.getGermlineIndels(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getGSMVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="gSmVs: "/>
+                    <ui:repeat var="gene" value="#{geneSummary.getGSMVs(shortSelectedSamples)}">
+                      <p:chip label="#{gene}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getCNVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="CNV: "/>
+                    <ui:repeat var="cnv" value="#{geneSummary.getCNVs(shortSelectedSamples)}">
+                      <p:chip label="#{cnv}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getRNAs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="RNA: "/>
+                    <i class="pi #{ geneSummary.isOverExpressionIncluded(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange,kcBean.config.control_elements.default_filter.rna_overexpression_rank,kcBean.config.control_elements.default_filter.rna_overexpression_zscore) ?
+'pi-arrow-up pi-arrow-up-green' : 'pi-arrow-hidden' }" title="#{ geneSummary.isOverExpressionIncluded(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange,kcBean.config.control_elements.default_filter.rna_overexpression_rank,kcBean.config.control_elements.default_filter.rna_overexpression_zscore) ?
+'Overexpression (Fold-change &gt;= '.concat(kcBean.config.control_elements.default_filter.rna_overexpression_foldchange.toString()).concat(' or rank &lt;= ').concat(kcBean.config.control_elements.default_filter.rna_overexpression_rank.toString()).concat(' or z-Score &gt;= ').concat(kcBean.config.control_elements.default_filter.rna_overexpression_zscore.toString()).concat(')')
+: ''}"/>
+                    <i class="pi #{ geneSummary.isUnderExpressionIncluded(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange,kcBean.config.control_elements.default_filter.rna_underexpression_rank,kcBean.config.control_elements.default_filter.rna_underexpression_zscore) ?
+'pi-arrow-down pi-arrow-down-red'
+: 'pi-arrow-hidden' }" title="#{ geneSummary.isUnderExpressionIncluded(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange,kcBean.config.control_elements.default_filter.rna_underexpression_rank,kcBean.config.control_elements.default_filter.rna_underexpression_zscore) ?
+'Underexpression (Fold-change &lt;= '.concat(kcBean.config.control_elements.default_filter.rna_underexpression_foldchange.toString()).concat(' or rank &gt;= ').concat(kcBean.config.control_elements.default_filter.rna_underexpression_rank.toString()).concat(' or z-Score &lt;= ').concat(kcBean.config.control_elements.default_filter.rna_underexpression_zscore.toString()).concat(')')
+: '' }"/>
+                    <ui:repeat var="rna" value="#{geneSummary.getRNAs(shortSelectedSamples)}">
+                      <p:chip label="#{rna}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getFusions(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="Fusion: "/>
+                    <ui:repeat var="fusion"
+                               value="#{geneSummary.getFusions(shortSelectedSamples)}">
+                      <p:chip label="#{fusion}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+                  <p:outputPanel
+                    rendered="#{geneSummary.getSVs(shortSelectedSamples).size() gt 0}">
+                    <h:outputText style="font-weight: bold;"
+                                  value="#{msg.sv}: "/>
+                    <ui:repeat var="sv" value="#{geneSummary.getSVs(shortSelectedSamples)}">
+                      <p:chip label="#{sv}" removable="false" styleClass="gene_char_chip"/>
+                    </ui:repeat>
+                    <br/>
+                  </p:outputPanel>
+
+        </p:outputPanel>
+
+    </p:column>
+    <!-- Score -->
+          <p:column style="width: 5rem;" id="gb_score_column"
+                    headerText="Score"
+                    rendered="#{variantBean.showScore()}">
+            <h:outputText id="score"
+                          style="word-wrap:break-word;"
+                          value="#{geneSummary.scoreRounded}"/>
+          </p:column>
+    <!-- Evidence level -->
+          <p:column style="width: 10rem;" id="gb_evidence_level_column"
+                    headerText="Evidence Level">
+            <p:outputPanel
+              rendered="#{geneSummary.evidence_level ne null and not empty geneSummary.evidence_level.evidence_level}">
+              <h:outputText id="evidence_level"
+                            style="word-wrap:break-word;"
+                            value="#{geneSummary.evidence_level.name}"/>
+              <i class="pi pi-info-circle" style="font-size: 1rem; margin-left: 3px;"
+                 title="#{geneSummary.evidence_level.text}"/></p:outputPanel>
+          </p:column>
+    <!-- Knowledge Base -->
+          <p:column id="gb_ext_sources_column"
+                    headerText="Knowledge Base" style="width: 10rem;">
+            <p:outputPanel id="ext_sources">
+              <ui:repeat value="#{geneSummary.knowledgebases}" var="source">
+                <p:outputPanel rendered="#{kcBean.getKnowledgebaseLink(source) ne null}">
+                  <a href="#{kcBean.getKnowledgebaseLink(source)}"
+                     target="_blank"
+                     style="color: #4f4f4f; text-decoration: underline;">
+                    <h:outputText style="word-wrap:break-word;font-weight:bold;" value="#{source}"
+                                  rendered="#{kcBean.isKnowledgeBaseCustom(source)}"/>
+                    <h:outputText style="word-wrap:break-word;" value="#{source}"
+                                  rendered="#{!kcBean.isKnowledgeBaseCustom(source)}"/>
+                  </a>
+                </p:outputPanel>
+                <p:outputPanel rendered="#{kcBean.getKnowledgebaseLink(source) eq null}">
+                    <h:outputText style="word-wrap:break-word;font-weight:bold;"
+                                  value="#{source}"
+                                  rendered="#{kcBean.isKnowledgeBaseCustom(source)}"/>
+                  <h:outputText style="word-wrap:break-word;"
+                                value="#{source}"
+                                rendered="#{!kcBean.isKnowledgeBaseCustom(source)}"/>
+                </p:outputPanel>
+              </ui:repeat>
+            </p:outputPanel>
+          </p:column>
+          <!-- Pathway -->
+          <p:column id="gb_pathway_column" headerText="Pathway">
+            <ui:param value="#{moreInfoBean.getPathwaysForGeneList(geneSummary.gene)}"
+                      name="pathwaysForGeneList"/>
+            <p:outputPanel
+              id="pathways_1"
+              rendered="#{pathwaysForGeneList.size() le 3}">
+              <ui:repeat value="#{pathwaysForGeneList}"
+                         var="pathway">
+                <h:outputText style="word-wrap:break-word;"
+                              value="- #{pathway}"/>
+                <br/>
+              </ui:repeat>
+            </p:outputPanel>
+            <p:outputPanel
+              id="pathways_2"
+              rendered="#{pathwaysForGeneList.size() gt 3}">
+              <ui:repeat value="#{pathwaysForGeneList}"
+                         var="pathway"
+                         size="3">
+                <h:outputText style="word-wrap:break-word;"
+                              value="- #{pathway}"/>
+                <br/>
+              </ui:repeat>
+              <p:outputPanel>
+                <p:commandLink
+                  id="show_more_pathways"
+                  onclick="PF('blockUIWidget').block();"
+                  update="@widgetVar(genomic_biomarker_dialog)"
+                  process="@this"
+                  action="#{variantBean.prepareDialog(geneSummary.gene, 'Pathways', pathwaysForGeneList)}"
+                  rendered="#{pathwaysForGeneList.size() gt 3}">
+                  <h:outputText
+                    value="Show More (+#{pathwaysForGeneList.size() - 3})"
+                    style="text-decoration: underline; font-weight: bold; font-size: 9pt;"/>
+                </p:commandLink>
+            </p:outputPanel>
+
+        </p:outputPanel>
+    </p:column>
+    <!-- More info -->
+          <p:column style="padding: 0.5rem 0.5rem !important; width: 6rem;"
+                    headerText="More Info">
+            <p:commandLink
+              action="#{kcBean.openMoreInfoGeneSummary(geneSummary)}"
+              update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab) @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab) @widgetVar(pathway_info_dialog) @widgetVar(bea_tab) @widgetVar(effect_dialog) @widgetVar(variantTable)"
+              onclick="PF('blockUIWidget').block();"
+              oncomplete="PF('blockUIWidget').unblock(); PF('drug_tab').select(0);scrollToElement('.main_content',$('.more_info_panel').offset().top);">
+             <i class="pi pi-book" style="font-size: 1rem; padding-left: 0.2rem; color:#304f86"/>
+            </p:commandLink>
+    </p:column>
+    <!-- Table genes from Summary -->
+            <p:rowExpansion styleClass="tableStyleFusion">
+                <mbm:genetic_biomarker_under_table id="exp_table"
+                                                   gene_data="#{geneSummary}"
+                                                   row="row"/>
+            </p:rowExpansion>
+        </p:dataTable>
+
+  </p:outputPanel>
+</ui:composition>

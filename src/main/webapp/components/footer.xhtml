@@ -1,0 +1,40 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <ui:define name="head"/>
+
+    <p:outputPanel styleClass="footer">
+
+        <!--Impressum-->
+        <p:outputPanel styleClass="impressum a" style="padding: 10px; margin-left: 30%;">
+          <img src="../unprotected/images/dkfz_logo_white_eng.svg"
+                 style="height: 70px; margin-right: 1%; float: left;" alt="DKFZ Logo"/>
+
+          <img src="../unprotected/images/Nct_white.svg"
+                 style="height: 55px; margin-right: 4%; float: left;" alt="NCT Logo"/>
+
+            <ui:remove> <h:outputLink style="float: left; font-size: 11pt;"
+                                      value="https://www.dkfz.de/de/impressum.html?m=1595949371"
+                                      target="_blank">Legal notice | </h:outputLink>
+
+                <h:outputLink style="float: left; font-size: 11pt;"
+                              value="https://www.dkfz.de/de/datenschutzerklaerung.html?m=1541343170"
+                              target="_blank">Privacy policy</h:outputLink></ui:remove>
+
+        </p:outputPanel>
+    </p:outputPanel>
+
+</ui:composition>

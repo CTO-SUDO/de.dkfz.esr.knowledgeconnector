@@ -1,0 +1,203 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <ui:define name="head"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.GeneSummaryTypeEnum"
+                  var="geneSummaryTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.selenium.SeButtonBarEnum"
+                  var="buttonBarEnum"/>
+<p:card styleClass="nopadding">
+  <p:outputPanel id="buttonbar" styleClass="buttonbar">
+    <!-- no patient selected -->
+    <p:outputPanel styleClass="clear"
+                   rendered="#{kcBean.patient eq null and kcBean.isMTBPreparation(view.viewId)}"
+                   style="width: 100%; text-align: center; height: 10rem; padding: 2.5rem 0;">
+      <h:outputText style="font-weight: bold;"
+                    value="No patient selected yet. Please enter a pseudonym in the sidebar to search a patient"/>
+    </p:outputPanel>
+    <!-- left side -->
+    <p:outputPanel styleClass="clear disableButtonbar" class="main_content_buttons_left"
+                   rendered="#{kcBean.patient ne null}">
+
+      <!-- Comment button -->
+      <p:commandLink disabled="#{view.viewId eq '/user/comments.xhtml' ? true:false}"
+                     action="#{kcBean.openComments(kcBean.patient.pid, userBean.username)}"
+                     onstart="PF('blockUIWidget').block();"
+                     process="@this" styleClass="buttonbar_button"
+                     rendered="#{kcBean.isViewUsed('Comments')}">
+        <p:badge rendered="#{commentBean.amountmessages gt 0}"
+                 id="comment_badge" value="#{commentBean.amountmessages}" severity="danger"
+                 visible="#{commentBean.amountmessages gt 0}"/>
+        <p:outputPanel
+          id="bb_comment_button"
+          styleClass="#{buttonBarEnum.COMMENTS.toString()} #{view.viewId eq '/user/comments.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+          <h:outputText value="Comments"/>
+        </p:outputPanel>
+        <p:confirm header="Confirmation"
+                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                   disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+      </p:commandLink>
+        </p:outputPanel>
+
+        <!-- right side -->
+    <p:outputPanel styleClass="clear disableButtonbar" class="main_content_buttons_right"
+                   rendered="#{kcBean.patient ne null}">
+      <!-- Integrated biomarker button -->
+      <p:commandLink
+        disabled="#{view.viewId eq '/user/integratedBiomarker.xhtml' ? true:false}"
+        action="#{kcBean.openIBMsWithRedirect(kcBean.patient.pid)}"
+        onstart="PF('blockUIWidget').block();"
+        process="@this"
+        rendered="#{kcBean.isViewUsed('Integrated Biomarker')}"
+        styleClass="buttonbar_button">
+        <p:outputPanel id="bb_ibms_button"
+                       styleClass="#{buttonBarEnum.INTEGRATED_BIOMARKERS.toString()} #{view.viewId eq '/user/integratedBiomarker.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+              <h:outputText value="Integrated Biomarkers"/>
+            </p:outputPanel>
+            <p:confirm header="Confirmation"
+                       message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                       disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+          </p:commandLink>
+
+            <!-- Genetic Biomarker button / Variants -->
+          <p:menuButton
+            rendered="#{kcBean.isViewUsed('Genetic Biomarker')}"
+            value=""
+            styleClass="#{view.viewId eq '/user/variants.xhtml' ? 'geneticBiomarkerDropActive' : 'geneticBiomarkerDrop'} buttonbar_button"
+            style="padding: 0.5rem 0 0.5rem 0.5rem;">
+            <p:menuitem value="Curated Genes (MASTER)"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.LIMITED)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+            <p:divider/>
+            <p:menuitem value="Basket Genes (MASTER)"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.GENES_WITH_HITS)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+            <p:menuitem value="GOIs for Expressions (MASTER)"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.GOI_EXPRESSION)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+            <p:menuitem action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.EXPRESSION_TARGETS)}"
+                        onstart="PF('blockUIWidget').block();"
+                        process="@this" value="Expression Targets (MASTER)"/>
+            <p:menuitem value="Cancer Gene Census (COSMIC)"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.CANCER_GENE_CENSUS)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+            <p:menuitem value="Actionable Genes (OncoKB)"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.ACTIONABLE)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+            <p:divider/>
+            <p:menuitem value="All Genetic Biomarkers"
+                        action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.FULL)}"
+                        process="@this" onstart="PF('blockUIWidget').block();"/>
+          </p:menuButton>
+          <p:commandLink
+            action="#{kcBean.openVariantsWithRedirectWithType(kcBean.patient.pid, geneSummaryTypeEnum.LIMITED)}"
+            onstart="PF('blockUIWidget').block();"
+            process="@this"
+            rendered="#{kcBean.isViewUsed('Genetic Biomarker')}"
+            styleClass="buttonbar_button"
+            style="padding: 0.5rem 0.5rem 0.5rem 0;">
+            <p:outputPanel
+              id="bb_genetic_biomarkers_button"
+              styleClass="#{buttonBarEnum.GENETIC_BIOMARKERS.toString()}  #{view.viewId eq '/user/variants.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+              <h:outputText value="Genetic Biomarkers"/>
+            </p:outputPanel>
+            <p:confirm header="Confirmation"
+                       message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                       disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+          </p:commandLink>
+
+            <!-- Other biomarker button -->
+          <p:commandLink
+            disabled="#{view.viewId eq '/user/otherBiomarker.xhtml' ? true:false}"
+            action="#{kcBean.openOBMsWithRedirect(kcBean.patient.pid)}"
+            onstart="PF('blockUIWidget').block();"
+            process="@this"
+            rendered="#{kcBean.isViewUsed('Other Biomarker')}"
+            styleClass="buttonbar_button">
+            <p:outputPanel id="bb_cbms_button"
+                           styleClass="#{buttonBarEnum.CLINICAL_BIOMARKERS.toString()} #{view.viewId eq '/user/otherBiomarker.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+              <h:outputText value="Other Biomarkers"/>
+            </p:outputPanel>
+            <p:confirm header="Confirmation"
+                       message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                       disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+          </p:commandLink>
+
+          <!-- pharmacogenomic button -->
+      <p:commandLink disabled="#{view.viewId eq '/user/pharmacogenomic.xhtml' ? true:false}"
+                     action="#{kcBean.openPharmacogenomicWithRedirect(kcBean.patient.pid)}"
+                     onstart="PF('blockUIWidget').block();"
+                     process="@this" styleClass="buttonbar_button"
+                     rendered="#{kcBean.isViewUsed('Pharmacogenomic')}">
+        <p:outputPanel id="bb_pharmacogenomic_button"
+                       styleClass="#{view.viewId eq '/user/pharmacogenomic.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+          <h:outputText value="Pharmacogenomics"/>
+        </p:outputPanel>
+        <p:confirm header="Confirmation"
+                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                   disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+      </p:commandLink>
+
+          <!-- recommendations button -->
+      <p:commandLink disabled="#{view.viewId eq '/user/recommendations.xhtml' ? true:false}"
+                     action="#{kcBean.openRecommendationsWithRedirect(kcBean.patient.pid, userBean.username)}"
+                     onstart="PF('blockUIWidget').block();"
+                     process="@this" styleClass="buttonbar_button"
+                     rendered="#{kcBean.isViewUsed('Recommendations')}">
+        <p:outputPanel id="bb_recommendations_button"
+                       styleClass="#{buttonBarEnum.RECOMMENDATIONS.toString()} #{view.viewId eq '/user/recommendations.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+          <h:outputText value="Recommendations"/>
+        </p:outputPanel>
+        <p:confirm header="Confirmation"
+                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                   disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+      </p:commandLink>
+
+            <!-- Presentation button -->
+      <p:commandLink disabled="#{view.viewId eq '/user/presentation.xhtml' ? true:false}"
+                     action="#{kcBean.openPresentationWithRedirect(kcBean.patient.pid,userBean.username)}"
+                     onstart="PF('blockUIWidget').block();"
+                     process="@this" styleClass="buttonbar_button"
+                     rendered="#{kcBean.isViewUsed('Presentation')}">
+        <p:outputPanel
+          id="bb_presentation_button"
+          styleClass="#{buttonBarEnum.PRESENTATION.toString()} #{view.viewId eq '/user/presentation.xhtml' ? 'buttonActive' : 'buttonFormat'}">
+          <h:outputText value="Presentation"/>
+        </p:outputPanel>
+        <p:confirm header="Confirmation"
+                   message="You have an open editable biomarker. Are you sure you want to switch without saving?"
+                   disabled="#{biomarkerBean.editedBiomarkerType eq null ? true:false}"/>
+      </p:commandLink>
+
+      <!-- LapRep buttons -->
+      <ui:repeat rendered="#{kcBean.getReports() ne null and kcBean.getReports().size() > 0}" value="#{kcBean.getReports()}"
+                 var="report">
+        <p:commandLink onclick="window.open('#{report.url}', '_blank'); return false;"
+                       styleClass="buttonbar_button">
+          <p:outputPanel
+            styleClass="buttonFormat">
+            <h:outputText value="#{report.name}"/>
+          </p:outputPanel>
+        </p:commandLink>
+      </ui:repeat>
+
+    </p:outputPanel>
+    </p:outputPanel>
+
+
+</p:card>
+</ui:composition>

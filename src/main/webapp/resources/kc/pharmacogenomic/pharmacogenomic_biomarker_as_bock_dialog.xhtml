@@ -1,0 +1,96 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                  var="evidenceBaseSourceTypeEnum"/>
+    <!--@elvariable id="wdb_rec" type="de.dkfz.esr.kc_dto.kdb.WDB_PharmacogenomicRecommendation"-->
+    <!--@elvariable id="drugclassWithDrugTuple" type="de.dkfz.esr.kc_dto.expressionbuilder.DrugTuple"-->
+
+    <p:focus context="pharmacogenomic_biomarker_as_bock_dialog_panel"/>
+
+    <p:outputPanel id="pharmacogenomic_biomarker_as_bock_dialog_panel"
+                   rendered="#{biomarkerBean.selectedWDB_PharmacogenomicRecommendation ne null}">
+
+
+        <ui:include
+          src="/resources/kc/pharmacogenomic/pharmacogenomic_biomarker_dialog_entries.xhtml"/>
+
+        <br/>
+        <br/>
+    </p:outputPanel>
+
+    <br/>
+    <br/>
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <p:messages id="wdb_rec_error_messages">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <!-- save button -->
+            <p:commandLink
+              onclick="PF('blockUIWidget').block();"
+              id="save_button"
+              resetValues="true"
+              update="@widgetVar(PharmacogenomicResultTable) @widgetVar(WDB_PharmacogenomicRecommendationTable)"
+              process="@this @([id$=pharmacogenomic_biomarker_as_bock_dialog_panel])"
+              action="#{biomarkerBean.savePharmacogenomicRecommendation(userBean.username)}"
+              rendered="#{wdb_rec.editable(userBean.username)}"
+              disabled="#{!wdb_rec.edited}"
+              oncomplete="PF('blockUIWidget').unblock();"
+              style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- delete button -->
+            <p:commandLink
+              id="delete_button"
+              rendered="#{wdb_rec.editable(userBean.username) and not empty wdb_rec.origin_id_readable}"
+              update="@widgetVar(PharmacogenomicResultTable)"
+              process="@this"
+              action="#{biomarkerBean.deletePharmacogenomicRecommendationAsBoCK(userBean.username)}"
+              style="float: right;"
+              oncomplete="PF('pharmacogenomic_biomarker_as_bock_dialog').hide();PF('blockUIWidget').unblock();"
+              onclick="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Delete"/>
+                </p:outputPanel>
+                <p:confirm header="Confirmation"
+                           message="Are you sure you want to delete this BoCK?"/>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_button"
+                    update="@widgetVar(pharmacogenomic_biomarker_as_bock_dialog_panel)"
+                    process="@this"
+                    action="#{biomarkerBean.cancelPharmacogenomicRecommendationAsBoCK()}"
+                    style="float: right;"
+                    onclick="PF('blockUIWidget').block();"
+                    oncomplete="PF('pharmacogenomic_biomarker_as_bock_dialog').hide();PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Close"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+</ui:composition>

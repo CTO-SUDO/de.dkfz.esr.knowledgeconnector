@@ -1,0 +1,77 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<knowledgeconnector xmlns="http://schema.esr.dkfz.de/config/KnowledgeConnector">
+  <base>
+    <name>KC DEV</name>
+    <projects></projects>
+    <apiKey></apiKey>
+    <authorized_apiKeys></authorized_apiKeys>
+    <url></url>
+    <keycloak>true</keycloak>
+  </base>
+  <user_groups>
+    <developer>Developer</developer>
+    <master_medic>MASTER Bioinformatics</master_medic>
+    <master_bioinf>MASTER Physicians</master_bioinf>
+    <master_project_management>MASTER Project Management</master_project_management>
+  </user_groups>
+  <mail>
+    <defaultRecipients></defaultRecipients>
+    <from></from>
+    <smtpPort></smtpPort>
+    <host></host>
+    <reply_addresses></reply_addresses>
+  </mail>
+  <plugins>
+    <r>true</r>
+    <ibm>true</ibm>
+    <variants>true</variants>
+    <varsome>true</varsome>
+  </plugins>
+  <control_elements>
+    <general>
+      <use_tags>true</use_tags>
+      <start_view>ibms</start_view>
+    </general>
+    <comments><file_upload>true</file_upload></comments>
+    <more_info>
+      <add_references_external>false</add_references_external>
+      <add_references_internal>true</add_references_internal>
+      <copy_drug_information>true</copy_drug_information>
+      <copy_pathway>false</copy_pathway>
+      <copy_biological_effect>true</copy_biological_effect>
+      <copy_biomarker_information>true</copy_biomarker_information>
+    </more_info>
+    <genetic_biomarker>
+      <show_columns_button>false</show_columns_button>
+      <show_score>true</show_score>
+      <show_drug_info>false</show_drug_info>
+      <show_bea_info>false</show_bea_info>
+      <show_pathway_info>true</show_pathway_info>
+      <show_sample>true</show_sample>
+      <show_evidence_level>true</show_evidence_level>
+      <show_biomarker_characteristics>true</show_biomarker_characteristics>
+      <show_knowledge_bases>true</show_knowledge_bases>
+    </genetic_biomarker>
+    <integrated_biomarker>
+      <default_biomarker>BASKET</default_biomarker>
+    </integrated_biomarker>
+  </control_elements>
+  <rest>
+    <poolWorkerUrl></poolWorkerUrl>
+    <dumpWorkerUrl></dumpWorkerUrl>
+    <kdbViewUrl></kdbViewUrl>
+    <kdbWorkerUrl></kdbWorkerUrl>
+    <rserver></rserver>
+  </rest>
+</knowledgeconnector>

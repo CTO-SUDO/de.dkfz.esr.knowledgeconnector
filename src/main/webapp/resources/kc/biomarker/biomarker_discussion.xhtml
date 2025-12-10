@@ -1,0 +1,37 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="biomarker_discussion" type="de.dkfz.esr.kc_dto.biomarker.BiomarkerDiscussion"-->
+
+    <table class="tableTg" style="width:100%">
+        <p:outputPanel>
+            <tr>
+                <td colspan="2">
+                    <h:outputText value="#{biomarker_discussion.entry}" escape="false"/>
+                </td>
+            </tr>
+            <tr>
+                <td><h:outputLabel style="font-weight: bold" value="User: "/>
+                    <h:outputText value="#{biomarker_discussion.entry_user}"/></td>
+                <td><h:outputLabel style="font-weight: bold" value="Date: "/>
+                    <h:outputText value="#{biomarker_discussion.entry_date}">
+                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                    </h:outputText></td>
+            </tr>
+        </p:outputPanel>
+    </table>
+</ui:composition>

@@ -1,0 +1,140 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="prognostic_diagnostic_biomarker" type="java.lang.Boolean"-->
+    <!--@elvariable id="recommendation" type="de.dkfz.esr.kc_dto.kc_pool.RecommendationWithEvidences"-->
+    <!--@elvariable id="finding" type="de.dkfz.esr.kc_dto.kc_pool.EvidenceBase"-->
+    <!-- Boxes -->
+    <p:outputPanel style="padding: 0.5rem; display: flex; flex-direction: column;">
+
+        <p:outputPanel rendered="#{not prognostic_diagnostic_biomarker}">
+            <h:outputText
+              id="rec_heading_1"
+              rendered="#{recommendation.function ne null and not empty recommendation.function.getOutput_DE()}"
+              style="font-weight: bold;"
+              value="#{recommendation.function.output_DE}"/>
+            <h:outputText
+              id="rec_heading_2"
+              rendered="#{(recommendation.function eq null or empty recommendation.function.getOutput_DE())}"
+              style="font-weight: bold"
+              value="#{recommendation.basket}"/>
+            <p:selectOneMenu
+              id="cumulative_evidence_dropdown"
+              styleClass="selectEffect"
+              value="#{recommendation.cumulative_evidence}"
+              style="float: right; width:25%;"
+              rendered="#{!presentationBean.presentation.finished and !recommendationBean.isFurtherRecommendation(recommendation.basket)}">
+                <f:selectItems
+                  value="#{recommendationBean.evidenceLevelDropDown}"/>
+                <p:ajax event="itemSelect"
+                        update="@widgetVar(recommendationTable)"/>
+            </p:selectOneMenu>
+            <h:outputText
+              id="cumulative_evidence_output"
+              rendered="#{presentationBean.presentation.finished and !recommendationBean.isFurtherRecommendation(recommendation.basket)}"
+              style="font-weight: bold; float: right; margin-right: 1%;"
+              value="#{recommendation.cumulative_evidence}"/>
+            <p:divider/>
+        </p:outputPanel>
+
+        <p:outputPanel>
+            <ui:repeat id="findings"
+                       value="#{recommendation.getAllFindings()}"
+                       var="finding">
+                <ui:include
+                  src="presentation_recommendation_content_finding.xhtml">
+                    <ui:param name="finding" value="#{finding}"/></ui:include>
+            </ui:repeat>
+            <ui:repeat id="references"
+                       value="#{recommendation.getAllReferences()}"
+                       var="reference">
+                <ui:include
+                  src="presentation_recommendation_content_reference.xhtml">
+                    <ui:param name="reference" value="#{reference}"/></ui:include>
+            </ui:repeat>
+            <ui:repeat id="trials" value="#{recommendation.trials}"
+                       var="trial"
+                       rendered="#{not prognostic_diagnostic_biomarker and !recommendationBean.isFurtherRecommendation(recommendation.basket)}">
+                <ui:include
+                  src="presentation_recommendation_content_trial.xhtml">
+                    <ui:param name="trial" value="#{trial}"/></ui:include>
+            </ui:repeat>
+            <ui:repeat id="generals"
+                       value="#{recommendation.getAllGenerals()}"
+                       var="general">
+                <ui:include
+                  src="presentation_recommendation_content_general.xhtml">
+                    <ui:param name="general" value="#{general}"/></ui:include>
+            </ui:repeat>
+        </p:outputPanel>
+
+        <p:outputPanel>
+            <p:divider/>
+            <p:textEditor
+              id="recommendation_text_input"
+              value="#{recommendation.free_text}"
+              rendered="#{!presentationBean.presentation.finished}"
+              styleClass="noBorder fontSize9pt headerColor"
+              style="width: 100%; margin-bottom:10px; word-wrap:break-word;">
+              <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+              </f:facet>
+              <p:ajax event="change"
+                      update="@widgetVar(recommendationTable)"/>
+            </p:textEditor>
+            <h:outputText
+                    id="recommendation_text_output"
+                    value="#{recommendation.free_text}"
+                    rendered="#{presentationBean.presentation.finished and not empty recommendation.free_text}"
+                    escape="false"/>
+        </p:outputPanel>
+    </p:outputPanel>
+
+</ui:composition>

@@ -1,0 +1,263 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <ui:define name="head">
+    </ui:define>
+    <ui:define name="body">
+        <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.kc_pool.Biomarker"-->
+        <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                      var="biomarkerDataType"/>
+        <!--@elvariable id="result" type="de.dkfz.esr.kc_dto.kc_pool.PharmacogenomicResult"-->
+        <!--@elvariable id="recommendation" type="de.dkfz.esr.kc_dto.kc_pool.PharmacogenomicRecommendation"-->
+        <!--@elvariable id="rec" type="de.dkfz.esr.kc_dto.kc_pool.PharmacogenomicRecommendation"-->
+        <!--@elvariable id="wdb_rec" type="de.dkfz.esr.kc_dto.kdb.WDB_PharmacogenomicRecommendation"-->
+
+        <p:card>
+            <p:dataTable var="biomarker_entry"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+
+                         value="#{biomarkerBean.filteredPGBM}"
+                         widgetVar="PharmacogenomicResultTable"
+                         id="PharmacogenomicResultTable"
+                         style="min-width: 100rem"
+                         varStatus="status"
+                         emptyMessage="No data found for this patient"
+
+                         paginator="true"
+                         rows="10"
+                         rowIndexVar="row"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                         rowsPerPageTemplate="10,25,50"
+                         pageLinks="5"
+
+                         rowStyleClass="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataType.PGBM) ne null and
+ biomarker_entry.biomarker_id eq biomarkerBean.getSelectedBiomarkerByType(biomarkerDataType.PGBM).biomarker_id? 'backgroundTableRow' : ''}"
+                         sortMode="multiple"
+                         allowUnsorting="true"
+
+                         rowKey="#{biomarker_entry.biomarker_id}"
+            >
+                <f:facet name="header">
+                    <p:outputPanel>
+                        <p:outputLabel value="Filter pharmacogenomic for: "/>
+                        <h:inputText id="pharmacogenomic_filter_input"
+                                     onkeypress="if (event.keyCode === 13) {event.target.blur();event.stopPropagation();return false;} else {return true;}"
+                                     value="#{filterBean.filterValues['pharmacogenomic_filter']}">
+                          <p:ajax event="blur" process="@this"
+                                  update="@widgetVar(PharmacogenomicResultTable)"
+                                  onstart="PF('blockUIWidget').block();"
+                                  oncomplete="PF('blockUIWidget').unblock();"
+                                  listener="#{kcBean.filterPharmacogenomicDataBySample()}"/>
+                        </h:inputText>
+                    </p:outputPanel>
+                </f:facet>
+
+                <!-- Select -->
+                <p:column
+                  style="width: 2rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                  <f:facet name="header"><i class="pi pi-check-square"/></f:facet>
+                  <p:selectBooleanCheckbox
+                    id="bm_checkbox"
+                    value="#{biomarker_entry.selected}">
+                    <p:ajax update="@([id$=biomarkerStatus])"
+                            listener="#{kcBean.switchBiomarkerUsed(biomarker_entry, biomarker_entry.selected,
+                                    kcBean.patient.pid ,userBean.username)}"
+                            onstart="PF('blockUIWidget').block();"
+                            oncomplete="PF('blockUIWidget').unblock();"/>
+                  </p:selectBooleanCheckbox>
+                </p:column>
+
+                <!-- Gene -->
+              <p:column style=" width: 7.5rem;"
+                        headerText="Gene"
+                        sortBy="#{biomarker_entry.biomarker_group}"
+                        sortOrder="asc" sortPriority="1">
+                <h:outputText style="word-wrap:break-word;font-weight: bold;" escape="false"
+                              value="#{filterBean.highlightString(biomarker_entry.biomarker_group,filterBean.filterValues['pharmacogenomic_filter'])}"/><br/>
+                <h:outputText style="word-wrap:break-word;"
+                              value="Entries: #{biomarker_entry.pharmacogenomic.allRecommendations.size()}"/>
+                <p:rowToggler
+                  rendered="#{biomarker_entry.pharmacogenomic.allRecommendations.size() gt 0}"/>
+              </p:column>
+
+                <!-- Sample -->
+                <p:column headerText="Sample" style="width: 5rem;"
+                          sortBy="#{biomarker_entry.sample}"
+                          sortOrder="asc" sortPriority="2">
+                    <p:outputPanel>
+                        <h:outputText
+                          style="word-wrap:break-word;"
+                          value="#{kcBean.getbiosampleIdShort(biomarker_entry.sample)}"/>
+                        <br/>
+                        <h:outputText
+                          style="word-wrap:break-word;"
+                          value="#{biomarker_entry.pharmacogenomic.pharmacogenomic_sample}"/>
+                    </p:outputPanel>
+                </p:column>
+
+                <!-- Biomarker Characteristics -->
+                <p:column headerText="Biomarker Characteristics" style=" width: 20rem;"
+                          sortBy="#{biomarker_entry.pharmacogenomic.harmonized_genotype}"
+                          sortOrder="asc" sortPriority="3">
+                    <p:outputPanel>
+                      <h:outputText
+                        style="word-wrap:break-word;" escape="false"
+                        value="Harmonized Genotype: #{filterBean.highlightString(biomarker_entry.pharmacogenomic.harmonized_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+                        <br/>
+                      <h:outputText
+                        style="word-wrap:break-word;" escape="false"
+                        value="Harmonized Phenotype: #{filterBean.highlightString(biomarker_entry.pharmacogenomic.harmonized_phenotype,filterBean.filterValues['pharmacogenomic_filter'])}"/>
+                        <br/>
+                      <h:outputText
+                        style="word-wrap:break-word;" escape="false"
+                        value="Harmonization Comment: #{filterBean.highlightString(biomarker_entry.pharmacogenomic.harmonization_comment,filterBean.filterValues['pharmacogenomic_filter'])}"/>
+                        <br/>
+                        <p:commandLink
+                          onclick="PF('blockUIWidget').block();"
+                          update="@widgetVar(pharmacogenomic_biomarker_parameter_dialog)"
+                          process="@this"
+                          action="#{biomarkerBean.preparePharmacogenomicParameterDialog(biomarker_entry)}">
+                            <h:outputText value="More Parameters"
+                                          style="text-decoration: underline; font-weight: bold;"/>
+                        </p:commandLink>
+                    </p:outputPanel>
+                </p:column>
+
+                <!-- Knowledgebases -->
+                <p:column headerText="Knowledge base" style="width: 5rem;"
+                          sortBy="#{biomarker_entry.pharmacogenomic.knowledgebasesString}"
+                          sortOrder="asc" sortPriority="4">
+                    <p:outputPanel>
+                        <ui:repeat var="kb"
+                                   value="#{biomarker_entry.pharmacogenomic.knowledgebases}">
+                          <h:outputText
+                            style="word-wrap:break-word;" escape="false"
+                            value="#{filterBean.highlightString(kb, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+                            <br/>
+                        </ui:repeat>
+                    </p:outputPanel>
+                </p:column>
+
+                <p:column headerText="Recommendations"
+                          style="text-align: left; min-width: 20rem;"
+                >
+                    <ul class="column-ul">
+                      <ui:repeat var="recommendation"
+                                 value="#{filterBean.getFilteredAndHighlightedResults(biomarker_entry.pharmacogenomic.allRecommendations,filterBean.filterValues['pharmacogenomic_filter'])}">
+                        <li>
+                          <h:outputText value="#{recommendation}" escape="false"/>
+                        </li>
+                      </ui:repeat>
+                    </ul>
+                </p:column>
+
+                <p:rowExpansion>
+                    <p:dataTable var="wdb_rec"
+                                 widgetVar="WDB_PharmacogenomicRecommendationTable"
+                                 id="WDB_PharmacogenomicRecommendationTable"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 style="min-width: 90rem"
+                                 emptyMessage="No BoCKbase data found for this patient"
+                                 value="#{biomarker_entry.pharmacogenomic.wdb_recommendations}"
+                                 rowKey="#{wdb_rec.id}"
+                                 lazy="false"
+                                 rendered="#{biomarkerBean.control_elements_config.pharmacogenomic.use_bockbase eq true
+                    and biomarker_entry.pharmacogenomic.wdb_recommendations ne null}">
+                        <p:column style="text-align: left; width: 15rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(wdb_rec.drugName,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="Entries from BoCKbase"
+                                  style="text-align: left; min-width: 60rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(wdb_rec.recommendation,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="Knowledgebase"
+                                  style="text-align: left; width: 10rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(wdb_rec.knowledgebase,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="" style="text-align: center; width: 5rem;">
+                            <p:commandLink
+                              action="#{biomarkerBean.openPharmacogenomicDialog(wdb_rec,biomarker_entry, userBean.username)}"
+                              update="@widgetVar(pharmacogenomic_biomarker_dialog)"
+                              process="@this"
+                              onclick="PF('blockUIWidget').block();">
+                                <p:outputPanel styleClass="newButton"
+                                               id="pharmacogenomic_biomarker_dialog_button">
+                                    <h:outputText
+                                      value="#{wdb_rec.editable(userBean.username) ? 'Edit':'Details'}"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+
+                    <p:dataTable var="rec"
+                                 widgetVar="PharmacogenomicRecommendationTable"
+                                 id="PharmacogenomicRecommendationTable"
+                                 stripedRows="true"
+                                 showGridlines="true"
+                                 size="small"
+                                 lazy="false"
+                                 style="min-width: 90rem"
+                                 emptyMessage="No BoCKbase data found for this patient"
+                                 value="#{biomarker_entry.pharmacogenomic.recommendations}"
+                                 rendered="#{biomarker_entry.pharmacogenomic.recommendations ne null}">
+                        <p:column style="text-align: left; width: 15rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(rec.drugName,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="Original entries"
+                                  style="text-align: left; min-width: 60rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(rec.recommendation,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="Knowledgebase"
+                                  style="text-align: left; width: 10rem;">
+                            <h:outputText
+                              value="#{filterBean.highlightString(rec.knowledgebase,filterBean.filterValues['pharmacogenomic_filter'])}"
+                              escape="false"/>
+                        </p:column>
+                        <p:column headerText="" style="text-align: center; width: 5rem;">
+                            <p:commandLink
+                              action="#{biomarkerBean.preparePharmacogenomicAsBockDialog(rec, biomarker_entry, userBean.username)}"
+                              update="@widgetVar(pharmacogenomic_biomarker_as_bock_dialog)"
+                              process="@this"
+                              onclick="PF('blockUIWidget').block();">
+                                <p:outputPanel styleClass="styleButton2"
+                                               id="pharmacogenomic_biomarker_as_bock_dialog_button">
+                                    <h:outputText value="Create BoCK"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </p:rowExpansion>
+            </p:dataTable>
+        </p:card>
+    </ui:define>
+</ui:composition>

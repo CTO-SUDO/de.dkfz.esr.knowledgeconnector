@@ -1,0 +1,927 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.selenium.SeIbmEditDialogEnum"
+                  var="dialogEnum"/>
+
+    <p:outputPanel rendered="#{integratedBiomarkerBean.selectedIbmEntries ne null
+     and not empty integratedBiomarkerBean.selectedIbmEntries}" id="ibm_biomarker_edit_panel">
+
+        <p:accordionPanel multiple="true" widgetVar="ibm_biomarker_edit_accordion"
+                          id="ibm_biomarker_edit_accordion">
+
+            <!-- ploidy tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.type.toString()}"
+                   titleStyleClass="#{dialogEnum.PLOIDY_TAB.toString()}"
+                   id="ploidy_tab">
+
+                <p:panelGrid id="ploidy_grid" columns="2" layout="grid"
+                             styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- ploidy -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    styleClass="#{dialogEnum.PLOIDY_VALUE.toString()}"
+                                    modifyValueOnWheel="false"
+                                    id="ploidy_input"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                                    minValue="0"
+                                    decimalPlaces="0"
+                                    thousandSeparator=""
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).integerValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestPloidy, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.PLOIDY_NA.toString()}"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).notAvailable}"
+                                        id="ploidy_checkbox" style="margin-right: 5px;">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestPloidy, userBean.username)}"
+                                            update="@this @([id$=ploidy_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <h:outputText value="Warning:" styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8">
+                            <p:selectOneMenu styleClass="#{dialogEnum.PLOIDY_DROPDOWN.toString()}"
+                                             id="#{dialogEnum.PLOIDY_DROPDOWN_ID.toString()}"
+                                             value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_text}"
+                                             editable="false" style="width: 100%">
+                                <f:selectItems
+                                  value="#{integratedBiomarkerBean.purityPloidyWarningTexts}"/>
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestPloidy, userBean.username)}"
+                                        update="@this @([id$=ploidy_warning_free_text])"/>
+                            </p:selectOneMenu>
+
+                            <p:inputText
+                                    styleClass="#{dialogEnum.PLOIDY_WARNING_TEXT.toString()}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_comment}"
+                                    placeholder="Free text field for warnings"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.getEntryByType(IBMEntryTypeEnum.PLOIDY).warning_text eq 'No Warning'}"
+                                    id="ploidy_warning_free_text">
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestPloidy, userBean.username)}"
+                                        update="@this"/>
+                            </p:inputText>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                                id="ploidy_comment"
+                                value="#{integratedBiomarkerBean.selectedIbmEntries.newestPloidy.comment}"
+                                styleClass="noBorder fontSize9pt #{dialogEnum.PLOIDY_COMMENT.toString()}"
+                                style="margin-bottom:10px; word-wrap:break-word;"
+                                placeholder="Enter a Comment Text...">
+                            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                            </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestPloidy, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- tmb tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.type.toString()}"
+                   titleStyleClass="#{dialogEnum.TMB_TAB.toString()}"
+                   id="mload_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- snvs -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.SNVS).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber minValue="0"
+                                           styleClass="#{dialogEnum.TMB_SNV_VALUE.toString()}"
+                                           modifyValueOnWheel="false"
+                                           decimalPlaces="0"
+                                           thousandSeparator=""
+                                           id="snv_input"
+                                           disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                                           value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.SNVS).integerValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.TMB_SNV_NA.toString()}"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable}"
+                                        id="snv_checkbox" style="margin-right: 5px;">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"
+                                            update="@this @([id$=snv_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- indels -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.INDELS).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber minValue="0"
+                                           styleClass="#{dialogEnum.TMB_INDEL_VALUE.toString()}"
+                                           decimalPlaces="0"
+                                           thousandSeparator=""
+                                           modifyValueOnWheel="false"
+                                           disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}"
+                                           id="indel_input"
+                                           value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.INDELS).integerValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.TMB_INDEL_NA.toString()}"
+                                        id="indel_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"
+                                            update="@this @([id$=indel_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- tmb -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMB).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    styleClass="#{dialogEnum.TMB_VALUE.toString()}"
+                                    id="tmb_input"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                                    modifyValueOnWheel="false"
+                                    minValue="0"
+                                    decimalSeparator="."
+                                    thousandSeparator=""
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMB).floatValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.TMB_NA.toString()}"
+                                        id="tmb_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"
+                                            update="@this @([id$=tmb_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- tmb high -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMBHIGH).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    styleClass="#{dialogEnum.TMB_HIGH_VALUE.toString()}"
+                                    id="tmb_high_input"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMBHIGH).notAvailable}"
+                                    modifyValueOnWheel="false"
+                                    minValue="0"
+                                    decimalSeparator="."
+                                    thousandSeparator=""
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.TMB_HIGH_NA.toString()}"
+                                        id="tmb_high_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.getEntryByType(IBMEntryTypeEnum.TMBHIGH).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"
+                                            update="@this @([id$=tmb_high_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                          id="mload_comment"
+                          value="#{integratedBiomarkerBean.selectedIbmEntries.newestMutational_load.comment}"
+                          styleClass="noBorder fontSize9pt #{dialogEnum.TMB_COMMENT.toString()}"
+                          style="margin-bottom:10px; word-wrap:break-word;"
+                          placeholder="Enter a Comment Text...">
+                            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                            </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMutational_load, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- hrd/lst/tai tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.type.toString()}"
+                   titleStyleClass="#{dialogEnum.HRD_TAB.toString()}"
+                   id="hrd_tab">
+
+                <p:panelGrid id="hrd_grid" columns="2" layout="grid"
+                             styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- hrd -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.HRD).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber minValue="0"
+                                           styleClass="#{dialogEnum.HRD_VALUE.toString()}"
+                                           decimalPlaces="0"
+                                           modifyValueOnWheel="false"
+                                           thousandSeparator=""
+                                           disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                           id="hrd_1"
+                                           value="#{integratedBiomarkerBean.hrd}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@widgetVar(ibm_biomarker_edit_accordion):@id(hrd_2) @([id$=hrd_points])"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.HRD_NA.toString()}"
+                                        value="#{integratedBiomarkerBean.notAvailableHrd}"
+                                        id="hrd_checkbox" style="margin-right: 5px;">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                            update="@this @([id$=hrd_1]) @([id$=hrd_2]) @([id$=hrd_topart_checkbox]) @([id$=hrd_points])"/>
+                                </p:selectBooleanCheckbox>
+
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <h:outputText value="Warning:" styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8">
+                            <p:selectOneMenu
+                              styleClass="#{dialogEnum.HRD_DROPDOWN.toString()}"
+                              id="#{dialogEnum.HRD_DROPDOWN_ID.toString()}"
+                              value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.HRD).warning_text}"
+                              editable="false" style="width: 100%">
+                                <f:selectItems value="#{integratedBiomarkerBean.msiWarningTexts}"/>
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this @([id$=hrd_warning_free_tex])"/>
+                            </p:selectOneMenu>
+
+                            <p:inputText
+                                    styleClass="#{dialogEnum.HRD_WARNING_TEXT.toString()}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.HRD).warning_comment}"
+                                    placeholder="Free text field for warnings"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.HRD).warning_text eq 'No Warning'}"
+                                    id="hrd_warning_free_tex">
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this"/>
+                            </p:inputText>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <!-- lst -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.LST).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    styleClass="#{dialogEnum.LST_VALUE.toString()}"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                    minValue="0" decimalPlaces="0"
+                                    thousandSeparator=""
+                                    modifyValueOnWheel="false"
+                                    id="lst_1"
+                                    value="#{integratedBiomarkerBean.lst}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@widgetVar(ibm_biomarker_edit_accordion):@id(lst_2) @([id$=hrd_points])"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.LST_NA.toString()}"
+                                        value="#{integratedBiomarkerBean.notAvailableLst}"
+                                        id="lst_checkbox" style="margin-right: 5px;">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                            update="@this @([id$=lst_1]) @([id$=lst_2]) @([id$=lst_topart_checkbox]) @([id$=hrd_points])"/>
+                                </p:selectBooleanCheckbox>
+
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <h:outputText value="Warning:" styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8">
+                            <p:selectOneMenu
+                              styleClass="#{dialogEnum.LST_DROPDOWN.toString()}"
+                              id="#{dialogEnum.LST_DROPDOWN_ID.toString()}"
+                              value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.LST).warning_text}"
+                              editable="false" style="width: 100%">
+                                <f:selectItems value="#{integratedBiomarkerBean.msiWarningTexts}"/>
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this @([id$=lst_warning_free_tex])"/>
+                            </p:selectOneMenu>
+
+                            <p:inputText
+                                    styleClass="#{dialogEnum.LST_WARNING_TEXT.toString()}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.LST).warning_comment}"
+                                    placeholder="Free text field for warnings"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.LST).warning_text eq 'No Warning'}"
+                                    id="lst_warning_free_tex">
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this"/>
+                            </p:inputText>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- tai -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.TAI).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber minValue="0" decimalPlaces="0"
+                                           styleClass="#{dialogEnum.TAI_VALUE.toString()}"
+                                           modifyValueOnWheel="false"
+                                           thousandSeparator=""
+                                           disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                           id="tai_1"
+                                           value="#{integratedBiomarkerBean.tai}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@widgetVar(ibm_biomarker_edit_accordion):@id(tai_2)"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        styleClass="#{dialogEnum.TAI_NA.toString()}"
+                                        value="#{integratedBiomarkerBean.notAvailableTai}"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        id="tai_checkbox" style="margin-right: 5px;">
+                                    <p:ajax event="change" process="@this"
+                                            update="@this @([id$=tai_1]) @([id$=tai_2]) @([id$=tai_topart_checkbox])"/>
+                                </p:selectBooleanCheckbox>
+
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <h:outputText value="Warning:" styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8">
+                            <p:selectOneMenu
+                              styleClass="#{dialogEnum.TAI_DROPDOWN.toString()}"
+                              id="#{dialogEnum.TAI_DROPDOWN_ID.toString()}"
+                              value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.TAI).warning_text}"
+                              editable="false" style="width: 100%">
+                                <f:selectItems value="#{integratedBiomarkerBean.msiWarningTexts}"/>
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this @([id$=tai_warning_free_tex])"/>
+                            </p:selectOneMenu>
+
+                            <p:inputText
+                                    styleClass="#{dialogEnum.TAI_WARNING_TEXT.toString()}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.TAI).warning_comment}"
+                                    placeholder="Free text field for warnings"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.getEntryByType(IBMEntryTypeEnum.TAI).warning_text eq 'No Warning'}"
+                                    id="tai_warning_free_tex">
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"
+                                        update="@this"/>
+                            </p:inputText>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                          id="hrd_comment"
+                          value="#{integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai.comment}"
+                          styleClass="noBorder fontSize9pt"
+                          style="margin-bottom:10px; word-wrap:break-word;"
+                          placeholder="Enter a Comment Text...">
+                            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                            </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestHrd_lst_tai, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- msi tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.type.toString()}"
+                   id="msi_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- msi -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    modifyValueOnWheel="false"
+                                    decimalSeparator="." thousandSeparator=""
+                                    id="msi_input"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).floatValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMsi, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        id="msi_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMsi, userBean.username)}"
+                                            update="@this @([id$=msi_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+                    <h:outputText value="Warning:" styleClass="noBorder fontSize9pt"/>
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8">
+                            <p:selectOneMenu
+                              value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).warning_text}"
+                              editable="true" style="width: 100%">
+                                <f:selectItems value="#{integratedBiomarkerBean.msiWarningTexts}"/>
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMsi, userBean.username)}"
+                                        update="@this @([id$=msi_warning_free_tex])"/>
+                            </p:selectOneMenu>
+                            <p:inputText
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).warning_comment}"
+                                    placeholder="Free text field for warnings"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.getEntryByType(IBMEntryTypeEnum.MSI).warning_text eq 'No Warning'}"
+                                    id="msi_warning_free_tex">
+                                <p:ajax event="change" process="@this"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMsi, userBean.username)}"
+                                        update="@this"/>
+                            </p:inputText>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+                    <p:outputPanel>
+                        <p:textEditor
+                          id="msi_comment"
+                          value="#{integratedBiomarkerBean.selectedIbmEntries.newestMsi.comment}"
+                          styleClass="noBorder fontSize9pt"
+                          style="margin-bottom:10px; word-wrap:break-word;"
+                          placeholder="Enter a Comment Text...">
+                            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                            </f:facet>
+                            <p:ajax event="change"
+                                    listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestMsi, userBean.username)}"/>
+                        </p:textEditor>
+                    </p:outputPanel>
+                </p:panelGrid>
+            </p:tab>
+
+            <!-- altscore / telomere content tab -->
+            <p:tab rendered="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore ne null}"
+                   title="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.type.toString()}"
+                   id="altscore_tab">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <!-- altscore -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.ALTSCORE).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    minValue="0"
+                                    modifyValueOnWheel="false"
+                                    decimalSeparator="." thousandSeparator=""
+                                    id="altscore_input"
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.ALTSCORE).floatValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAltscore, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        id="altscore_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.ALTSCORE).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAltscore, userBean.username)}"
+                                            update="@this @([id$=altscore_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- telomere content -->
+
+                    <h:outputText
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).type.toString()}:"
+                            styleClass="noBorder fontSize9pt"/>
+
+                    <p:outputPanel styleClass="gridSecond">
+                        <p:panelGrid columns="2" layout="grid"
+                                     styleClass="ui-noborder moreinfoPopupStyle"
+                                     columnClasses="ui-grid-col-9, ui-grid-col-3">
+                            <p:inputNumber
+                                    modifyValueOnWheel="false"
+                                    id="telomere_input"
+                                    decimalSeparator="."
+                                    thousandSeparator=""
+                                    disabled="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}"
+                                    value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).floatValue}">
+                                <p:ajax event="change"
+                                        listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAltscore, userBean.username)}"/>
+                            </p:inputNumber>
+
+                            <!-- Not Available -->
+                            <p:outputPanel>
+                                <p:selectBooleanCheckbox
+                                        id="telomere_checkbox" style="margin-right: 5px;"
+                                        value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.getEntryByType(IBMEntryTypeEnum.TELOMERECONTENT).notAvailable}">
+                                    <p:ajax event="change" process="@this"
+                                            listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAltscore, userBean.username)}"
+                                            update="@this @([id$=telomere_input])"/>
+                                </p:selectBooleanCheckbox>
+                                <h:outputText value="Not Available"/>
+                            </p:outputPanel>
+                        </p:panelGrid>
+                    </p:outputPanel>
+
+
+                    <!-- comment -->
+                    <h:outputText value="Comment:"/>
+
+                    <p:textEditor
+                            id="altscore_comment"
+                            value="#{integratedBiomarkerBean.selectedIbmEntries.newestAltscore.comment}"
+                            styleClass="noBorder fontSize9pt"
+                            style="margin-bottom:10px; word-wrap:break-word;"
+                            placeholder="Enter a Comment Text...">
+                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                        </f:facet>
+                        <p:ajax event="change"
+                                listener="#{integratedBiomarkerBean.markEdited(integratedBiomarkerBean.selectedIbmEntries.newestAltscore, userBean.username)}"/>
+                    </p:textEditor>
+
+                </p:panelGrid>
+            </p:tab>
+
+            <br/>
+
+        </p:accordionPanel>
+    </p:outputPanel>
+
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <!-- save button -->
+            <p:commandLink
+              action="#{integratedBiomarkerBean.saveIbmBiomarkerEdit()}"
+              id="save_btn"
+              update="@widgetVar(ibm_biomarker_edit_dialog) @([id$=bms_tab_view_card]) @([id$=bms_tab_details_card])"
+              process="@this"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+              action="#{integratedBiomarkerBean.cancelIbmBiomarkerEdit()}"
+              id="cancel_btn"
+              update="@widgetVar(ibm_biomarker_edit_dialog)"
+              process="@this"
+              style="float: right;">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

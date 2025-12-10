@@ -1,0 +1,262 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="../components/template.xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <ui:define name="head"/>
+
+    <ui:define name="body">
+
+        <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                      var="tumorboardStateEnum"/>
+        <ui:param name="tumorboard" value="#{organisationSiteBean.tumorboard}"/>
+
+
+        <!-- ############################# Buttons ############################# -->
+
+
+        <p:card styleClass="nopadding">
+            <p:outputPanel styleClass="buttonbar">
+                <p:outputPanel styleClass="clear" class="main_content_buttons_left">
+                    <!-- Back to overview button -->
+                    <p:commandLink
+                      actionListener="#{kcBean.openMTBSite(null,true)}"
+                      update="@form"
+                      oncomplete="PF('blockUIWidget').unblock();"
+                      onstart="PF('blockUIWidget').block();"
+                      styleClass="buttonbar_button">
+                        <p:outputPanel styleClass="buttonFormat">
+                            <h:outputText value="Back to Overview"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                </p:outputPanel>
+            </p:outputPanel>
+        </p:card>
+
+        <!-- ############################# Left site ############################# -->
+
+        <p:card id="orga_read">
+            <p:outputPanel style="display: flex; flex-direction: row; overflow-x: auto">
+                <p:outputPanel>
+                    <p:outputPanel id="board_state_panel">
+                        <h:outputText value="MTB Status: " style="font-weight: bold;"/>
+                        <p:tag styleClass="p-mr-2" severity="success" value="Open"
+                               style="margin-left: 0.1rem;"
+                               rendered="#{organisationSiteBean.tumorboard.state eq tumorboardStateEnum.Open}"/>
+                        <p:tag styleClass="p-mr-2" severity="warning" value="Closed"
+                               style="margin-left: 0.1rem;"
+                               rendered="#{organisationSiteBean.tumorboard.state eq tumorboardStateEnum.Closed}"/>
+                    </p:outputPanel>
+                    <p:outputPanel>
+                        <h:outputText value="Date of MTB:" style="font-weight: bold;"/>
+                        <h:outputText value="#{organisationSiteBean.tumorboard.date}"
+                                      style="margin-left: 0.1rem;">
+                            <f:convertDateTime type="localDateTime" pattern="EEEE, dd.MM.yyyy"/>
+                        </h:outputText>
+                    </p:outputPanel>
+                    <br/>
+                    <!-- ############ Table PSN ############ -->
+                    <p:outputPanel>
+                        <p:dataTable var="patient" id="colorRow"
+                                     stripedRows="true"
+                                     showGridlines="true"
+                                     size="small"
+                                     styleClass="mtb_patient_table"
+                                     value="#{organisationSiteBean.tumorboard.patients.patients}">
+
+                            <!-- PSN -->
+                            <p:column headerText="PSN" style="width: 10rem">
+                                <h:outputText value="#{patient.pid}"/>
+                            </p:column>
+                            <!-- Presentation button -->
+                            <p:column style="width: 5rem">
+                                <p:commandLink
+                                  action="#{kcBean.openPresentationFromMTB(patient.pid, userBean.username)}"
+                                  process="@this"
+                                  update="@form"
+                                  oncomplete="PF('blockUIWidget').unblock();"
+                                  onstart="PF('blockUIWidget').block();">
+                                    <p:outputPanel
+                                      styleClass="styleButton2">
+                                        <h:outputText value="Presentation"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+                                <p:commandLink
+                                  action="#{kcBean.openRecommendationFromMTB(patient.pid, userBean.username)}"
+                                  process="@this"
+                                  update="@form"
+                                  oncomplete="PF('blockUIWidget').unblock();"
+                                  onstart="PF('blockUIWidget').block();">
+                                    <p:outputPanel
+                                      styleClass="styleButton2">
+                                        <h:outputText value="Recommendation"/>
+                                    </p:outputPanel>
+                                </p:commandLink>
+                            </p:column>
+
+                            <p:column headerText="Morphology/ Topology" style="width: 20rem">
+                                <h:outputText
+                                  value="#{organisationSiteBean.generateMorphology(patient.pid)}"/>
+                                <br/>
+                                <h:outputText
+                                  value="#{organisationSiteBean.generateTopology(patient.pid)}"/>
+                            </p:column>
+
+                            <!-- Site -->
+                            <p:column headerText="Site" style="width: 10rem;">
+                                <p:outputPanel
+                                  style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                                    <h:outputText
+                                      value="#{organisationSiteBean.pickSelectedPatient(patient.pid).site}"
+                                      rendered="#{organisationSiteBean.pickSelectedPatient(patient.pid) ne null}"/>
+                                </p:outputPanel>
+                            </p:column>
+
+                        <!-- Applicant / Anmelder für das MTB -->
+                            <p:column headerText="Referring Physician" style="width: 10rem;">
+                              <h:outputText value="#{patient.applicant}"/>
+                            </p:column>
+
+                        <!-- Patient Status -->
+                            <p:column headerText="Status" style="width: 5rem;">
+                                <p:outputPanel
+                                  style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                                    <p:tag styleClass="p-mr-2" value="Ongoing"
+                                           style="font-size: 90%;"
+                                           rendered="#{organisationSiteBean.generatePatientStatus(patient.pid) eq 'Ongoing'}"
+                                    />
+                                    <p:tag styleClass="p-mr-2" severity="success" value="Finished"
+                                           style="font-size: 90%;"
+                                           rendered="#{organisationSiteBean.generatePatientStatus(patient.pid) eq 'Finished'}"
+                                    />
+                            </p:outputPanel>
+                        </p:column>
+
+                        </p:dataTable>
+                    </p:outputPanel>
+                    <br/>
+
+                    <!-- Reopen MTB button -->
+                    <p:outputPanel>
+                        <p:commandLink onclick="PF('blockUIWidget').block();"
+                                       rendered="#{organisationSiteBean.tumorboard.state eq tumorboardStateEnum.Closed}"
+                                       style="float: left;"
+                                       process="@this"
+                                       update="@([id$=board_state_panel]) @([id$=edit_button]) @([id$=button_panel])"
+                                       oncomplete="PF('blockUIWidget').unblock();"
+                                       action="#{organisationSiteBean.changeTumorBoardState()}">
+                            <p:outputPanel styleClass="buttonApply">
+                                <h:outputText value="Reopen MTB"/>
+                            </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to reopen the MTB?"/>
+                    </p:commandLink>
+
+                    <!-- Close MTB button -->
+
+                    <p:commandLink onclick="PF('blockUIWidget').block();"
+                                   rendered="#{organisationSiteBean.tumorboard.state eq tumorboardStateEnum.Open}"
+                                   style="float: left;"
+                                   process="@this"
+                                   update="@([id$=board_state_panel]) @([id$=edit_button]) @([id$=button_panel])"
+                                   oncomplete="PF('blockUIWidget').unblock();"
+                                   action="#{organisationSiteBean.changeTumorBoardState()}">
+                        <p:outputPanel styleClass="buttonApply">
+                            <h:outputText value="Close MTB"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to close the MTB?"/>
+                    </p:commandLink>
+
+                    <p:commandLink
+                      id="edit_button"
+                      action="#{organisationSiteBean.setSelectedTumorboard(organisationSiteBean.tumorboard)}"
+                      update="@widgetVar(organisation_edit_dialog)"
+                      onclick="PF('blockUIWidget').block();"
+                      disabled="#{organisationSiteBean.tumorboard.state eq tumorboardStateEnum.Closed}"
+                      process="@this"
+                      oncomplete="PF('organisation_edit_dialog').show();PF('blockUIWidget').unblock();">
+                        <p:outputPanel styleClass="buttonApply">
+                            <h:outputText value="Edit"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <!-- ################################# DIVIDER ######################### -->
+                <div class="p-col-2">
+                    <p:divider layout="vertical">
+                    </p:divider>
+                </div>
+
+                <!-- ############################# Right site ############################# -->
+
+                <p:outputPanel>
+                    <p:outputPanel>
+                        <h:outputText value="Regular Participants:" style="font-weight: bold;"/>
+                        <br/>
+                        <ui:repeat
+                          value="#{organisationSiteBean.tumorboard.participants.participants}"
+                          var="participant">
+                            <p:card styleClass="card-tag">
+                                <h:outputText value="#{participant.buildParticipantLabel()}"/>
+                            </p:card>
+                        </ui:repeat>
+                    </p:outputPanel>
+                    <br/>
+
+                    <p:outputPanel style="width: 25rem;">
+                        <h:outputText value="Guests:" style="font-weight: bold;"/>
+                        <br/>
+                        <ui:repeat value="#{organisationSiteBean.tumorboard.participants.guests}"
+                                   var="guests">
+                            <p:card styleClass="card-tag">
+                                <h:outputText value="#{guests.buildGuestLabel()}"/>
+                            </p:card>
+                        </ui:repeat>
+                    </p:outputPanel>
+                    <br/>
+
+                    <p:outputPanel style="width: 25rem;">
+                        <p:commandLink
+                          actionListener="#{kcBean.openMTBParticipantsManagement()}"
+                          process="@this"
+                          oncomplete="PF('blockUIWidget').unblock();"
+                          onstart="PF('blockUIWidget').block();">
+                            <p:outputPanel styleClass="buttonApply">
+                                <h:outputText value="Manage MTB Participants"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:outputPanel>
+
+                </p:outputPanel>
+
+                <div class="p-col-2">
+                    <p:divider layout="vertical">
+                    </p:divider>
+                </div>
+
+                <p:outputPanel
+                  style="width: 25rem;" rendered="#{kcBean.config.links.mtb_info ne null}">
+                    <img src="#{kcBean.config.links.mtb_info.url}"
+                         style="margin: 0.5rem;" alt="MTB Info"/>
+                </p:outputPanel>
+            </p:outputPanel>
+        </p:card>
+
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,62 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+>
+    <p:tab title="CNV Plots" rendered="#{not empty presentationBean.plots and kcBean.useIBMs()}"
+           id="cnv_plot_tab">
+        <!--@elvariable id="ibm" type="de.dkfz.esr.kc_dto.kc_pool.IBMs"-->
+
+        <ui:repeat var="ibm"
+                   value="#{presentationBean.getIBMsBySample(kcBean.getShortSelectedSamples())}"
+                   rendered="#{presentationBean.ibms ne null}">
+            <p:outputPanel rendered="#{ibm ne null}" id="presentation_sample_panel3">
+                <p:divider/>
+                <p:outputPanel style="display: flex">
+                    <p:outputPanel> <h:outputText
+                      styleClass="bold"
+                      value="Sample: "/>
+                    </p:outputPanel><p:outputPanel style="margin-left: 1rem"><h:outputText
+                  id="#{ibm.biosample_id}_presentation_sample"
+                  value="#{ibm.biosample_id}"/>
+                </p:outputPanel> </p:outputPanel>
+
+                <p:outputPanel rendered="#{not empty presentationBean.plots}">
+
+                    <!-- CNV plots -->
+                    <p:outputPanel>
+                        <p:graphicImage
+                          value="#{presentationBean.cnvImage}"
+                          cache="FALSE"
+                          style="width: 100%;"
+                          rendered="#{presentationBean.existCNVImage(ibm.biosample_id)}">
+                            <f:param name="cnv_sample_id"
+                                     value="#{ibm.biosample_id}"/></p:graphicImage>
+                    <br/>
+                        <p:graphicImage
+                          value="#{presentationBean.cnvBafImage}"
+                          cache="FALSE"
+                          style="width: 100%;"
+                          rendered="#{presentationBean.existCNVBafImage(ibm.biosample_id)}">
+                            <f:param name="cnv_sample_id"
+                                     value="#{ibm.biosample_id}"/></p:graphicImage>
+                    </p:outputPanel>
+
+                </p:outputPanel>
+            </p:outputPanel>
+        </ui:repeat>
+    </p:tab>
+</ui:composition>

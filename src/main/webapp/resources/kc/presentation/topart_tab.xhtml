@@ -1,0 +1,291 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+
+    <p:tab title="TopArt" rendered="#{kcBean.useIBMs()}" id="topart_tab">
+      <!--@elvariable id="ibm" type="de.dkfz.esr.kc_dto.kc_pool.IBMs"-->
+
+      <ui:repeat var="ibm"
+                 value="#{presentationBean.getIBMsBySample(kcBean.getShortSelectedSamples())}"
+                 rendered="#{presentationBean.ibms ne null}">
+        <p:outputPanel rendered="#{ibm ne null}" id="presentation_sample_panel4">
+          <p:divider/>
+          <p:outputPanel style="display: flex">
+            <p:outputPanel> <h:outputText
+              styleClass="bold"
+              value="Sample: "/>
+            </p:outputPanel><p:outputPanel style="margin-left: 1rem"><h:outputText
+            id="#{ibm.biosample_id}_presentation_sample"
+            value="#{ibm.biosample_id}"/>
+          </p:outputPanel> </p:outputPanel>
+
+
+          <p:outputPanel styleClass="clear"/>
+
+          <!-- TOPART -->
+          <p:outputPanel id="topArt"
+                         styleClass="paddingBox"
+                         rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART) ne null}">
+
+            <!-- Box 1 - Mutational Signatures table-->
+            <p:dataTable var="q3"
+                         id="mut_sig_table"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART)}"
+                         style="width: 49%; float: left; margin-right: 2%;">
+              <f:facet name="header">
+                        <h:outputText value="Mutational Signatures"/>
+                        <br/>
+                        <h:outputText value="if AC3 present => 1 point"/>
+                        <br/>
+                        <h:outputText
+                                value="if confidence interval > 0 => 2 points"/>
+                    </f:facet>
+
+                    <p:column>
+                        <p:repeat
+                                value="#{q3.getEntryByType(IBMEntryTypeEnum.MUT_SIGS).arrayValue}"
+                                var="signature">
+                            <h:outputText value="#{signature}"
+                                          escape="false"/>
+                            <br/>
+                        </p:repeat>
+
+                        <p:divider/>
+
+                        <p:outputPanel>
+                            <p:panelGrid columns="2" layout="grid"
+                                         columnClasses="ui-grid-col-4, ui-grid-col-8"
+                                         styleClass="width100per">
+                                <h:outputText styleClass="bold "
+                                              value="Points: "/>
+                                <h:outputText
+                                        rendered="#{q3.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue ne null}"
+                                        value="#{q3.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue}"/>
+                                <h:outputText
+                                        rendered="#{q3.getEntryByType(IBMEntryTypeEnum.MUT_SIGS_SCORE).integerValue eq null}"
+                                        value="Unscored"/>
+                            </p:panelGrid>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+
+                <!-- Box 2 - Somatic Alterations table-->
+                <p:dataTable var="q4"
+                             id="somatic_alt_table"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+                             value="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART)}"
+                             style="width: 49%; float: left;">
+                    <f:facet name="header">
+                        <h:outputText value="Somatic Alterations"/>
+                        <br/>
+                        <h:outputText
+                                value="if at least one but less than all copies affected => 1 point"/>
+                        <br/>
+                        <h:outputText
+                                value="if all copies of a gene affected => 2 points"/>
+                        <br/>
+                        <h:outputText
+                                value="Note: Heterozygous losses on their own are not counted."/>
+                    </f:facet>
+                    <p:column>
+                        <p:repeat
+                                value="#{q4.getEntryByType(IBMEntryTypeEnum.SOMATIC).arrayValue}"
+                                var="somatic">
+                            <h:outputText escape="false"
+                                          value="#{somatic.replace(',',', ')}"/>
+                            <br/>
+                        </p:repeat>
+
+                        <p:divider/>
+
+                        <p:outputPanel>
+                            <p:panelGrid columns="2" layout="grid"
+                                         columnClasses="ui-grid-col-4, ui-grid-col-8"
+                                         styleClass="width100per">
+                                <h:outputText styleClass="bold "
+                                              value="Points: "/>
+                                <h:outputText
+                                        rendered="#{q4.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue ne null}"
+                                        value="#{q4.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue}"/>
+                                <h:outputText
+                                        rendered="#{q4.getEntryByType(IBMEntryTypeEnum.SOMATIC_SCORE).integerValue eq null}"
+                                        value="Unscored"/>
+                            </p:panelGrid>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+                <p:outputPanel styleClass="clear"/>
+                <br/>
+
+                <!-- Box 3 - HRD Scores table-->
+                <p:dataTable var="q5"
+                             id="hrd_scores_table"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+                             value="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART)}"
+                             style="width: 49%; float: left; margin-right: 2%;">
+                    <f:facet name="header">
+                        <h:outputText value="HRD Scores"/>
+                        <br/>
+                        <h:outputText value="if HRD+LST > 10 -> 1 point"/>
+                        <br/>
+                        <h:outputText value="if HRD+LST > 20 -> 2 points"/>
+                    </f:facet>
+                    <p:column>
+                        <p:panelGrid columns="2" layout="grid"
+                                     columnClasses="ui-grid-col-4, ui-grid-col-8"
+                                     styleClass="width100per">
+                            <h:outputText value="HRD: "/>
+                            <h:outputText
+                                    rendered="#{!q5.getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                    value="#{q5.getEntryByType(IBMEntryTypeEnum.HRD).integerValue}"/>
+                            <h:outputText
+                                    rendered="#{q5.getEntryByType(IBMEntryTypeEnum.HRD).notAvailable}"
+                                    value="NA"/>
+
+                            <h:outputText value="LST: "/>
+                            <h:outputText id="presentationLST"
+                                          rendered="#{!q5.getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                          value="#{q5.getEntryByType(IBMEntryTypeEnum.LST).integerValue}"/>
+                            <h:outputText
+                                    rendered="#{q5.getEntryByType(IBMEntryTypeEnum.LST).notAvailable}"
+                                    value="NA"/>
+
+                            <h:outputText value="TAI: "/>
+                            <h:outputText id="presentationTAI"
+                                          rendered="#{!q5.getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                          value="#{q5.getEntryByType(IBMEntryTypeEnum.TAI).integerValue}"/>
+                            <h:outputText
+                                    rendered="#{q5.getEntryByType(IBMEntryTypeEnum.TAI).notAvailable}"
+                                    value="NA"/>
+                        </p:panelGrid>
+
+                        <p:divider/>
+
+                        <p:outputPanel>
+                            <p:panelGrid columns="2" layout="grid"
+                                         columnClasses="ui-grid-col-4, ui-grid-col-8"
+                                         styleClass="width100per">
+                                <h:outputText styleClass="bold "
+                                              value="Points: "/>
+                                <h:outputText
+                                        rendered="#{q5.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue ne null}"
+                                        value="#{q5.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue}"/>
+                                <h:outputText
+                                        rendered="#{q5.getEntryByType(IBMEntryTypeEnum.HRD_LST_SCORE).integerValue eq null}"
+                                        value="Unscored"/>
+                            </p:panelGrid>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+
+                <!-- Box 4 - Germline Alterations table-->
+                <p:dataTable var="q6"
+                             id="germline_alt_table"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+                             value="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART)}"
+                             style="width: 49%; float: left;">
+                    <f:facet name="header">
+                        <h:outputText value="Germline Alterations"/>
+                        <br/>
+                        <h:outputText
+                                value="if ACMG clas 4/5 hit => 1 point"/>
+                        <br/>
+                        <h:outputText
+                                value="Note: LOH is detected in the tumor and must be counted as a somatic alteration, hence."/>
+                    </f:facet>
+                    <p:column>
+                        <p:repeat
+                                value="#{q6.getEntryByType(IBMEntryTypeEnum.GERMLINE).arrayValue}"
+                                var="germline">
+                            <h:outputText escape="false"
+                                          value="#{germline.replace(',',', ')}"/>
+                            <br/>
+                        </p:repeat>
+
+                        <p:divider/>
+
+                        <p:outputPanel>
+                            <p:panelGrid columns="2" layout="grid"
+                                         columnClasses="ui-grid-col-4, ui-grid-col-8"
+                                         styleClass="width100per">
+                                <h:outputText styleClass="bold "
+                                              value="Points: "/>
+                                <h:outputText
+                                        rendered="#{q6.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue ne null}"
+                                        value="#{q6.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue}"/>
+                                <h:outputText
+                                        rendered="#{q6.getEntryByType(IBMEntryTypeEnum.GERMLINE_SCORE).integerValue eq null}"
+                                        value="Unscored"/>
+                            </p:panelGrid>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+                <p:outputPanel styleClass="clear"/>
+                <br/>
+            </p:outputPanel>
+
+          <p:outputPanel id="topArt2"
+                         styleClass="backgroundScore"
+                         rendered="#{ibm.getNewestEntryByType(IBMTypeEnum.TOPART) ne null}">
+            <!-- Score Points -->
+            <p:outputPanel>
+              <h:outputText styleClass="bold "
+                            value="Total score: "/>
+              <h:outputText id="TopArtScore"
+                            rendered="#{!presentationBean.isP_Tag(ibm.getNewestEntryByType(IBMTypeEnum.TOPART))}"
+                            value="#{presentationBean.totalTopArtScore(ibm.getNewestEntryByType(IBMTypeEnum.TOPART))}"/>
+              <h:outputText id="TopArtScore2"
+                            rendered="#{presentationBean.isP_Tag(ibm.getNewestEntryByType(IBMTypeEnum.TOPART))}"
+                            value="#{presentationBean.totalTopArtScore(ibm.getNewestEntryByType(IBMTypeEnum.TOPART))} P"/>
+                </p:outputPanel>
+                <br/>
+            </p:outputPanel>
+            <p:outputPanel styleClass="clear"/>
+            <br/>
+
+            <h:outputText
+                    value="if sum of points ≥ 3 and at least one phenotypic point (signatures / HRD scores) ⇒ eligible for TOP-ART"
+                    styleClass="bold "/>
+            <br/>
+
+          <h:outputText styleClass=""
+                        value="Disclaimer: This is an automatically generated summary of variant calls. It may include variants which are not relevant to the calculation of the final score (such as artifacts or irrelevant alteration types) and lack those that are (for example, when variants were not detected or when automated extraction failed). The end-user should have been trained on how to interpret this summary and takes full responsibility for conclusions drawn from it."/>
+          <br/>
+
+          <h:outputText styleClass="" value="snv = single nucleotide variant, ins = insertion, del = deletion, (non-)fs = (non-)frameshift, gain = copy-number gain, loss = copy-number loss,
+amp = amplification, LOH = loss of heterozygosity, AI = allelic imbalance, hom = homozygous, het = heterozygous,
+exp+ = increased expression, exp- = decreased expression, fus = fusion, sv = structural variant"/>
+          <br/>
+          <p:divider/>
+        </p:outputPanel>
+      </ui:repeat>
+    </p:tab>
+</ui:composition>

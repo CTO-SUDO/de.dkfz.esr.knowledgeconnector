@@ -1,0 +1,33 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+  <ui:define name="head"/>
+  <p:outputPanel style="background-color: yellow;justify-content: space-around;display: flex;">
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+
+    <h:outputText
+      value="Due to maintenance work, the Knowledge Connector is currently not fully usable. Saved data is not adopted permanently and disappear again at the end of the maintenance work. Not all functions are available during maintenance work."
+      styleClass="bold"/>
+
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+    <i class="pi pi-exclamation-triangle" style="font-size: 2rem"/>
+  </p:outputPanel>
+
+</ui:composition>

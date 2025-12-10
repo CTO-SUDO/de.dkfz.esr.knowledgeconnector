@@ -1,0 +1,119 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+    <!--@elvariable id="integrated_biomarker" type="de.dkfz.esr.kc_dto.kc_pool.IntegratedBiomarkerData"-->
+    <!--@elvariable id="biomarker" type="de.dkfz.esr.kc_dto.kc_pool.IntegratedBiomarkerData"-->
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMTypeEnum"
+                  var="IBMTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.IBMEntryTypeEnum"
+                  var="IBMEntryTypeEnum"/>
+    <p:card style="margin: 0.5rem;padding: 0.5rem;" rendered="#{integrated_biomarker ne null}">
+        <h:outputText value="TMB for sample: #{integrated_biomarker.biosample_id}"
+                      style="margin: 0.2rem; font-weight: bold;"/>
+        <p:outputPanel style="display: flex;flex-wrap: wrap;">
+            <!-- snv/indel table -->
+            <p:dataTable var="mloadBiomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{integrated_biomarker}"
+                         style="width: 50rem;">
+                <p:column headerText="SNV">
+                    <h:outputText
+                            value="#{!integrated_biomarker.getEntryByType(IBMEntryTypeEnum.SNVS).notAvailable ?
+          integrated_biomarker.getEntryByType(IBMEntryTypeEnum.SNVS).integerValue : 'NA'}"/>
+                </p:column>
+
+                <p:column headerText="#{msg.indel}">
+                    <h:outputText
+                            value="#{!integrated_biomarker.getEntryByType(IBMEntryTypeEnum.INDELS).notAvailable ?
+          integrated_biomarker.getEntryByType(IBMEntryTypeEnum.INDELS).integerValue : 'NA'}"/>
+                </p:column>
+
+                <p:column
+                        headerText="TMB">
+                    <h:outputText
+                            rendered="#{!integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable}"
+                            value="#{!integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).notAvailable ?
+          integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue : 'NA'}"/>
+                </p:column>
+            </p:dataTable>
+
+            <!--Range Graphic-->
+            <p:outputPanel rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue ne null
+                                                and integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue ne null}"
+                           styleClass="rangeStyle" style="width: 50rem">
+                <div class="ui-g">
+                    <div class="ui-g-12 ui-md-12 ui-lg-11 ui-g-nopad">
+                        <h:outputText id="valueRange"
+                                      value="TMB (0.0-#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue})"
+                                      style="font-weight: bold;"/>
+
+                        <p:outputPanel style="margin-top: 1%;">
+
+                            <p:outputPanel style="float: left; width: 5%;">
+                                <h:outputText id="sliderOutput"
+                                              value="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"
+                                              styleClass="sliderOutput"/>
+                                <h:inputHidden id="slider"
+                                               value="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue}"/>
+                                <h:inputHidden id="overSlider"
+                                               value="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"/>
+                            </p:outputPanel>
+
+                            <p:outputPanel
+                                    rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         le integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                    styleClass="sliderStyle"
+                                    style="float: left; width: 95%;">
+                                <p:slider
+                                        maxValue="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                        minValue="0" for="slider"
+                                        disabled="true"
+                                        display="sliderOutput"/>
+                            </p:outputPanel>
+
+                            <p:outputPanel
+                                    rendered="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMB).floatValue
+                                                         gt integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                    styleClass="sliderStyle"
+                                    style="float: left; width: 95%;">
+                                <p:slider
+                                        maxValue="#{integrated_biomarker.getEntryByType(IBMEntryTypeEnum.TMBHIGH).floatValue}"
+                                        minValue="0" disabled="true"
+                                        for="overSlider"/>
+                            </p:outputPanel>
+
+                        </p:outputPanel>
+
+                    </div>
+
+                    <div class="ui-g-12 ui-md-12 ui-lg-1 ui-g-nopad"
+                         style="margin-top: -3.5rem;">
+                        <h:panelGroup
+                                rendered="#{!integrated_biomarker.isMLoadInRange()}">
+                            <i class="pi pi pi-caret-down"/>
+                        </h:panelGroup>
+                    </div>
+
+                </div>
+            </p:outputPanel>
+
+        </p:outputPanel>
+    </p:card>
+</ui:composition>

@@ -1,0 +1,330 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+
+  <div>
+    <p:confirmDialog global="true">
+      <p:commandButton value="Yes" type="button"/>
+      <p:commandButton value="No" type="button"/>
+    </p:confirmDialog>
+    <!--################### Bea DIALOG ##############################-->
+
+    <h:form id="form_bea_dialog">
+      <p:dialog header="Effect Details for #{moreInfoBean.info}"
+                widgetVar="bea_dialog"
+                id="bea_dialog" styleClass="kc_dialog_style"
+                onShow="PF('tab_view_bea').select(0);"
+                modal="true" closable="false" resizable="false">
+        <ui:include src="../resources/kc/moreInfoBEAsDialog.xhtml">
+          <ui:param name="beaObject" value="#{moreInfoBean.selectedBeaObject}"/>
+          </ui:include>
+        </p:dialog>
+      </h:form>
+
+    <!--################### Pathway DIALOG ##############################-->
+
+      <h:form id="form_pathway_dialog">
+        <p:dialog header="Pathway Details for #{moreInfoBean.info}"
+                  widgetVar="pathway_info_dialog"
+                  id="pathway_dialog" styleClass="kc_dialog_style"
+                  showEffect="fade" resizable="false"
+                  modal="true" closable="false">
+          <ui:include src="../resources/kc/moreInfoPathwaysDialog.xhtml">
+            <ui:param name="pathwayDescription"
+                      value="#{moreInfoBean.selectedPathwayDescription}"/>
+          </ui:include>
+        </p:dialog>
+      </h:form>
+
+    <!--################### Biomarker description DIALOG ##############################-->
+
+      <h:form id="form_biomarker_dialog">
+        <p:dialog
+          header="Biomarker Description Details for #{moreInfoBean.info}"
+          widgetVar="biomarkerDescriptionDialog"
+          showEffect="fade" styleClass="kc_dialog_style"
+          onShow="PF('tab_view_biomarker').select(0);"
+          id="biomarkerDescriptionDialog" modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/moreInfoBiomarkerDialog.xhtml">
+            <ui:param name="biomarkerDescription"
+                      value="#{moreInfoBean.selectedBiomarkerDescription}"/>
+          </ui:include>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## IBM edit DIALOG #############################################################-->
+
+      <h:form id="form_ibm_biomarker_dialog">
+        <p:dialog header="IBM Biomarker Edit Dialog" widgetVar="ibm_biomarker_edit_dialog"
+                  showEffect="fade" id="ibm_biomarker_dialog" styleClass="kc_dialog_style"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/ibm_biomarker_edit.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+      <h:form id="form_ibm_scores_dialog">
+        <p:dialog header="IBM Biomarker Profiles Edit Dialog"
+                  widgetVar="ibm_scores_edit_dialog" styleClass="kc_dialog_style"
+                  showEffect="fade" id="ibm_scores_dialog"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/ibm_scores_edit.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+      <h:form id="form_ibm_quality_dialog">
+        <p:dialog header="IBM Quality Parameter Edit Dialog"
+                  widgetVar="ibm_quality_edit_dialog" styleClass="kc_dialog_style"
+                  showEffect="fade" id="ibm_quality_dialog"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/ibm_quality_edit.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+      <h:form id="form_ibm_mtb_information_dialog">
+        <p:dialog header="IBM Additional Information Edit Dialog"
+                  widgetVar="ibm_mtb_information_edit_dialog"
+                  showEffect="fade" id="ibm_mtb_information_dialog" styleClass="kc_dialog_style"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/ibm_mtb_information_edit.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## Biomarker Recommendation edit DIALOG #############################################################-->
+
+      <h:form id="form_biomarker_rec_dialog">
+        <p:dialog header="#{recommendationBean.name}"
+                  id="biomarker_rec_dialog"
+                  widgetVar="biomarker_recommendation_edit_dialog"
+                  showEffect="fade" styleClass="kc_dialog_style"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/recommendations/biomarker_recommendation_edit.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## MTB report download DIALOG #############################################################-->
+
+      <h:form id="form_report_dialog">
+        <p:dialog header="Download MTB Report"
+                  widgetVar="mtb_report_download_dialog"
+                  showEffect="fade" id="report_dialog" styleClass="kc_dialog_style"
+                  modal="true" closable="false"
+                  rendered="#{view.viewId eq '/user/presentation.xhtml'}" resizable="false">
+          <ui:include src="../resources/kc/presentation/mtbReportDownload.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## New Biomarker DIALOG #############################################################-->
+
+      <h:form id="form_new_biomarker_dialog">
+        <p:dialog header="New Biomarker Dialog" widgetVar="new_biomarker_dialog"
+                  showEffect="fade" id="new_biomarker_dialog" styleClass="kc_dialog_style"
+                  modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/newBiomarkerDialog.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## Recommendation DIALOG #############################################################-->
+      <h:form id="form_rec_dialog">
+        <p:dialog header="Recommendation Dialog" widgetVar="recommendation_edit_dialog"
+                  styleClass="kc_dialog_style" id="rec_dialog"
+                  showEffect="fade" modal="true" closable="false" resizable="false">
+          <ui:include src="../resources/kc/recommendations/recommendationsDialog.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## Assign DIALOG #############################################################-->
+    <h:form id="form_assign_dialog">
+      <p:dialog widgetVar="assign_dialog"
+                id="assign_dialog"
+                showEffect="fade"
+                modal="true"
+                closable="false" styleClass="kc_dialog_style" resizable="false">
+        <ui:include src="../resources/kc/assignDialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <!--########################################## Pharmacogenomic Biomarker Parameter DIALOG #############################################################-->
+      <h:form id="form_pharmacogenomic_biomarker_parameter_dialog">
+        <p:dialog header="#{biomarkerBean.dialogBiomarker.biomarker}"
+                  id="pharmacogenomic_biomarker_parameter_dialog"
+                  widgetVar="pharmacogenomic_biomarker_parameter_dialog"
+                  modal="true" styleClass="kc_dialog_style" resizable="false">
+          <ui:include src="../resources/kc/pharmacogenomic/pharmacogenomicParameterDialog.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## Pharmacogenomic recommendation AS BocK DIALOG #############################################################-->
+      <h:form id="form_pharmacogenomic_biomarker_as_bock_dialog">
+        <p:dialog header="Create BocK for #{biomarkerBean.selectedPGBiomarker.biomarker}"
+                  id="pharmacogenomic_biomarker_as_bock_dialog"
+                  widgetVar="pharmacogenomic_biomarker_as_bock_dialog"
+                  styleClass="kc_dialog_style" modal="true" closable="false" resizable="false">
+          <ui:include
+            src="../resources/kc/pharmacogenomic/pharmacogenomic_biomarker_as_bock_dialog.xhtml">
+            <ui:param name="wdb_rec"
+                      value="#{biomarkerBean.selectedWDB_PharmacogenomicRecommendation}"/>
+          </ui:include>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## Pharmacogenomic recommendation DIALOG #############################################################-->
+    <h:form id="form_pharmacogenomic_biomarker_dialog">
+      <p:dialog header="BocK for #{biomarkerBean.selectedPGBiomarker.biomarker}"
+                id="pharmacogenomic_biomarker_dialog"
+                widgetVar="pharmacogenomic_biomarker_dialog"
+                styleClass="kc_dialog_style" modal="true" closable="false" resizable="false">
+        <ui:include
+          src="../resources/kc/pharmacogenomic/pharmacogenomic_biomarker_dialog.xhtml">
+          <ui:param name="wdb_rec"
+                    value="#{biomarkerBean.selectedWDB_PharmacogenomicRecommendation}"/>
+        </ui:include>
+      </p:dialog>
+      </h:form>
+
+      <h:form id="form_pharmacogenomic_more_info_dialog">
+        <p:dialog header="BocK for #{biomarkerBean.selectedPGBiomarker.biomarker}"
+                  id="pharmacogenomic_more_info_dialog"
+                  widgetVar="pharmacogenomic_more_info_dialog"
+                  modal="true" closable="false" styleClass="kc_dialog_style" resizable="false">
+          <ui:include
+            src="../resources/kc/pharmacogenomic/pharmacogenomic_biomarker_more_info_dialog.xhtml">
+            <ui:param name="wdb_rec"
+                      value="#{biomarkerBean.selectedWDB_PharmacogenomicRecommendation}"/>
+          </ui:include>
+        </p:dialog>
+      </h:form>
+
+    <!--################### Drug information DIALOG ##############################-->
+    <h:form id="form_drug_dialog">
+      <p:dialog id="drug_dialog"
+                header="Drug Information Details for Biomarker #{moreInfoBean.info}"
+                widgetVar="drug_info_dialog"
+                styleClass="kc_dialog_style" showEffect="fade"
+                onShow="PF('tab_view_drug').select(0);"
+                modal="true" closable="false" resizable="false">
+        <ui:include src="../resources/kc/moreInfoDrugsDialog.xhtml">
+          <ui:param name="drugInformation"
+                    value="#{moreInfoBean.selectedDrugInformation}"/>
+        </ui:include>
+      </p:dialog>
+      </h:form>
+
+    <!--########################################## Genomic Biomarker DIALOG #############################################################-->
+      <h:form id="form_gen_biomarker_dialog">
+        <p:dialog header="#{variantBean.dialogHeaderText}"
+                  id="gen_biomarker_dialog"
+                  widgetVar="genomic_biomarker_dialog"
+                  styleClass="kc_dialog_style" modal="true" resizable="false">
+          <ui:include src="../resources/kc/variantsDialog.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+    <!--########################################## PO Tumorboards DIALOG #############################################################-->
+    <h:form id="form_po_tumorboards_dialog">
+      <p:dialog header="#{patientOverviewBean.poTumorboardsDialogHeader}"
+                id="po_tumorboards_dialog"
+                widgetVar="po_tumorboards_dialog"
+                styleClass="kc_dialog_style" modal="true" resizable="false">
+        <ui:include src="../resources/kc/poTumorboardsDialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <!--########################################## Genomic Biomarker DIALOG #############################################################-->
+    <h:form id="form_rna_r_plot_dialog">
+      <p:dialog
+        header="RNA Plot: Gene #{variantBean.rna_r_plot_gene} - Cohort #{variantBean.rna_r_plot_cohort} - RPKM #{variantBean.rna_r_plot_rpkm} - Rank #{variantBean.rna_r_plot_rank}"
+        id="rna_r_plot_dialog"
+        widgetVar="rna_r_plot_dialog"
+        styleClass="kc_dialog_style" modal="true" resizable="false">
+        <ui:include src="../resources/kc/rna_r_plotDialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <!--########################################## Participant MTB DIALOG #############################################################-->
+    <h:form id="form_participant_mtb">
+      <p:dialog
+        header="Tumorboards from #{administrationBean.selectedParticipant.buildParticipantLabel()}"
+        id="participant_mtbs_dialog"
+        widgetVar="participant_mtbs_dialog"
+        styleClass="kc_dialog_style" modal="true"
+        resizable="false" closable="true">
+        <ui:include src="../resources/kc/mtb/participant_mtbs_dialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <h:form id="form_edit_mtb_participant_dialog">
+      <p:dialog
+        header="Edit #{administrationBean.selectedParticipant.buildParticipantLabel()}"
+        id="edit_mtb_participant_dialog"
+        widgetVar="edit_mtb_participant_dialog"
+        styleClass="kc_dialog_style" modal="true"
+        resizable="false" closable="false">
+        <ui:include src="../resources/kc/mtb/edit_mtb_participant_dialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <h:form id="form_edit_comment_mail_group_dialog">
+      <p:dialog
+        header="Edit comment recipient: #{administrationBean.selectedCommentMailGroup.name}"
+        id="edit_comment_mail_group_dialog"
+        widgetVar="edit_comment_mail_group_dialog"
+        styleClass="kc_dialog_style" modal="true"
+        resizable="false" closable="false">
+        <ui:include src="../resources/kc/comment/edit_comment_mail_group_dialog.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+
+    <!--########################################## Organisation edit DIALOG #############################################################-->
+    <h:form>
+      <p:dialog header="MTB Organisation Edit Dialog" widgetVar="organisation_edit_dialog"
+                styleClass="kc_dialog_style" resizable="false"
+                modal="true" closable="false">
+        <ui:include src="../resources/kc/mtb/organisation_edit.xhtml"/>
+      </p:dialog>
+    </h:form>
+
+    <!--########################################## Global confirmation DIALOG #############################################################-->
+      <h:form id="form_confirm_dialog">
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true"
+                         width="350" id="global_confirm_dialog">
+          <br/>
+          <p:commandButton value="No" type="button" id="no_btn"
+                           styleClass="ui-confirmdialog-no ui-button-flat"/>
+          <p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes"
+                           id="yes_btn"/>
+        </p:confirmDialog>
+      </h:form>
+
+    <!--########################################## History Dialog for quality control #############################################################-->
+      <h:form id="form_history_qc_dialog">
+        <p:dialog header="History Quality Control"
+                  id="history_dialog"
+                  widgetVar="history_qc_dialog" resizable="false"
+                  styleClass="kc_dialog_style" modal="true">
+          <ui:include src="../resources/kc/historyQualityControl.xhtml"/>
+        </p:dialog>
+      </h:form>
+
+      <h:form id="form_infoText_dialog">
+        <p:dialog widgetVar="infoText" modal="true" styleClass="kc_dialog_style"
+                  header="Transparency Text" id="infoText" resizable="false">
+          <ui:include src="../resources/kc/infoText_dialog.xhtml"/>
+        </p:dialog>
+      </h:form>
+  </div>
+</ui:composition>

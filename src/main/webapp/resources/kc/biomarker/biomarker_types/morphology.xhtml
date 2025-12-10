@@ -1,0 +1,253 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="biomarker_parent" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="morphology" type="de.dkfz.esr.kc_dto.biomarker.Morphology"-->
+    <!--@elvariable id="is_history" type="java.lang.Boolean"-->
+
+    <ui:param name="morphology" value="#{biomarkerBean.editedBiomarkerType}"/>
+
+    <p:outputPanel id="morphology_table">
+        <table class="tableTg" style="width:100%">
+            <p:outputPanel rendered="#{biomarker_entry.edit and morphology ne null}">
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Type: "/>
+                            <p:inputText value="#{morphology.morphology_type}"/>
+                        </p:outputPanel>
+                    </td>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Value: "/>
+                            <p:inputText value="#{morphology.morphology_value}"/>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Date: "/>
+                            <p:datePicker value="#{morphology.documentation_date}"
+                                          pattern="dd.MM.yyyy HH:mm:ss"/>
+                        </p:outputPanel>
+                    </td>
+                    <td/>
+                </tr>
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels"
+                                          value="Tumor content: "/>
+                            <p:inputText value="#{morphology.tumor_content}"/>
+                        </p:outputPanel>
+                    </td>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Grading: "/>
+                            <p:inputText value="#{morphology.grading}"/>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+            </p:outputPanel>
+
+
+            <p:outputPanel rendered="#{!biomarker_entry.edit}">
+                <tr>
+                    <td colspan="2">
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels"
+                                          value="#{biomarker_entry.morphology.morphology_type}: "/>
+                            <h:outputText value="#{biomarker_entry.morphology.morphology_value}"/>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Date: "/>
+                            <h:outputText value="#{biomarker_entry.morphology.documentation_date}">
+                                <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                            </h:outputText>
+                        </p:outputPanel>
+                    </td>
+                    <td/>
+                </tr>
+                <tr>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Tumor content: "
+                                          rendered="#{biomarker_entry.morphology.tumor_content ne null}"/>
+                            <h:outputText value="#{biomarker_entry.morphology.tumor_content}"
+                                          rendered="#{biomarker_entry.morphology.tumor_content ne null}"/>
+                        </p:outputPanel>
+                    </td>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels" value="Grading: "
+                                          rendered="#{biomarker_entry.morphology.grading ne null}"/>
+                            <h:outputText value="#{biomarker_entry.morphology.grading}"
+                                          rendered="#{biomarker_entry.morphology.grading ne null}"/>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+            </p:outputPanel>
+            <tr>
+                <p:outputPanel rendered="#{!biomarker_entry.edit}">
+                    <td colspan="2">
+                        <p:outputPanel styleClass="aligned_panels"><h:outputText
+                                styleClass="aligned_panels_labels"
+                                value="#{biomarker_entry.message_type.toString()}: "
+                                rendered="#{biomarker_entry.message_type ne null}"/>
+                            <h:outputText value="#{biomarker_entry.message_text}"
+                                          rendered="#{biomarker_entry.message_type ne null}"/>
+                        </p:outputPanel></td>
+                </p:outputPanel>
+                <p:outputPanel rendered="#{biomarker_entry.edit}">
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels"
+                                          value="Type: "/> <p:selectOneMenu
+                                value="#{biomarker_entry.message_type}" editable="false">
+                            <f:selectItems value="#{biomarkerBean.getBiomarkerMessageTypeEnums()}"
+                                           var="value"
+                                           itemValue="#{value}" itemLabel="#{value.toString()}"/>
+                            <f:selectItem value="#{null}" itemValue="#{null}"
+                                          itemLabel="Select a type"/>
+                        </p:selectOneMenu></p:outputPanel>
+                    </td>
+                    <td>
+                        <p:outputPanel styleClass="aligned_panels">
+                            <h:outputText styleClass="aligned_panels_labels"
+                                          value="Text: "/>
+                            <p:inputText value="#{biomarker_entry.message_text}"/></p:outputPanel>
+                    </td>
+                </p:outputPanel>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <p:outputPanel styleClass="aligned_panels"><h:outputText
+                            styleClass="aligned_panels_labels" value="Comment: "
+                            rendered="#{(biomarker_entry.comment ne null and not empty biomarker_entry.comment)  or biomarker_entry.edit}"/>
+                        <h:outputText value="#{biomarker_entry.comment}"
+                                      rendered="#{biomarker_entry.comment ne null and not empty biomarker_entry.comment and !biomarker_entry.edit}"
+                                      escape="false"/>
+                        <p:textEditor value="#{biomarker_entry.comment}"
+                                      styleClass="noBorder fontSize9pt"
+                                      style="word-wrap:break-word;"
+                                      placeholder="Enter a comment..."
+                                      rendered="#{biomarker_entry.edit}">
+                            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                            </f:facet>
+                        </p:textEditor></p:outputPanel>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <p:outputPanel styleClass="aligned_panels">
+                        <h:outputText styleClass="aligned_panels_labels" value="Set unvalid by "
+                                      rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq false}"/>
+                        <h:outputText styleClass="aligned_panels_labels" value="Set valid by "
+                                      rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq true}"/>
+                        <h:outputText value="#{biomarker_entry.validation_user}"
+                                      rendered="#{biomarker_entry.validated ne null}"/></p:outputPanel>
+                </td>
+            </tr>
+            <p:outputPanel>
+                <tr>
+                    <td colspan="2">
+                        <p:outputPanel rendered="#{!is_history}">
+                            <p:commandLink
+                              style="float: right;"
+                              action="#{biomarkerBean.editBiomarker(biomarker_entry)}"
+                              process="@form"
+                              update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=buttonbar])"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('blockUIWidget').unblock();"
+                              rendered="#{!biomarker_entry.edit}">
+                                <h:outputText value="Edit" styleClass="buttonApply"/>
+                            </p:commandLink>
+                            <p:commandLink
+                              style="float: right;"
+                              action="#{biomarkerBean.saveBiomarker(biomarker_entry, morphology, userBean.username)}"
+                              process="@([id$=morphology_table]) @([id$=buttonbar])"
+                              update="@form"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('blockUIWidget').unblock();"
+                              rendered="#{biomarker_entry.edit}">
+                                <h:outputText value="Save" styleClass="buttonApply"/>
+                            </p:commandLink>
+                        </p:outputPanel>
+                        <p:outputPanel rendered="#{is_history}">
+                            <tr>
+                                <td colspan="2">
+                                    <p:outputPanel>
+                                        <p:commandLink
+                                          style="float: right;"
+                                          action="#{biomarkerBean.restoreBiomarker(biomarker_entry, biomarker_parent)}"
+                                          process="@form"
+                                          update="@([id$=biomarkerAccordionPanelDetailsPanel]) @([id$=bms_left_detail_table]) @([id$=buttonbar])"
+                                          onclick="PF('blockUIWidget').block();"
+                                          oncomplete="PF('blockUIWidget').unblock();"
+                                          rendered="#{!biomarker_entry.edit and biomarker_parent != null}">
+                                            <h:outputText value="Restore" styleClass="buttonApply"/>
+                                        </p:commandLink>
+                                    </p:outputPanel>
+                                </td>
+                            </tr>
+                        </p:outputPanel>
+                    </td>
+                </tr>
+            </p:outputPanel>
+        </table>
+    </p:outputPanel>
+</ui:composition>

@@ -1,0 +1,88 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="trial" type="de.dkfz.esr.kc_dto.kc_pool.RecommendationTrial"-->
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.StudyAvailabilityEnum"
+                  var="studyAvailabilityEnum"/>
+
+    <p:outputPanel
+      id="trial_panel" styleClass="disable_p"
+      rendered="#{trial.trial ne null and not empty trial.trial}">
+
+      <p:outputPanel id="trial_img" style="float: left;">
+        <h:graphicImage
+          name="/images/S_gruen.png"
+          styleClass="imageStudy"
+          rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY}"/>
+        <h:graphicImage
+          name="/images/S_gelb.png"
+          styleClass="imageStudy"
+          rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE}"/>
+            <h:graphicImage
+              name="/images/S_rot.png"
+              styleClass="imageStudy"
+              rendered="#{trial.availability eq studyAvailabilityEnum.WORLD}"/>
+        </p:outputPanel>
+
+        <!-- Right side -->
+        <p:outputPanel id="trial_text" style="margin-left: 30px;">
+            <h:outputLink
+              style="color: #4f4f4f; text-decoration: underline;"
+              rendered="#{trial.nct_id ne null}"
+              value="#{presentationBean.buildTrialUrl(trial)}"
+              target="_blank">
+                <h:outputText
+                  value="#{trial.nct_id} "/>
+            </h:outputLink>
+
+            <h:outputText
+              rendered="#{trial.nct_id ne null}"
+              value=" "/>
+
+            <h:outputLink
+              style="color: #4f4f4f; text-decoration: underline;"
+              rendered="#{trial.url ne null and not empty trial.url}"
+              value="#{trial.url}"
+              target="_blank">
+                <h:outputText
+                  value="#{trial.trial}"/>
+            </h:outputLink>
+
+            <h:outputText
+              rendered="#{trial.url eq null}"
+              value="#{trial.trial}"/>
+
+            <h:outputText value=": "/>
+
+            <h:outputText
+              value="#{trial.description}"/>
+
+            <h:outputText
+              value=" (Stand: "/>
+
+            <h:outputText
+              value="#{trial.date}">
+                <f:convertDateTime
+                  type="localDate"
+                  pattern="dd.MM.yyyy"/>
+            </h:outputText>
+
+            <h:outputText
+              value=")"/>
+        </p:outputPanel>
+    </p:outputPanel>
+</ui:composition>

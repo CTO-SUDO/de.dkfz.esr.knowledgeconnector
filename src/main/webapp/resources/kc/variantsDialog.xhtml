@@ -1,0 +1,43 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <p:outputPanel id="entries">
+
+        <ui:repeat value="#{variantBean.dialogValues}" var="value">
+            <p:outputPanel>
+                <p:tag styleClass="p-mr-2" value="V"
+                       rendered="#{kcBean.checkIfVTagRequired(value) == 1}"/>
+
+                <p:tag styleClass="p-mr-2" value="V"
+                       rendered="#{kcBean.checkIfVTagRequired(value) == 2}"/>
+
+                <p:tag styleClass="p-mr-2" value="V"
+                       rendered="#{kcBean.checkIfVTagRequired(value) == 3}"/>
+
+                <p:tag styleClass="p-mr-2" value="V"
+                       rendered="#{kcBean.checkIfVTagRequired(value) == 4}"/>
+
+                <h:outputText style="word-wrap:break-word;"
+                              value="- #{value.replace('00P- ', '').replace('00C- ', '').replace('00A- ', '').replace('00F- ', '')}"/>
+                <br/>
+            </p:outputPanel>
+
+        </ui:repeat>
+
+    </p:outputPanel>
+
+</ui:composition>

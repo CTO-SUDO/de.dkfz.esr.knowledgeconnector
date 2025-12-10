@@ -1,0 +1,198 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:kc="http://xmlns.jcp.org/jsf/composite/kc"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                var="evidenceStateEnum"/>
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                var="evidenceBaseSourceTypeEnum"/>
+
+  <!-- generals tab -->
+  <p:tab id="generals_tab" title=". General Information">
+    <p:outputPanel id="generals_panel">
+
+      <ui:repeat id="generals"
+                 value="#{recommendationBean.selectedBiomarkerRecommendationShort.evidences.generals}"
+                 var="gen" varStatus="status">
+
+        <p:outputPanel
+          style="border: 0.1rem solid #4f4f4f; padding: 0.2rem; margin: 0.2rem">
+
+          <p:outputPanel
+            style="display: flex; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+            <h:outputText value=". General Information: #{gen.index +1}"
+                          style="font-weight: bold; color: white; margin-right: auto;"/>
+            <p:commandLink style="order: 2; margin-left: 1rem;"
+                           rendered="#{gen.index ne 0}"
+                           action="#{recommendationBean.moveEvidenceUp(recommendationBean.selectedBiomarkerRecommendationShort.evidences.generals, gen)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(generals_panel)"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_up_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 3; margin-left: 1rem;"
+                           rendered="#{gen.index lt (recommendationBean.selectedBiomarkerRecommendationShort.evidences.generals.size() -1 ) and !status.last}"
+                           action="#{recommendationBean.moveEvidenceDown(recommendationBean.selectedBiomarkerRecommendationShort.evidences.generals, gen)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(generals_panel)"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_down_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 4; margin-left: 1rem;"
+                           id="generals_delete_btn"
+                           action="#{recommendationBean.deleteEvidence(recommendationBean.selectedBiomarkerRecommendationShort.evidences.generals, gen)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(generals_panel)"
+                           process="@this"
+            >
+              <i class="pi pi-trash" style="color:white;"/>
+            </p:commandLink>
+          </p:outputPanel>
+
+          <p:outputPanel
+            style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+            <!-- report text -->
+            <p:outputPanel style="width: 8rem;;display: flex;">
+              <h:outputText value="Report Text: *" style="font-weight: bold;"/> <br/>
+              <p:message for="generals_report_text"
+                         id="generals_report_text_msg" style="word-break: break-word;"/>
+            </p:outputPanel>
+            <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+              <p:textEditor value="#{gen.report_text}"
+                            id="generals_report_text"
+                            required="true"
+                            styleClass="noBorder fontSize9pt"
+                            style="word-wrap:break-word;"
+                            placeholder="Enter a report text...">
+                <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                  <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                </f:facet>
+                <p:ajax event="change"/>
+                <p:ajax update="generals_report_text_msg"
+                        event="keyup"/>
+              </p:textEditor>
+            </p:outputPanel>
+          </p:outputPanel>
+
+          <p:outputPanel
+            style="display: flex; padding: 0.2rem; margin: 0.2rem;">
+            <p:outputPanel style="width: 8rem">
+              <h:outputText value="Reference:" style="font-weight: bold;"/>
+            </p:outputPanel>
+            <p:outputPanel styleClass="outputBox">
+              <p:outputPanel
+                style="padding: 0.2rem; margin: 0.2rem;display: flex; gap: 0.25rem 0.5rem;">
+                <p:commandLink
+                  action="#{recommendationBean.addBiomarkerRecommendationReference(gen,userBean.username)}"
+                  update="@([id$=generals_panel])"
+                  process="@this">
+                  <i class="pi pi-plus-circle" style="color:#304f86; padding-top: 1rem;"
+                     title="Add new reference"/>
+                </p:commandLink>
+                <p:tabView value="#{gen.references}" var="gen_ref">
+                <p:tab id="generals_ref_tab">
+                  <f:facet name="title">
+                    <h:outputText
+                      value="#{utilityBean.shortString(gen_ref.getHeaderName(),20)}"
+                      style="font-weight: bold;"
+                      title="#{gen_ref.getHeaderName()}"/>
+                  </f:facet>
+                  <p:outputPanel
+                    style="border: 0.1rem solid #dee2e6; padding: 0.2rem; margin: 0.2rem;">
+                    <p:outputPanel
+                      style="display: flex; flex-direction: row; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+                      <h:outputText value="Reference for #{gen_ref.getHeaderName()}"
+                                    style="font-weight: bold; color: white"/>
+
+                      <!-- delete reference -->
+                      <p:commandLink style="order: 2; margin-left: auto;"
+                                     id="generals_ref_delete_btn"
+                                     action="#{gen.references.remove(gen_ref)}"
+                                     update="@widgetVar(biomarker_recommendation_edit_dialog):@id(generals_panel)"
+                                     process="@this">
+                        <i class="pi pi-trash" style="color: white;"/>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to delete this reference?"/>
+                      </p:commandLink>
+                    </p:outputPanel>
+                    <!-- insert references -->
+                    <kc:editReferencePanel id="generals_ref" reference="#{gen_ref}"
+                                           editable="false"
+                                           need_evidence_level="#{true}"/>
+                  </p:outputPanel>
+                </p:tab>
+              </p:tabView>
+            </p:outputPanel>
+            </p:outputPanel>
+            <p:outputPanel/>
+          </p:outputPanel>
+
+        </p:outputPanel>
+      </ui:repeat>
+    </p:outputPanel>
+
+    <!-- Button -->
+    <p:commandLink style="float: right; margin: 1rem"
+                   id="generals_add_btn"
+                   action="#{recommendationBean.addBiomarkerRecommendationGeneralsEvidence(userBean.username)}"
+                   update="@widgetVar(biomarker_recommendation_edit_dialog):@id(generals_panel)"
+                   process="@this"
+    >
+      <p:outputPanel styleClass="buttonApply">
+        <h:outputText value="Add General Information"/>
+      </p:outputPanel>
+    </p:commandLink>
+
+  </p:tab>
+
+</ui:composition>

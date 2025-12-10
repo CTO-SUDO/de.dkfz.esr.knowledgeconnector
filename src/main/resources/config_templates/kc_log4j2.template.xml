@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<Configuration status="ERROR">
+  <Properties>
+    <Property name="LS">${sys:file.separator}</Property>
+    <Property name="logFolder">${LS}etc${LS}KC${LS}logs${LS}</Property>
+    <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p %C
+      (%F:%L) - %m%n
+    </Property>
+  </Properties>
+
+  <Appenders>
+    <RollingFile fileName="${logFolder}kc.log"
+      filePattern="${logFolder}kc-%d{yyyy-MM-dd}.log"
+      name="fileLog">
+      <PatternLayout pattern="${PATTERN}"/>
+      <TimeBasedTriggeringPolicy/>
+    </RollingFile>
+
+    <Console name="console" target="SYSTEM_OUT">
+      <PatternLayout
+        pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p %C (%F:%L) - %m%n"/>
+    </Console>
+  </Appenders>
+
+  <Loggers>
+    <Root level="ERROR">
+      <AppenderRef ref="fileLog"/>
+    </Root>
+
+    <!-- FileFinder log -->
+    <Logger additivity="false" level="WARN" name="de.dkfz.esr.transmissionlibrary.utility.FileFinderUtil">
+      <AppenderRef ref="fileLog"/>
+    </Logger>
+    <Logger level="ERROR" name="de.dkfz.esr.transmissionlibrary.utility.JAXBUtil">
+      <AppenderRef ref="fileLog"/>
+    </Logger>
+  </Loggers>
+</Configuration>

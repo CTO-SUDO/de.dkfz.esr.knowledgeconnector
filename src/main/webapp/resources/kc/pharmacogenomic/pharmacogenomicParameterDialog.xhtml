@@ -1,0 +1,89 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+  <p:outputPanel
+    rendered="#{biomarkerBean.dialogBiomarker ne null and biomarkerBean.dialogBiomarker.pharmacogenomic ne null}">
+
+    <h:outputText escape="false"
+                  value="Gene: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.gene, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Harmonized Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.harmonized_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Harmonized Phenotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.harmonized_phenotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Harmonized Comment: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.harmonization_comment, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Harmonized Allele 1: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.harm_allele1, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Harmonized Allele 2: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.harm_allele2, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Stargazer Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.stargazer_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Stargazer Curated Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.stargazer_curated_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Stargazer Genotype Tags: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.stargazer_genotype_tags, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Stargazer Phenotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.stargazer_phenotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Stargazer DIP SV: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.stargazer_dip_sv, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Aldy Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.aldy_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Aldy Curated Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.aldy_curated_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Aldy Genotype Tags: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.aldy_genotype_tags, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="PyPGx Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.pypgx_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="PyPGx Curated Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.pypgx_curated_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="PyPGx Genotype Tags: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.pypgx_genotype_tags, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="PyPGx Phenotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.pypgx_phenotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="PyPGx CNV: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.pypgx_cnv, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Cyrius Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.cyrius_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Cyrius Curated Genotype: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.cyrius_curated_genotype, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+    <br/>
+    <h:outputText escape="false"
+                  value="Cyrius Genotype Tag: #{filterBean.highlightString(biomarkerBean.dialogBiomarker.pharmacogenomic.cyrius_genotype_tags, filterBean.filterValues['pharmacogenomic_filter'])}"/>
+
+  </p:outputPanel>
+
+</ui:composition>

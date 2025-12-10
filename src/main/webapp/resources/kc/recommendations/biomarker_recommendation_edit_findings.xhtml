@@ -1,0 +1,273 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:kc="http://xmlns.jcp.org/jsf/composite/kc"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                var="evidenceStateEnum"/>
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                var="evidenceBaseSourceTypeEnum"/>
+
+  <!-- findings tab -->
+  <p:tab id="findings_tab" title="+ / - Findings that support / contradict the therapy approach">
+    <p:outputPanel id="findings_panel">
+      <!-- add evidence -->
+      <p:outputPanel id="findings_add_panel" style="display: flex; flex-direction: column;">
+        <p:outputPanel style="border: 0.1rem solid #4f4f4f; padding: 0.2rem; margin: 0.2rem">
+          <p:outputPanel style="display: flex;flex-direction: row;flex-wrap: wrap; gap: 0.25rem 0.5rem;
+         padding: 0.2rem; margin: 0.2rem;align-items: center;">
+            <!--Dropdown -->
+            <p:selectOneMenu style="min-width: 50rem"
+                             id="findings_biomarker_menu"
+                             value="#{recommendationBean.selectedBiomarkerForFinding}"
+                             converter="biomarkerConverter">
+              <f:selectItem itemLabel="Choose a selected biomarker..."/>
+              <f:selectItems
+                var="bm"
+                itemLabel="#{bm.findingTextUnformatted}"
+                itemValue="#{bm}"
+                value="#{recommendationBean.biomarkerDataList}"/>
+              <p:ajax event="change"/>
+            </p:selectOneMenu>
+            <p:commandLink id="use_findings_add_btn"
+                           action="#{recommendationBean.addBiomarkerRecommendationFindingsEvidenceFromSelectedBiomarker(userBean.username)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                           process="@this">
+              <p:outputPanel styleClass="buttonApply">
+                <h:outputText value="Use selected biomarker as finding"/>
+              </p:outputPanel>
+            </p:commandLink>
+            <h:outputText value="Or" style="font-weight: bold"/>
+            <p:commandLink id="new_findings_add_btn"
+                           action="#{recommendationBean.addBiomarkerRecommendationFindingsEvidence(userBean.username)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                           process="@this">
+              <p:outputPanel styleClass="buttonApply">
+                <h:outputText value="Add other finding"/>
+              </p:outputPanel>
+            </p:commandLink>
+          </p:outputPanel>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <ui:repeat id="findings"
+                 value="#{recommendationBean.selectedBiomarkerRecommendationShort.evidences.findings}"
+                 var="fin" varStatus="status">
+
+        <p:outputPanel style="border: 0.1rem solid #4f4f4f; padding: 0.2rem; margin: 0.2rem">
+          <p:outputPanel
+            style="display: flex; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+            <h:outputText value="+ / - Finding: #{fin.index +1}"
+                          style="font-weight: bold; color: white; margin-right: auto;"/>
+            <p:commandLink style="order: 2; margin-left: 1rem;"
+                           rendered="#{fin.index ne 0}"
+                           action="#{recommendationBean.moveEvidenceUp(recommendationBean.selectedBiomarkerRecommendationShort.evidences.findings, fin)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_up_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 3; margin-left: 1rem;"
+                           rendered="#{fin.index lt (recommendationBean.selectedBiomarkerRecommendationShort.evidences.findings.size() -1 ) and !status.last}"
+                           action="#{recommendationBean.moveEvidenceDown(recommendationBean.selectedBiomarkerRecommendationShort.evidences.findings, fin)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_down_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 4; margin-left: 1rem;" id="findings_delete_btn"
+                           action="#{recommendationBean.deleteEvidence(recommendationBean.selectedBiomarkerRecommendationShort.evidences.findings, fin)}"
+                           update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                           process="@this">
+              <i class="pi pi-trash" style="color: white;"/>
+            </p:commandLink>
+          </p:outputPanel>
+          <p:outputPanel
+            style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+            <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+              <!-- Support / Contradiction -->
+              <p:outputPanel
+                style="width: 8rem;align-items: center;">
+                <h:outputText value="Support / Contradiction: *" style="font-weight: bold;"/>
+                <p:message for="findings_evidence_basis"
+                           id="findings_evidence_basis_msg" style="word-break: break-word;"/>
+              </p:outputPanel>
+              <p:outputPanel style="width: 29rem;">
+                <h:panelGroup styleClass="ui-inputgroup">
+                  <h:panelGroup id="evidenceStateIcon"
+                                styleClass="ui-inputgroup-addon">
+                    <p:outputPanel rendered="#{fin.evidence_state eq evidenceStateEnum.POSITIVE}">
+                      <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+                    </p:outputPanel>
+                    <p:outputPanel rendered="#{fin.evidence_state eq evidenceStateEnum.NEGATIVE}">
+                      <i class="pi pi-minus imageStudy" style="color: red;"/>
+                    </p:outputPanel>
+                  </h:panelGroup>
+                  <p:selectOneMenu value="#{fin.evidence_state}"
+                                   style="width: 100%;" appendTo="@this"
+                                   var="item"
+                                   required="true"
+                                   id="findings_evidence_basis"
+                                   label="Support / Contradiction">
+                    <f:selectItem itemEscaped="false"
+                                  itemLabel="#{msg.befundPlus}"
+                                  itemValue="#{evidenceStateEnum.POSITIVE}"
+                                  var="item"/>
+                    <f:selectItem itemEscaped="false"
+                                  itemLabel="#{msg.befundMinus}"
+                                  itemValue="#{evidenceStateEnum.NEGATIVE}"
+                                  var="item"/>
+                    <p:column>
+                      <p:outputPanel
+                        rendered="#{item eq evidenceStateEnum.POSITIVE}">
+                        <i class="pi pi-plus imageStudy"
+                           style="color: #00D400;"/> #{msg.befundPlus}
+                      </p:outputPanel>
+                      <p:outputPanel
+                        rendered="#{item eq evidenceStateEnum.NEGATIVE}">
+                        <i class="pi pi-minus imageStudy"
+                           style="color: red;"/> #{msg.befundMinus}
+                      </p:outputPanel>
+                    </p:column>
+                    <p:ajax update="@parent:@parent:evidenceStateIcon"/>
+                    <p:ajax event="change"
+                            update="@parent:@parent:evidenceStateIcon"/>
+                    <p:ajax
+                      update="findings_evidence_basis_msg @parent:@parent:evidenceStateIcon"
+                      event="keyup"/>
+                  </p:selectOneMenu>
+                </h:panelGroup>
+              </p:outputPanel>
+            </p:outputPanel>
+          </p:outputPanel>
+          <p:outputPanel
+            style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+            <!-- report text -->
+            <p:outputPanel style="width: 8rem;">
+              <h:outputText value="Report Text: *" style="font-weight: bold;"/> <br/>
+              <p:message for="findings_report_text"
+                         id="findings_report_text_msg" style="word-break: break-word;"/>
+            </p:outputPanel>
+            <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+              <p:textEditor value="#{fin.report_text}"
+                            id="findings_report_text"
+                            required="true"
+                            styleClass="noBorder fontSize9pt"
+                            style="word-wrap:break-word;"
+                            placeholder="Enter a report text...">
+                <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                  <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                </f:facet>
+                <p:ajax event="change"/>
+                <p:ajax update="findings_report_text_msg"
+                        event="keyup"/>
+              </p:textEditor>
+            </p:outputPanel>
+          </p:outputPanel>
+          <!-- references -->
+          <p:outputPanel style="display: flex; padding: 0.2rem; margin: 0.2rem;">
+            <p:outputPanel style="font-weight: bold; width: 8rem">
+              <h:outputText value="Reference:"/>
+            </p:outputPanel>
+
+            <p:outputPanel styleClass="outputBox">
+              <!-- Info: activeIndex = -1 means closed tabs -->
+              <p:outputPanel
+                style="padding: 0.2rem; margin: 0.2rem;display: flex; gap: 0.25rem 0.5rem;">
+                <p:commandLink
+                  action="#{recommendationBean.addBiomarkerRecommendationReference(fin,userBean.username)}"
+                  update="@([id$=findings_panel])"
+                  process="@this">
+                  <i class="pi pi-plus-circle" style="color:#304f86;padding-top: 1rem;"
+                     title="Add new reference"/>
+                </p:commandLink>
+                <p:tabView value="#{fin.references}" var="fin_ref">
+                <p:tab id="findnigs_ref_tab">
+                  <f:facet name="title">
+                    <h:outputText value="#{utilityBean.shortString(fin_ref.getHeaderName(),20)}"
+                                  style="font-weight: bold;" title="#{fin_ref.getHeaderName()}"/>
+                  </f:facet>
+                  <p:outputPanel
+                    style="border: 0.1rem solid #dee2e6; padding: 0.2rem; margin: 0.2rem;">
+                    <p:outputPanel
+                      style="display: flex; flex-direction: row; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+                      <h:outputText value="Reference for #{fin_ref.getHeaderName()}"
+                                    style="font-weight: bold; color: white"/>
+
+                      <!-- delete reference -->
+                      <p:commandLink style="order: 2; margin-left: auto;"
+                                     id="findings_ref_delete_btn"
+                                     action="#{fin.references.remove(fin_ref)}"
+                                     update="@widgetVar(biomarker_recommendation_edit_dialog):@id(findings_panel)"
+                                     process="@this">
+                        <i class="pi pi-trash" style="color: white;"/>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to delete this reference?"/>
+                      </p:commandLink>
+                    </p:outputPanel>
+                    <!-- insert references -->
+                    <kc:editReferencePanel id="findings_ref" reference="#{fin_ref}"
+                                           editable="false"
+                                           need_evidence_level="#{true}"/>
+                  </p:outputPanel>
+                </p:tab>
+              </p:tabView>
+              </p:outputPanel>
+            </p:outputPanel>
+          </p:outputPanel>
+        </p:outputPanel>
+      </ui:repeat>
+    </p:outputPanel>
+  </p:tab>
+
+</ui:composition>

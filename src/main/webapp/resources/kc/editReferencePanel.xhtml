@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:composite="http://xmlns.jcp.org/jsf/composite"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<composite:interface>
+    <composite:attribute name="reference" required="true"/>
+    <composite:attribute name="editable" required="false" default="false"/>
+    <composite:attribute name="need_evidence_level" required="false" default="false"/>
+</composite:interface>
+<composite:implementation>
+
+  <p:outputPanel>
+    <p:outputPanel style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem;">
+
+      <p:outputPanel style="display: flex; flex-direction: row;">
+        <p:outputPanel style="width: 9rem;">
+          <h:outputText value="Reference: *" style="font-weight: bold;"/><br/>
+          <p:message for="ref_input" id="ref_input_msg" style="word-break: break-word;"/>
+        </p:outputPanel>
+        <p:outputPanel style="width: 28rem;">
+          <h:outputText id="ref_output"
+                        value="#{cc.attrs.reference.reference}"
+                        styleClass="noBorder fontSize9pt"
+                        style="line-break: anywhere;"
+                        rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+          <p:inputText id="ref_input"
+                       required="true"
+                       label="Reference"
+                       value="#{cc.attrs.reference.reference}"
+                       styleClass="noBorder fontSize9pt"
+                       rendered="#{cc.attrs.reference.editable(userBean.username)}"
+                       onkeydown="if(event.key === 'Tab' || event.keyCode === 9 || event.which === 9){this.trigger('blur');}">
+            <p:ajax update="ref_input_msg" event="keyup"/>
+            <p:ajax event="change" listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                    update="@([id$=save_button])"/>
+            <p:ajax event="blur" listener="#{kcBean.checkIfURL(cc.attrs.reference)}"
+                    update="@([id$=url_input])"/>
+          </p:inputText>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.need_evidence_level}">
+        <p:outputPanel style="width: 9rem;">
+          <h:outputText value="Evidence level: *" style="font-weight: bold;"/> <br/>
+          <p:message for="evidence_level_input" id="evidence_level_input_msg"
+                     style="word-break: break-word;"/>
+        </p:outputPanel>
+        <p:outputPanel style="width: 28rem;"
+                       rendered="#{!cc.attrs.reference.editable(userBean.username) and !cc.attrs.editable}">
+          <h:outputText id="evidence_level_output"
+                        value="#{cc.attrs.reference.level_of_evidence}"
+                        styleClass="noBorder fontSize9pt"/>
+          <ui:fragment
+            rendered="#{not empty cc.attrs.reference.level_of_evidence_text}">
+            <i class="pi pi-info-circle" style="font-size: 1rem; margin-left: 3px;"
+               title="#{cc.attrs.reference.level_of_evidence_text}"/>
+          </ui:fragment>
+        </p:outputPanel>
+        <p:outputPanel style="width: 28rem;"
+                       rendered="#{cc.attrs.reference.editable(userBean.username) or cc.attrs.editable}">
+          <!--Dropdown -->
+          <p:selectOneMenu
+            id="evidence_level_input"
+            styleClass="selectEffect"
+            value="#{cc.attrs.reference.simpleEvidenceLevel}"
+            style="width:100%;"
+            converter="simpleEvidenceLevelConverter"
+            required="true"
+            label="Evidence Level">
+            <f:selectItem itemLabel="Select an evidence level..." itemValue="#{null}"/>
+            <f:selectItems
+              value="#{moreInfoBean.moreInfoController.evidenceLevelDropDown}"
+              var="level"
+              itemValue="#{level}"
+              itemLabel="#{level.name}"/>
+            <p:ajax event="change" listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                    update="@([id$=save_button]) evidence_level_input_msg"/>
+          </p:selectOneMenu>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.comment ne null}">
+        <h:outputText value="Comment:" style="font-weight: bold; width: 9rem;"/>
+        <p:outputPanel style="width: 28rem;">
+          <h:outputText id="comment_output"
+                        value="#{cc.attrs.reference.comment}"
+                        styleClass="noBorder fontSize9pt"
+                        rendered="#{!cc.attrs.reference.editable(userBean.username) and  !cc.attrs.editable}"/>
+          <p:textEditor value="#{cc.attrs.reference.comment}"
+                        id="comment_input"
+                        rendered="#{cc.attrs.reference.editable(userBean.username)  or cc.attrs.editable}"
+                        styleClass="noBorder fontSize9pt"
+                        style="word-wrap:break-word;"
+                        placeholder="Enter a report comment...">
+            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+              <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+              <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+              <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+            </f:facet>
+            <p:ajax event="change" listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                    update="@([id$=save_button])"/>
+          </p:textEditor>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.url ne null}">
+        <h:outputText value="URL:" style="font-weight: bold; width: 9rem;"/>
+        <p:outputPanel style="width: 28rem;;">
+          <h:outputLink
+            style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+            rendered="#{!cc.attrs.reference.editable(userBean.username)}"
+            value="#{cc.attrs.reference.url}"
+            target="_blank">
+            <h:outputText id="url_output"
+                          value="#{cc.attrs.reference.url}"
+                          styleClass="noBorder fontSize9pt"/>
+          </h:outputLink>
+          <p:inputText id="url_input"
+                       value="#{cc.attrs.reference.url}"
+                       styleClass="noBorder fontSize9pt"
+                       rendered="#{cc.attrs.reference.editable(userBean.username)}">
+            <p:ajax event="change" listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                    update="@([id$=save_button])"/>
+          </p:inputText>
+        </p:outputPanel>
+      </p:outputPanel>
+
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.title ne null}">
+        <h:outputText value="Title:" style="font-weight: bold; width: 9rem;"/>
+        <h:outputText id="title_output" style="width: 28rem;"
+                      value="#{cc.attrs.reference.title}"
+                      styleClass="noBorder fontSize9pt"
+                      rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+        <p:inputText id="title_input" style="width: 28rem;"
+                     value="#{cc.attrs.reference.title}"
+                     styleClass="noBorder fontSize9pt"
+                     rendered="#{cc.attrs.reference.editable(userBean.username)}">
+          <p:ajax event="change"
+                  listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                  update="@([id$=save_button])"/>
+        </p:inputText>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.authors ne null}">
+        <h:outputText value="Authors:" style="font-weight: bold; width: 9rem;"/>
+        <h:outputText id="author_output" style="width: 28rem;"
+                      value="#{cc.attrs.reference.authors}"
+                      styleClass="noBorder fontSize9pt"
+                      rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+        <p:inputText id="author_input" style="width: 28rem;"
+                     value="#{cc.attrs.reference.authors}"
+                     styleClass="noBorder fontSize9pt"
+                     rendered="#{cc.attrs.reference.editable(userBean.username)}">
+          <p:ajax event="change"
+                  listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                  update="@([id$=save_button])"/>
+        </p:inputText>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.journal ne null}">
+        <h:outputText value="Journal:" style="font-weight: bold; width: 9rem;"/>
+        <h:outputText id="journal_output" style="width: 28rem;"
+                      value="#{cc.attrs.reference.journal}"
+                      styleClass="noBorder fontSize9pt"
+                      rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+        <p:inputText id="journal_input" style="width: 28rem;"
+                     value="#{cc.attrs.reference.journal}"
+                     styleClass="noBorder fontSize9pt"
+                     rendered="#{cc.attrs.reference.editable(userBean.username)}">
+          <p:ajax event="change"
+                  listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                  update="@([id$=save_button])"/>
+        </p:inputText>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.publicationdate ne null}">
+        <h:outputText value="Publication Date:" style="font-weight: bold;width: 9rem"/>
+        <h:outputText id="pub_date_output" style="width: 28rem;"
+                      value="#{cc.attrs.reference.publicationdate}"
+                      styleClass="noBorder fontSize9pt"
+                      rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+        <p:inputText id="pub_date_input" style="width: 28rem;"
+                     value="#{cc.attrs.reference.publicationdate}"
+                     styleClass="noBorder fontSize9pt"
+                     rendered="#{cc.attrs.reference.editable(userBean.username)}">
+          <p:ajax event="change"
+                  listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                  update="@([id$=save_button])"/>
+        </p:inputText>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.source ne null}">
+        <h:outputText value="Source:" style="font-weight: bold; width: 9rem;"/>
+        <h:outputText id="source_output" style="width: 28rem;"
+                      value="#{cc.attrs.reference.source}"
+                      styleClass="noBorder fontSize9pt"
+                      rendered="#{!cc.attrs.reference.editable(userBean.username)}"/>
+        <p:inputText id="source_input" style="width: 28rem;"
+                     value="#{cc.attrs.reference.source}"
+                     styleClass="noBorder fontSize9pt"
+                     rendered="#{cc.attrs.reference.editable(userBean.username)}">
+          <p:ajax event="change"
+                  listener="#{kcBean.markReferenceEdited(cc.attrs.reference)}"
+                  update="@([id$=save_button])"/>
+        </p:inputText>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.knowledgebase ne null}">
+        <h:outputText value="Knowledge base:" style="font-weight: bold;width: 9rem;"/>
+        <h:outputText id="kb" style="width: 28rem;"
+                      value="#{cc.attrs.reference.knowledgebase}"
+                      styleClass="noBorder fontSize9pt"/>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;"
+                     rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.user ne null}">
+        <h:outputText value="Entry from:" style="font-weight: bold;width: 9rem;"/>
+        <h:outputText id="user" style="width: 28rem;"
+                      value="#{cc.attrs.reference.user}"
+                      styleClass="noBorder fontSize9pt"/>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;">
+        <h:outputText value="Status:" style="font-weight: bold; width: 9rem;"
+                      rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.state ne null}"/>
+        <h:outputText id="state" style="width: 28rem;"
+                      value="#{cc.attrs.reference.state.toString()}"
+                      styleClass="noBorder fontSize9pt"/>
+      </p:outputPanel>
+      <p:outputPanel style="display: flex;flex-direction: row;">
+        <h:outputText value="Last changed:" style="font-weight: bold; width: 9rem;"
+                      rendered="#{cc.attrs.reference.editable(userBean.username) || cc.attrs.reference.date ne null}"/>
+        <h:outputText style="width: 28rem;"
+                      id="timestamp" value="#{cc.attrs.reference.date}"
+                      styleClass="noBorder fontSize9pt">
+          <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+        </h:outputText>
+      </p:outputPanel>
+    </p:outputPanel>
+  </p:outputPanel>
+
+</composite:implementation>
+</html>

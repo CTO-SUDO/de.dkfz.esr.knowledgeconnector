@@ -1,0 +1,155 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:outputPanel rendered="#{reference != null}" id="editEvidenceReferencePanel"
+                   style="clear: both;"
+                   styleClass="referenceDialog">
+
+        <p:panelGrid columns="2" styleClass="ui-noborder" style="width: 100%; vertical-align: top;">
+            <h:outputText value="Reference:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.reference}"/>
+
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.reference}" styleClass="noBorder fontSize9pt"
+                        placeholder="Reference"/>
+                <!-- Question circle -->
+
+                <p:outputPanel id="helpPMIDLinkReference"
+                               rendered="#{patientBean.lock_mode}">
+                    <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                </p:outputPanel>
+                <p:tooltip for="helpPMIDLinkReference"
+                           value="An entry with the format 'PMID:' followed by the PMID-number will be converted to a link in the presentation.
+                           Other formats will be displayed as entered."
+                           position="top"/>
+            </p:outputPanel>
+
+            <h:outputText value="Title:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.title}"/>
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.title}"
+                        styleClass="noBorder fontSize9pt"
+                        placeholder="Title"/>
+            </p:outputPanel>
+
+            <h:outputText value="Authors:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.authors}"/>
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.authors}"
+                        styleClass="noBorder fontSize9pt"
+                        placeholder="Authors"/>
+            </p:outputPanel>
+
+            <h:outputText value="Journal:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.journal}"/>
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.journal}"
+                        styleClass="noBorder fontSize9pt"
+                        placeholder="Journal"/>
+            </p:outputPanel>
+
+            <h:outputText value="Publication date:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.publicationdate}"/>
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.publicationdate}"
+                        styleClass="noBorder fontSize9pt" placeholder="Date"/>
+            </p:outputPanel>
+
+            <h:outputText value="URL:" style="font-weight: bold;"/>
+            <p:outputPanel>
+                <h:outputText
+                        rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.url}"/>
+                <p:inputText
+                        rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                        value="#{reference.url}"
+                        styleClass="noBorder fontSize9pt"
+                        placeholder="Link to reference"/>
+            </p:outputPanel>
+
+            <h:outputText value="Comment:" style="font-weight: bold;"/>
+            <p:textEditor widgetVar="freetexteditor"
+                          rendered="#{editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"
+                          value="#{reference.comment}"
+                          style="word-wrap:break-word;"
+                          styleClass="fontSize9pt testing" placeholder="Write a comment...">
+                <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                    <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                    <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                    <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                </f:facet>
+            </p:textEditor>
+            <h:outputText value="#{reference.comment}"
+                          rendered="#{!editorBean.editable(reference.knowledgebase,patientBean.lock_mode)}"/>
+
+        </p:panelGrid>
+    </p:outputPanel>
+
+    <p:outputPanel style="clear: both"/>
+</ui:composition>

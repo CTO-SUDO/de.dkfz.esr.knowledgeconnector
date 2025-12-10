@@ -1,0 +1,538 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="../components/template.xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <ui:define name="head"/>
+
+    <ui:define name="body">
+      <!--@elvariable id="newComment" type="de.dkfz.esr.kc_dto.comment.Comment"-->
+
+        <!--Comment container start-->
+        <p:outputPanel id="commentPanel" rendered="#{patientOverviewBean.patientOverview ne null}">
+          <p:outputPanel styleClass="topStyle"> <p:scrollTop/></p:outputPanel>
+          <h:outputText value="Comment Section"
+                        styleClass="bold"/>
+
+          <br/>
+          <br/>
+
+          <!-- ########################### Comment section ##################################-->
+
+          <div class="container1">
+            <ui:param name="newComment" value="#{commentBean.newComment}"/>
+                <div class="column1">
+                    <p:avatar icon="pi pi-user" styleClass="p-mr-2"
+                              size="large"
+                              style="background-color:#304f86; color: #ffffff"
+                              shape="circle"/>
+                </div>
+
+                <div class="column2">
+                  <p:card id="comment_card"
+                          rendered="#{commentBean.newReplyComment == null and newComment != null}">
+                    <h:outputText value="#{userBean.username}"
+                                  style="font-weight: bold;"/>
+                    <p:inputText value="#{newComment.title}"
+                                 placeholder="Write a title..."/>
+
+                    <p:textEditor value="#{newComment.comment}"
+                                  placeholder="Write a comment..."
+                                  styleClass="noBorder fontSize9pt"
+                                  style="margin-top:0.5rem; margin-bottom:0.5rem; word-wrap:break-word;"
+                    >
+                      <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                        <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-link"/>
+            <button class="ql-image"/>
+        </span>
+                        <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                      </f:facet>
+                        </p:textEditor>
+
+                        <h:outputText
+                                value="Please select one or more recipients to whom an email notification should be sent:"
+                                style="margin-right: 0.5%; margin-bottom: 5px;"/>
+                    <p:selectCheckboxMenu value="#{newComment.commentMailGroups}"
+                                          label="Select label for an email notification"
+                                          style="width: 100%; margin-bottom: 5px;"
+                                          multiple="true" filter="true"
+                                          filterMatchMode="startsWith">
+                      <f:selectItems value="#{commentBean.commentMailGroups}" var="label"
+                                     itemValue="#{label}" itemLabel="#{label.name}"/>
+                    </p:selectCheckboxMenu>
+
+                        <br/>
+
+                        <!-- Fileupload button-->
+
+                        <p:fileUpload mode="advanced"
+                                      multiple="true" auto="true"
+                                      allowTypes="/(\.|\/)(doc|docx|xls|xlsx|pdf|jpe?g|png|txt|csv|xml|ppt|pptx)$/i"
+                                      value="#{commentBean.file}"
+                                      update="form:commentPanel"
+                                      listener="#{commentBean.handleFileUpload}"  rendered="#{commentBean.withFileUpload()}"/>
+
+                    <p:outputPanel
+                      rendered="#{not empty newComment.files and commentBean.withFileUpload()}"
+                      style="margin-top: 5px; margin-bottom: 5px; line-height: 2;">
+                      <ui:repeat value="#{newComment.files}" var="file">
+
+                        <!-- file display with trash -->
+                        <p:commandLink action="#{commentBean.deleteTempFile(file.id)}"
+                                       onclick=""
+                                       update="form:commentPanel">
+                          <i class="pi pi-trash"/>
+                        </p:commandLink>
+                        <h:outputText value="#{file.name}"
+                                      style="text-decoration: underline; margin-left: 1%;"/>
+                        <br/>
+                            </ui:repeat>
+                        </p:outputPanel>
+
+                        <br/>
+
+                        <!--Send button-->
+                        <p:commandLink
+                          id="sendButton"
+                          actionListener="#{commentBean.createAddComment(userBean.username, kcBean.patient.pid)}"
+                          process="@this @([id$=comment_card])"
+                          update="form:commentPanel"
+                          onclick="PF('blockUIWidget').block();"
+                          oncomplete="PF('blockUIWidget').unblock();"
+                        >
+                          <p:outputPanel styleClass="buttonApply"
+                                         style="margin-left: 0.5rem; margin-bottom: 1rem;">
+                            <h:outputText value="Send"/>
+                          </p:outputPanel>
+                        </p:commandLink>
+
+                        <br/>
+                    </p:card>
+                </div>
+            </div>
+
+            <p:divider/>
+
+            <!-- #############################################################-->
+
+            <p:outputPanel styleClass="clear"/>
+
+            <!--Comment counter-->
+
+            <h:outputText value="#{commentBean.comments.amountComments} Comment/s"
+                          styleClass="bold"/>
+
+            <!-- ########################### Comment display ##################################-->
+
+            <ui:repeat value="#{commentBean.comments.comments}" var="comment">
+
+                <div class="container1">
+                    <div class="column1">
+                        <p:avatar icon="pi pi-user" styleClass="p-mr-2"
+                                  size="large"
+                                  style="background-color:#304f86; color: #ffffff"
+                                  shape="circle"/>
+                    </div>
+
+                    <div class="column2">
+                        <p:card>
+                            <div style="margin-bottom: 5px;">
+                                <h:outputText value="#{comment.title}"
+                                              style="margin-right: 0.5%; font-weight: bold;"/>
+                                <br/>
+                                <h:outputText value="#{comment.user}"
+                                              style="font-size: 10pt; margin-right: 0.5%;"/>
+
+                                <h:outputText value="#{comment.date}"
+                                              style="font-size: 10pt; margin-right: 1%;">
+                                    <f:convertDateTime type="localDateTime"
+                                                       pattern=" dd.MM.yyyy HH:mm"/>
+                                </h:outputText>
+
+                                <!--Trash button delete comment-->
+                                <p:commandLink rendered="#{userBean.username.equals(comment.user)}"
+                                               action="#{commentBean.deleteComment(comment)}"
+                                               process="@this"
+                                               onclick="" update="form:commentPanel">
+                                  <i class="pi pi-trash" style="float: right;"/>
+                                  <p:confirm header="Confirmation"
+                                             message="Are you sure you want to delete this comment? Every reply to this comment will also be deleted."/>
+                                </p:commandLink>
+                            </div>
+
+                          <!-- label colors -->
+                          <ui:repeat value="#{comment.commentMailGroups}" var="mailgroup">
+                            <p:tag value="#{mailgroup.name}"
+                                   style="margin-right: 0.4%;
+                                   background-color: #{commentBean.groupLabel(mailgroup)};
+                                   color: #{commentBean.invertColor(commentBean.groupLabel(mailgroup))};"/>
+                          </ui:repeat>
+
+                            <br/>
+
+                            <p:divider/>
+
+                            <!-- comment textoutput -->
+
+                            <h:outputText value="#{comment.comment}" escape="false"/>
+
+                            <br/>
+                            <br/>
+
+                            <!-- file output -->
+                            <p:outputPanel rendered="#{not empty comment.files}">
+                                <ui:repeat value="#{comment.files}" var="file">
+
+                                    <p:commandLink
+                                            rendered="#{userBean.username.equals(comment.user)}"
+                                            actionListener="#{commentBean.deleteFile(file.id)}"
+                                            onclick="" update="form:commentPanel">
+                                        <i class="pi pi-trash"/>
+                                    </p:commandLink>
+
+                                    <p:commandLink rendered="#{not empty file}"
+                                                   ajax="false"
+                                                   type="button"
+                                                   onclick="PrimeFaces.monitorDownload(startDownload, stopDownload);"
+                                                   actionListener="#{commentBean.getCommentFile(comment, file)}"
+                                                   value="#{file.name}"
+                                                   style="text-decoration: underline; margin-left: 1%;">
+                                        <p:fileDownload value="#{commentBean.downloadFile}"/>
+                                    </p:commandLink>
+
+                                    <br/>
+                                </ui:repeat>
+                            </p:outputPanel>
+
+                            <br/>
+
+                            <!-- reply button -->
+                            <p:commandLink style="float: right;"
+                                           action="#{commentBean.handleReplyInput(comment.comment_id, userBean.username)}"
+                                           onclick="PF('blockUIWidget').block();"
+                                           oncomplete="PF('blockUIWidget').unblock();"
+                                           process="@this"
+                                           update="form:commentPanel">
+                                <p:outputPanel styleClass="buttonApply"
+                                               style="margin-left: 10px; margin-bottom: 20px;">
+                                    <h:outputText value="Reply"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+
+                            <!-- hide replies button -->
+                            <p:commandLink
+                                    rendered="#{comment.replyoutput eq true and commentBean.answer(comment) eq true}"
+                                    style="float: right; margin-right: 1%;"
+                                    action="#{commentBean.handleReplyOutput(comment.comment_id)}"
+                                    onclick=""
+                                    update="form:commentPanel">
+                                <p:outputPanel styleClass="buttonApply"
+                                               style="margin-left: 10px; margin-bottom: 20px;">
+                                    <h:outputText value="Hide replies"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+
+                            <!-- show replies button -->
+                            <p:commandLink
+                                    rendered="#{comment.replyoutput eq false and commentBean.answer(comment) eq true}"
+                                    style="float: right; margin-right: 1%;"
+                                    action="#{commentBean.handleReplyOutput(comment.comment_id)}"
+                                    onclick=""
+                                    update="form:commentPanel">
+                                <p:outputPanel styleClass="buttonApply"
+                                               style="margin-left: 10px; margin-bottom: 20px;">
+                                    <h:outputText value="Show replies"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                            <br/>
+                        </p:card>
+                    </div>
+
+                </div>
+
+                <!-- #############################################################-->
+
+                <br/>
+
+                <!-- ########################### Comment reply input | comments under comment ##################################-->
+
+                <p:outputPanel rendered="#{comment.replycomment == true}">
+                    <div class="container1" style="margin-left: 5%;">
+                        <div class="column1">
+                            <p:avatar icon="pi pi-user" styleClass="p-mr-2"
+                                      size="large"
+                                      style="background-color:#304f86; color: #ffffff"
+                                      shape="circle"/>
+                        </div>
+
+                        <div class="column2">
+                            <p:card>
+
+                                <!--Trash button delete comment-->
+                                <p:commandLink action="#{commentBean.deleteReply(comment)}"
+                                               process="@this" update="form:commentPanel">
+                                    <i class="pi pi-trash" style="float: right;"/>
+                                    <p:confirm header="Confirmation"
+                                               message="Are you sure you want to delete this comment?"/>
+                                </p:commandLink>
+
+                                <!-- label colors -->
+                                <h:outputText value="#{userBean.username}"
+                                              style="margin-right: 0.5%; font-weight: bold; margin-bottom: 5px;"/>
+                                <br/>
+                                <!-- comment input area in reply-->
+                              <p:textEditor value="#{commentBean.newReplyComment.comment}"
+                                            placeholder="Write a Comment..."
+                                            styleClass="noBorder fontSize9pt"
+                                            style="margin-top:0.5rem; margin-bottom:0.5rem; word-wrap:break-word;">
+                                <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                                  <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                                  <span class="ql-formats">
+            <button class="ql-link"/>
+            <button class="ql-image"/>
+        </span>
+                                  <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                                </f:facet>
+                                </p:textEditor>
+
+                                <h:outputText
+                                        value="Please select one or more recipients to whom an email notification should be sent:"
+                                        style="margin-right: 0.5%; margin-bottom: 5px;"/>
+                              <p:selectCheckboxMenu
+                                value="#{commentBean.newReplyComment.commentMailGroups}"
+                                updateLabel="true"
+                                label="Select many" style="width: 100%; margin-bottom: 5px;"
+                                multiple="true" filter="true" filterMatchMode="startsWith">
+                                <f:selectItems value="#{commentBean.getCommentMailGroups()}"
+                                               var="label"
+                                               itemValue="#{label}" itemLabel="#{label.name}"/>
+                              </p:selectCheckboxMenu>
+
+                                <!-- fileupload button in reply-->
+                                <p:fileUpload mode="advanced"
+                                              multiple="true" auto="true"
+                                              allowTypes="/(\.|\/)(doc|docx|xls|xlsx|pdf|jpe?g|png|txt|csv|xml|ppt|pptx)$/i"
+                                              value="#{commentBean.replyFile}"
+                                              update="form:commentPanel"
+                                              listener="#{commentBean.handleReplyFileUpload}" rendered="#{commentBean.withFileUpload()}"/>
+
+                                <p:outputPanel
+                                        rendered="#{not empty commentBean.replyFiles and commentBean.withFileUpload()}"
+                                        style="margin-top: 5px; margin-bottom: 5px; line-height: 2;">
+                                    <ui:repeat value="#{commentBean.newReplyComment.files}"
+                                               var="file">
+                                        <!-- file display with trash -->
+
+                                        <p:commandLink
+                                                action="#{commentBean.deleteTempFile(file.id)}"
+                                                onclick=""
+                                                update="form:commentPanel">
+                                            <i class="pi pi-trash"/>
+                                        </p:commandLink>
+                                        <h:outputText value="#{file.name}"
+                                                      style="text-decoration: underline; margin-left: 1%;"/>
+                                        <br/>
+                                    </ui:repeat>
+                                </p:outputPanel>
+
+                                <br/>
+
+                                <!--Send button-->
+                                <p:commandLink id="replySendButton"
+                                               style="float: right;"
+                                               action="#{commentBean.createAddReplyComment(userBean.username, comment.comment_id, comment.user, kcBean.patient.pid)}"
+                                               onclick="PF('blockUIWidget').block();"
+                                               oncomplete="PF('blockUIWidget').unblock();"
+                                               process="@form"
+                                               update="form:commentPanel">
+                                  <p:outputPanel styleClass="buttonApply"
+                                                 style="margin-left: 10px; margin-bottom: 20px;">
+                                    <h:outputText value="Send"/>
+                                  </p:outputPanel>
+                                  <p:confirm header="Confirmation"
+                                             message="You have not enter a reply text. Do you really want to send this comment?"
+                                             disabled="#{commentBean.newReplyComment.comment eq null ? true:false}"/>
+                                </p:commandLink>
+
+                                <br/>
+                            </p:card>
+                        </div>
+                    </div>
+                    <br/>
+                </p:outputPanel>
+
+                <!-- #############################################################-->
+
+
+                <!--################################## Comment reply output | comment under comment ###############################################-->
+
+                <p:outputPanel rendered="#{comment.replyoutput eq true }">
+                    <ui:repeat value="#{comment.answers}" var="furtherRemark">
+
+                        <div class="container1" style="margin-left: 5%;">
+                            <div class="column1">
+                                <p:avatar icon="pi pi-user" styleClass="p-mr-2"
+                                          size="large"
+                                          style="background-color:#304f86; color: #ffffff"
+                                          shape="circle"/>
+                            </div>
+
+                            <div class="column2">
+                                <p:card>
+                                    <div style="margin-bottom: 5px;">
+                                        <h:outputText value="#{furtherRemark.user}"
+                                                      style="margin-right: 0.5%; font-weight: bold;"/>
+                                        <h:outputText value="#{furtherRemark.date}"
+                                                      style="margin-right: 1%;">
+                                            <f:convertDateTime type="localDateTime"
+                                                               pattern=" dd.MM.yyyy HH:mm"/>
+                                        </h:outputText>
+                                        <!--Trash button-->
+
+                                        <p:commandLink
+                                                rendered="#{userBean.username.equals(furtherRemark.user)}"
+                                                action="#{commentBean.deleteComment(furtherRemark)}"
+                                                onclick="" update="form:commentPanel">
+                                            <i class="pi pi-trash" style="float: right;"/>
+                                            <p:confirm header="Confirmation"
+                                                       message="Are you sure you want to delete this comment?"/>
+                                        </p:commandLink>
+                                    </div>
+
+                                    <!-- label colors -->
+                                  <ui:repeat value="#{furtherRemark.commentMailGroups}"
+                                             var="mailgroup">
+                                    <p:tag value="#{mailgroup.name}"
+                                           style="margin-right: 0.4%;
+                                            background-color: #{commentBean.groupLabel(mailgroup)};
+                                            color: #{commentBean.invertColor(commentBean.groupLabel(mailgroup))};"/>
+                                  </ui:repeat>
+
+                                    <br/>
+                                    <p:divider/>
+
+                                    <!-- comment output -->
+
+                                    <h:outputText value="#{furtherRemark.comment}" escape="false"/>
+
+                                    <br/>
+                                    <br/>
+
+                                    <!-- file output -->
+                                    <p:outputPanel rendered="#{not empty furtherRemark.files}">
+                                        <ui:repeat value="#{furtherRemark.files}" var="file">
+
+                                            <p:commandLink
+                                                    rendered="#{userBean.username.equals(furtherRemark.user)}"
+                                                    actionListener="#{commentBean.deleteFile(file.id)}"
+                                                    onclick=""
+                                                    update="form:commentPanel">
+                                                <i class="pi pi-trash"/>
+                                            </p:commandLink>
+
+                                            <p:commandLink ajax="false"
+                                                           type="button"
+                                                           onclick="PrimeFaces.monitorDownload(startDownload, stopDownload);"
+                                                           actionListener="#{commentBean.getCommentFile(furtherRemark, file)}"
+                                                           value="#{file.name}"
+                                                           style="text-decoration: underline; margin-left: 1%;">
+                                                <p:fileDownload
+                                                        value="#{commentBean.downloadFile}"/>
+                                            </p:commandLink>
+                                            <br/>
+                                        </ui:repeat>
+                                    </p:outputPanel>
+
+                                </p:card>
+                            </div>
+                        </div>
+                        <br/>
+                    </ui:repeat>
+
+                    <!-- Scroll back to top-->
+                    <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                                 icon="pi pi-arrow-up"/>
+
+                </p:outputPanel>
+                <!-- #############################################################-->
+
+                <br/>
+
+            </ui:repeat>
+        </p:outputPanel>
+    </ui:define>
+</ui:composition>

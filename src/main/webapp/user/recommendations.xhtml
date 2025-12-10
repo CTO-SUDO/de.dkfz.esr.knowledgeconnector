@@ -1,0 +1,59 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+    <ui:define name="head">
+    </ui:define>
+    <ui:define name="body">
+
+      <ui:include src="../resources/kc/recommendations/recommendations_table.xhtml"/>
+
+        <!--     ########################################## Under Table #############################################################-->
+
+        <p:divider/>
+
+        <p:outputPanel styleClass="clear"/>
+
+      <!-- more Information tables -->
+
+        <p:outputPanel
+                rendered="#{recommendationBean.biomarkerDataList ne null and not empty recommendationBean.biomarkerDataList}">
+            <ui:include src="../resources/kc/moreInfoDrugs.xhtml">
+                <ui:param name="biomarkerDataType"
+                          value="#{recommendationBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoBEAs.xhtml">
+                <ui:param name="biomarkerDataType"
+                          value="#{recommendationBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoBiomarker.xhtml">
+                <ui:param name="biomarkerDataType"
+                          value="#{recommendationBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoPathways.xhtml">
+                <ui:param name="biomarkerDataType"
+                          value="#{recommendationBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/pharmacogenomic/moreInfoPharmacogenomic.xhtml">
+                <ui:param name="biomarkerDataType"
+                          value="#{recommendationBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+        </p:outputPanel>
+
+        <br/>
+        <br/>
+    </ui:define>
+
+</ui:composition>

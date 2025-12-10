@@ -1,0 +1,211 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+    <ui:define name="head">
+    </ui:define>
+
+    <ui:define name="body">
+
+        <p:card>
+            <p:outputPanel styleClass="headerCSS">
+                <p:outputPanel styleClass="topStyle"> <p:scrollTop/></p:outputPanel>
+                <p:dataTable var="biomarker"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{biomarkerOverviewBean.biomarkerDataList}"
+                             widgetVar="biomarkerOverviewTable"
+                             varStatus="status"
+                             emptyMessage="No biomarker selected yet"
+
+                             paginator="true"
+                             rows="10"
+                             rowIndexVar="row"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                             rowsPerPageTemplate="10,25,50"
+                             pageLinks="5"
+
+                             onerror="errorConnection"
+                             rowKey="#{biomarker.id}">
+
+                    <!-- Biomarker -->
+                    <p:column headerText="Biomarker">
+                        <ui:repeat
+                                rendered="#{biomarker.variants ne null and biomarker.variants.size() gt 0}"
+                                value="#{biomarker.variants}" var="variant">
+                            <h:outputText value="#{variant.gene}"/>
+                            <br/>
+                            <p:outputPanel
+                                    rendered="#{variant.type ne null and not empty variant.type}">
+                                <h:outputText value="#{msg[variant.type]}"/>
+                                <br/>
+                            </p:outputPanel>
+                            <p:outputPanel
+                                    rendered="#{variant.variant_on_protein ne null and not empty variant.variant_on_protein}">
+                                <h:outputText value="#{variant.variant_on_protein}"/>
+                                <br/>
+                            </p:outputPanel>
+                            <h:outputText value="#{variant.sample}"/>
+                            <br/>
+                        </ui:repeat>
+                        <ui:repeat
+                                rendered="#{biomarker.ibms ne null and biomarker.ibms.size() gt 0}"
+                                value="#{biomarker.ibms}" var="ibm">
+                            <h:outputText value="#{ibm.name}"/>
+                            <br/>
+                            <h:outputText value="#{ibm.biosample_id}"/>
+                            <br/>
+                        </ui:repeat>
+                        <ui:repeat
+                                rendered="#{biomarker.custom ne null and biomarker.custom.size() gt 0}"
+                                value="#{biomarker.custom}" var="custom">
+                            <h:outputText value="#{custom}"/>
+                            <br/>
+                        </ui:repeat>
+                    </p:column>
+
+                    <!-- Recommending user -->
+                    <p:column headerText="Recommending User">
+                        <h:outputText value="#{biomarker.user}"/>
+                    </p:column>
+
+                    <!-- Used select-->
+                    <p:column headerText="Use for Recommendation"
+                              style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 160px;">
+                        <p:selectBooleanCheckbox value="#{biomarker.used}">
+                            <p:ajax update="@widgetVar(biomarkerOverviewTable)"
+                                    listener="#{biomarkerOverviewBean.switchUsed(biomarker)}"/>
+                        </p:selectBooleanCheckbox>
+                    </p:column>
+
+                    <!-- Validation -->
+                    <p:column headerText="Validated"
+                              style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 160px;">
+                        <p:triStateCheckbox value="#{biomarker.validatedString}">
+                            <p:ajax event="change"
+                                    update="@widgetVar(biomarkerOverviewTable) @([id$=biomarkerStatus])"
+                                    onstart="PF('blockUIWidget').block();"
+                                    oncomplete="PF('blockUIWidget').unblock();"
+                                    listener="#{kcBean.switchBiomarkerValidation(biomarker, userBean.username)}"/>
+                        </p:triStateCheckbox>
+
+                        <p:outputPanel
+                                rendered="#{biomarker ne null and biomarker.getValidated() ne null and biomarker.getFormattedDate() ne null and biomarker.getValidation_user() ne null}">
+                            <h:outputText value="#{biomarker.validation_user}"/>
+                            <br/>
+                            <h:outputText value="#{biomarker.getFormattedDate()}"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!-- More Info button-->
+                    <p:column headerText="">
+                        <p:commandLink
+                                action="#{kcBean.openMoreInfoBiomarkerOverview(biomarker)}"
+                                update="@widgetVar(drug_tab) @widgetVar(drug_info_dialog) @widgetVar(biomarkerTab)
+                                 @widgetVar(biomarkerDescriptionDialog) @widgetVar(pathway_tab)
+                                  @widgetVar(pathway_info_dialog) @widgetVar(bea_tab) @widgetVar(effect_dialog)
+                                   @widgetVar(biomarkerOverviewTable)"
+                                onstart="PF('blockUIWidget').block();"
+                                oncomplete="PrimeFaces.scrollTo(PF('drug_tab').id); PF('drug_tab').select(0);PF('blockUIWidget').unblock();">
+                            <p:outputPanel
+                                    styleClass="styleButton2 #{biomarker.id eq biomarkerOverviewBean.selectedBiomarkerData.id ? 'highlight' : ''}">
+                                <h:outputText value="More Info"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+
+                    <!-- Delete-->
+                    <p:column headerText="Delete"
+                              style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 160px;">
+                        <p:commandLink
+                                actionListener="#{kcBean.deleteBiomarker(biomarker)}"
+                                onstart="PF('blockUIWidget').block();"
+                                oncomplete="PF('blockUIWidget').unblock();"
+                                update="@widgetVar(biomarkerOverviewTable)">
+                            <i class="pi pi-trash"/>
+                        </p:commandLink>
+                    </p:column>
+
+                </p:dataTable>
+
+            </p:outputPanel>
+
+            <!-- ###############################################################-->
+            <!-- New biomarker button-->
+
+            <p:commandLink style="float: right;"
+                           action="#{biomarkerOverviewBean.addNewBiomarker(kcBean.patient.pid, userBean.username)}"
+                           update="@widgetVar(new_biomarker_dialog)"
+                           onclick="PF('blockUIWidget').block();"
+                           process="@this">
+                <p:outputPanel styleClass="buttonApply"
+                               style="margin-left: 10px; margin-top: 10px;">
+                    <h:outputText value="New Biomarker"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <br/>
+            <br/>
+
+        </p:card>
+
+        <!--     ########################################## Under Table #############################################################-->
+
+        <p:divider/>
+
+        <p:outputPanel styleClass="clear"/>
+
+        <!-- Output more Information tables -->
+
+        <p:outputPanel
+                rendered="#{biomarkerOverviewBean.biomarkerDataList ne null and not empty biomarkerOverviewBean.biomarkerDataList}">
+            <ui:include src="../resources/kc/moreInfoDrugs.xhtml">
+                <ui:param name="drugInformation" value="#{moreInfoBean.selectedDrugInformation}"/>
+                <ui:param name="biomarkerDataType"
+                          value="#{biomarkerOverviewBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoBiomarker.xhtml">
+                <ui:param name="biomarkerDescription"
+                          value="#{moreInfoBean.selectedBiomarkerDescription}"/>
+                <ui:param name="biomarkerDataType"
+                          value="#{biomarkerOverviewBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoPathways.xhtml">
+                <ui:param name="pathwayDescription"
+                          value="#{moreInfoBean.selectedPathwayDescription}"/>
+                <ui:param name="biomarkerDataType"
+                          value="#{biomarkerOverviewBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+            <ui:include src="../resources/kc/moreInfoBEAs.xhtml">
+                <ui:param name="beaObject" value="#{moreInfoBean.selectedBeaObject}"/>
+                <ui:param name="biomarkerDataType"
+                          value="#{biomarkerOverviewBean.getSelectedBiomarkerType()}"/>
+            </ui:include>
+
+            <!-- Scroll back to top-->
+            <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                         icon="pi pi-arrow-up"/>
+
+        </p:outputPanel>
+
+        <br/>
+        <br/>
+
+    </ui:define>
+</ui:composition>

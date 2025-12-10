@@ -1,0 +1,31 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+
+    <!-- Sidebar-->
+    <p:outputPanel id="main_content_buttons" styleClass="main_content_buttons">
+        <ui:include src="../components/buttonbar.xhtml"/>
+    </p:outputPanel>
+
+    <p:outputPanel id="main_content_body" styleClass="main_content_body">
+
+    <ui:insert name="body"/>
+
+    </p:outputPanel>
+    <p:growl id="growl" showDetail="true" widgetVar="saveGrowl"
+             life="2000"/>
+
+</ui:composition>

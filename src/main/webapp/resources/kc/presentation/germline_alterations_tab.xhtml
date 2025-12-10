@@ -1,0 +1,179 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+>
+    <!--@elvariable id="gene" type="de.dkfz.esr.kc_dto.kc_pool.PresentationGene"-->
+    <p:tab title="Germline and Further Alterations" id="germline_alterations_tab">
+
+        <!-- gene table -->
+        <p:dataTable var="gene"
+                     id="presentation_gene_table"
+                     stripedRows="true"
+                     showGridlines="true"
+                     allowUnsorting="true"
+                     size="small"
+                     value="#{presentationBean.getSelectedGenesBySample(kcBean.shortSelectedSamples)}"
+                     widgetVar="geneTable"
+                     emptyMessage="No data found for this patient"
+                     rowIndexVar="row"
+                     sortMode="single">
+
+            <!-- Select -->
+
+            <p:column
+              headerText="MTB Report"
+              style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 10%;">
+                <p:selectBooleanCheckbox
+                  id="mtb_report_checkbox_2"
+                  value="#{gene.selected}"
+                  disabled="#{presentationBean.presentation.finished}"/>
+            </p:column>
+
+            <!-- Germlines -->
+
+            <p:column headerText="Germline Alteration"
+                      style="width: 20%;">
+                <i><b> <h:outputText id="germline"
+                                     value="#{gene.gene}"/></b>
+                    <h:outputText value=": #{gene.info}"/></i>
+            </p:column>
+
+            <p:column headerText="Sample"
+                      style="width: 10%;">
+                <h:outputText value="#{gene.sample}"/>
+            </p:column>
+
+            <!-- Addition -->
+
+            <p:column headerText="Addition"
+                      style="width: 60%;">
+                <p:inputText id="addition" style="width: 100%;"
+                             value="#{gene.comment}"
+                             rendered="#{!presentationBean.presentation.finished}"/>
+                <h:outputText value="#{gene.comment}"
+                              rendered="#{presentationBean.presentation.finished}"/>
+            </p:column>
+
+        </p:dataTable>
+
+        <br/>
+
+        <!-- further changes -->
+        <h:outputText value="Further Alterations:"
+                      style="font-weight: bold;"/>
+        <p:textEditor value="#{presentationBean.presentation.comment}"
+                      id="further_alterations"
+                      styleClass="noBorder  headerColor"
+                      rendered="#{!presentationBean.presentation.finished}"
+                      style="width: 100%; margin-bottom:0.5rem; word-wrap:break-word;font-size: #{presentationBean.fontSize}rem"
+                      placeholder="Type in Text...">
+            <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+            </f:facet>
+        </p:textEditor>
+        <h:outputText value="#{presentationBean.presentation.comment}"
+                      rendered="#{presentationBean.presentation.finished}"
+                      id="presentationComment" escape="false"/>
+        <p:outputPanel rendered="#{presentationBean.diagnosticBiomarkers.size() ge 1}">
+            <p:dataTable id="diagnostic_biomarkers_table"
+                         var="diagnostic_biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{presentationBean.diagnosticBiomarkers}"
+                         varStatus="status"
+                         emptyMessage="No Prognostic or Diagnostic Biomarker available"
+                         rowIndexVar="row">
+
+                <p:column headerText="Diagnostic Biomarkers">
+
+                    <p:outputPanel>
+                        <ui:include
+                                src="presentation_recommendation_content.xhtml">
+                            <ui:param name="recommendation"
+                                      value="#{diagnostic_biomarker}"/>
+                            <ui:param name="prognostic_diagnostic_biomarker"
+                                      value="true"/>
+                        </ui:include>
+                    </p:outputPanel>
+
+                </p:column>
+            </p:dataTable>
+        </p:outputPanel>
+
+        <p:outputPanel rendered="#{presentationBean.prognosticBiomarkers.size() ge 1}">
+            <p:dataTable id="prognostic_biomarkers_table"
+                         var="prognostic_biomarker"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{presentationBean.prognosticBiomarkers}"
+                         varStatus="status"
+                         emptyMessage="No Prognostic Biomarker available"
+                         rowIndexVar="row">
+                <p:column headerText="Prognostic Biomarkers">
+
+                    <p:outputPanel>
+                        <ui:include
+                                src="presentation_recommendation_content.xhtml">
+                            <ui:param name="recommendation"
+                                      value="#{prognostic_biomarker}"/>
+                            <ui:param name="prognostic_diagnostic_biomarker"
+                                      value="true"/>
+                        </ui:include>
+                    </p:outputPanel>
+
+                </p:column>
+
+            </p:dataTable>
+        </p:outputPanel>
+
+    </p:tab>
+</ui:composition>

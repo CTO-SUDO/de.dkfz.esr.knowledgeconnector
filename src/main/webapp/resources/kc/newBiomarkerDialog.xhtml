@@ -1,0 +1,82 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:focus context="new_biomarker_panel" id="new_biomarker_focus"/>
+
+    <p:outputPanel id="new_biomarker_panel"
+                   rendered="#{biomarkerOverviewBean.newBiomarkerData ne null}">
+
+        <!-- new biomarker input -->
+
+        <h:outputText value="Biomarker: *"/>
+        <br/>
+        <br/>
+        <p:inputText value="#{biomarkerOverviewBean.newBiomarker}"
+                     id="new_biomarker"
+                     required="true"
+                     label="Biomarker"
+                     placeholder="Write name of new Biomarker...">
+            <p:ajax event="change"/>
+            <p:ajax update="new_biomarker_msg" event="keyup"/>
+        </p:inputText>
+        <p:message for="new_biomarker" id="new_biomarker_msg"/>
+
+    </p:outputPanel>
+
+    <br/>
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <p:messages id="error_messages">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <!-- save button -->
+            <p:commandLink
+              id="save_button"
+              resetValues="true"
+              update="@widgetVar(biomarkerRecommendationTable) @widgetVar(biomarkerOverviewTable) @([id$=new_biomarker_panel]) @([id$=new_biomarker_focus])"
+                    process="@this @([id$=new_biomarker_panel])"
+                    action="#{kcBean.saveNewBiomarker()}"
+                    style="float: right;"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onclick="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button   -->
+            <p:commandLink
+                    id="cancel_button"
+                    update="@widgetVar(new_biomarker_dialog)"
+                    process="@this"
+                    action="#{biomarkerOverviewBean.cancelNewBiomarker()}"
+                    style="float: right;"
+                    onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

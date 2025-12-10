@@ -1,0 +1,244 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html
+        xmlns:h="http://xmlns.jcp.org/jsf/html"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+        xmlns:pe="http://primefaces.org/ui/extensions"
+        xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<h:head>
+  <link rel="shortcut icon" type="image/x-icon"
+        href="#{request.contextPath}/unprotected/images/kc_favicon.ico"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+
+    <title><ui:insert name="title">#{kcBean.name} Home</ui:insert></title>
+    <ui:insert name="head"/>
+
+  <link rel="stylesheet" href="${request.contextPath}/unprotected/css/landingpage.css"
+          type="text/css" title="Default Style"/>
+  <link rel="stylesheet" href="${request.contextPath}/unprotected/css/general.css"
+          type="text/css" title="Default Style"/>
+
+    <pe:blockUI widgetVar="indexBlockUIWidget" cssOverlay="{opacity:0.5}">
+        <h:panelGrid columns="2" styleClass="block-contents leftContainer"
+                     style="text-align: center; margin-left: auto; margin-right: auto; left: 50%;">
+            <h:graphicImage library="images" name="ajax-loader1.gif" styleClass="block-ui-image"
+                            style="text-align: center; margin-left: auto; margin-right: auto;"/>
+            <br/>
+            <h:outputText value="Please wait..." styleClass="block-ui-text"
+                          style="text-align: center; margin-left: auto; margin-right: auto;"/>
+        </h:panelGrid>
+    </pe:blockUI>
+    <p:spinner style="visibility: hidden"/>
+</h:head>
+
+<f:metadata>
+    <f:viewParam id="pid" name="pid" value="#{kcBean.url_pid}"/>
+    <f:viewParam id="view" name="view" value="#{kcBean.view}"/>
+    <f:viewAction action="#{kcBean.loadPatientFromIndex(userBean.username)}"/>
+</f:metadata>
+
+<h:body>
+    <h:form id="idx_form">
+<p:outputPanel styleClass="index_panel">
+  <h:messages globalOnly="true"/>
+  <!-- Logo -->
+  <p:outputPanel styleClass="index_logos">
+    <p:outputPanel style="margin-right: auto; margin-left: 5%;">
+      <h:graphicImage value="/unprotected/images/dkfz_logo_white_eng.svg"/>
+    </p:outputPanel>
+
+    <p:outputPanel style="margin-right: 5%; margin-left: auto;">
+      <ui:repeat var="logo" value="#{kcBean.getLogosIndex()}"
+                 rendered="#{kcBean.getLogosIndex() ne null and kcBean.getLogosIndex().size()>0}">
+        <p:outputPanel style="margin-right: 1rem; margin-left: 1rem;">
+          <h:graphicImage value="#{logo.getUrl().toString()}"/>
+        </p:outputPanel>
+      </ui:repeat>
+    </p:outputPanel>
+  </p:outputPanel>
+
+  <!-- Main DIV 100% -->
+  <p:outputPanel style="margin: 1% 5% 1% 5%;">
+    <p:outputPanel style="width: 60%;" styleClass="item">
+
+      <p:outputPanel style="width: 100%;" styleClass="item">
+        <h:panelGroup style="text-align: left; color: white;">
+          <h:panelGroup styleClass="header">
+            <h1>Knowledge Connector</h1>
+          </h:panelGroup>
+
+          <p>The Knowledge Connector is the result of close interdisciplinary collaboration between translational oncologists, bioinformaticians, biologists and medical informaticians at the
+            <h:outputLink value="https://www.dkfz.de/en/index.html" target="_blank"
+                                          style="color:white">German Cancer Research Center</h:outputLink> (DKFZ) and the
+                            <h:outputLink value="https://www.nct-heidelberg.de/" target="_blank"
+                                          style="color:white">National Center for Tumor Diseases</h:outputLink> (NCT) Heidelberg.
+                            With this software, we support physicians in making therapy recommendations for patients based on molecular biomarkers and relevant clinical data.
+                            To do this, we integrate data from internal and external knowledge databases into a central database, give users the opportunity to add their own information and thus build an internal knowledge database, and enable physicians to search for and document therapy recommendations with their underlying evidence in one interface.
+                            In a presentation mode, the therapy recommendations and key clinical and molecular patient characteristics are then presented to the molecular tumor board (MTB), where they can be discussed and finalized before the Knowledge Connector automatically generates a Word document with an MTB report.
+                            In this way we hope to contribute to an increase in the number of patients benefiting from precision medicine.
+                        </p>
+                        <p:outputPanel rendered="#{!kcBean.isPub()}">
+                            To access the user interface for preparing and conducting MTBs, please press the
+                            <b>MTB Preparation</b> button.
+                            In the
+                            <b>Patients Overview</b> you get an overview of all patients who are accessible in the KC.
+                            To plan and perform MTBs, open the <b>MTB Organisation</b>.
+                            And if you want to access the internal Block of Clinical Knowledge Base, select
+                            <b>BoCKbase</b>.
+                        </p:outputPanel>
+          <p:outputPanel rendered="#{kcBean.isPub()}">
+            To access the user interface for preparing and conducting MTBs, please click on the <b>Patient Overview</b> button and select one of the patients from the publication: P1, P2, P3, P4 or P5..
+          </p:outputPanel>
+          <p:outputPanel rendered="">
+            To access the user interface for preparing and conducting MTBs, please press the
+            <b>MTB Preparation</b> button.
+            In the
+            <b>Patients Overview</b> you get an overview of all patients who are accessible in the KC.
+            To plan and perform MTBs, open the <b>MTB Organisation</b>.
+            And if you want to access the internal Block of Clinical Knowledge Base, select
+            <b>BoCKbase</b>.
+          </p:outputPanel>
+                    </h:panelGroup>
+                </p:outputPanel>
+
+                    <p:outputPanel style="width: 100%;" styleClass="item">
+
+                        <!-- Button MTB Preparation -->
+                        <h:panelGroup
+                                style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink action="#{kcBean.openPatientFromIndex(null)}"
+                                           onstart="PF('indexBlockUIWidget').block();"
+                                           rendered="#{kcBean.getControlElements().getLanding_site().getShow_mtb_prep() and kcBean.getPreparationSite() ne null}">
+                              <p:outputPanel id="idx_ibms_button" styleClass="myButton">
+                                <h:outputText value="MTB Preparation"/>
+                              </p:outputPanel>
+                            </p:commandLink>
+                        </h:panelGroup>
+
+                        <!-- Button MTB-Organisation -->
+                        <h:panelGroup
+                                style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink action="#{kcBean.openMTBSite(null, false)}"
+                                           onstart="PF('indexBlockUIWidget').block();"
+                                           style="margin-left: 1%;"
+                                           rendered="#{kcBean.getControlElements().getLanding_site().getShow_mtb_org()}">
+                                <p:outputPanel id="idx_tubo_button" styleClass="myButton">
+                                    <h:outputText value="MTB Organisation"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </h:panelGroup>
+
+                        <!-- Button Patients Overview -->
+                        <h:panelGroup
+                                style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink action="#{kcBean.openPatientOverview(true)}"
+                                           onstart="PF('indexBlockUIWidget').block();"
+                                           style="margin-left: 1%;"
+                                           rendered="#{kcBean.getControlElements().getLanding_site().getShow_patient_overview()}">
+                                <p:outputPanel id="idx_po_button" styleClass="myButton">
+                                    <h:outputText value="Patients Overview"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </h:panelGroup>
+
+                        <!-- Button BoCKbase -->
+                        <h:panelGroup
+                                style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink action="#{kcBean.openKDB()}"
+                                           onstart="PF('indexBlockUIWidget').block();"
+                                           style="margin-left: 1%;"
+                                           rendered="#{kcBean.isKDBLinked() and kcBean.getControlElements().getLanding_site().getShow_bockbase()}">
+                                <p:outputPanel id="idx_kdb_button" styleClass="myButton">
+                                    <h:outputText value="BoCKbase"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </h:panelGroup>
+
+                    </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel style="width: 30%;" styleClass="item">
+                <h:graphicImage name="/images/landingpage.svg"/>
+            </p:outputPanel>
+
+            <p:outputPanel style="width: 50%;" styleClass="item">
+                <h:panelGroup style="text-align: left; color: white;">
+
+                    <!-- logo 1 -->
+                    <p:outputPanel styleClass="clearfix">
+                      <h:graphicImage value="/unprotected//images/dkfz_logo_white_eng.svg"
+                                      style="float:left; width: 30%;"/>
+                    </p:outputPanel>
+
+                    <!-- text1 -->
+                    <h:panelGroup styleClass="header">
+                        <h3>CTO Secondary Use of Data in Oncology (CTO-SUDO):</h3>
+                    </h:panelGroup>
+
+                    <p>Emerged from the Division of Medical Informatics for Translational Oncology (MITRO), the <h:outputLink value="https://www.dkfz.de/de/clinical-trial-office/ctosudo.html" target="_blank" style="color:white">CTO-SUDO</h:outputLink> working group continues essential tasks in the
+                        <h:outputLink value="https://www.dkfz.de/de/clinical-trial-office/index.html" target="_blank" style="color:white">Clinical Trial Office</h:outputLink> (CTO) department of the DKFZ.
+                    </p>
+                    <p>Clinical data from interventional and observational studies, together with medically relevant scientific information such as data from molecular tumor characterizations at DKFZ,
+                        are integrated into a central Clinical Trial Data Repository (CTDR) and made available to DKFZ scientists and cooperation partners for primary and <h:outputLink value="https://www.dkfz.de/de/clinical-trial-office/sekundaernutzung.html" target="_blank" style="color:white">secondary use</h:outputLink>.
+                    </p>
+                    <p>Based on the preliminary work on CTDR, CTO-SUDO is developing the <h:outputLink value="https://www.dkfz.de/de/clinical-trial-office/knowledgeconnector.html" target="_blank" style="color:white">Knowledge Connector</h:outputLink> together with the Division of Translational Medical Oncology (TMO) and the Computational Oncology (CO) research group.
+                    </p>
+                </h:panelGroup>
+            </p:outputPanel>
+
+            <p:outputPanel style="width: 50%;" styleClass="item">
+                <h:panelGroup style="text-align: left; color: white;">
+
+                    <!-- logo 2 -->
+                    <p:outputPanel styleClass="clearfix">
+                      <h:graphicImage value="/unprotected//images/Nct_white.svg"
+                                      style="float:left; width: 21%;"/>
+                    </p:outputPanel>
+
+                    <!-- text2 -->
+                    <h:panelGroup styleClass="header">
+                        <h3>Translational Medical Oncology (TMO):</h3>
+                    </h:panelGroup>
+
+                    <p>The  <h:outputLink value="https://www.nct-heidelberg.de/en/the-nct/core-areas/translational-medical-oncology.html" target="_blank" style="color:white">TMO</h:outputLink> at the DKFZ and the NCT Heidelberg engages in all aspects of translational cancer research,
+                        including one of the most comprehensive programs for multidimensional tumor characterization worldwide –  <h:outputLink
+                                value="https://www.nct-heidelberg.de/forschung/molecular-stratification/master.html" target="_blank" style="color:white">NCT MASTER</h:outputLink> (Molecularly Aided Stratification for Tumor Eradication Research) – clinically guided research projects,
+                        and the development and implementation of innovative clinical trials.
+                    </p>
+
+                  <h:panelGroup styleClass="header">
+                    <h3>Computational Oncology (CO):</h3>
+                  </h:panelGroup>
+                  <p>The <h:outputLink
+                    value="https://www.nct-heidelberg.de/forschung/molecular-stratification/molecular-precision-oncology-program.html#Computational"
+                    target="_blank"
+                    style="color:white">CO</h:outputLink> research group at the DKFZ and the NCT Heidelberg is responsible for (a) the bioinformatic analyses behind the MTBs in several precision oncology programs as well as for (b) cohort analyses and unsupervised discovery projects.
+                  </p>
+                </h:panelGroup>
+            </p:outputPanel>
+  </p:outputPanel>
+
+</p:outputPanel>
+    </h:form>
+</h:body>
+</html>
+
+
+

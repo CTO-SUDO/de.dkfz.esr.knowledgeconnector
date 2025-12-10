@@ -1,0 +1,127 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="../components/template.xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <ui:define name="head"/>
+
+    <ui:define name="body">
+
+        <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                      var="tumorboardStateEnum"/>
+
+
+        <p:card class="mtb_orga">
+            <div>
+                <h:outputText value="Tumor Board Overview:" style="font-weight: bold;width: 100%;
+text-align: center;
+font-size: 2rem;display: block;"/>
+            </div>
+            <div><p:commandLink style="float: right;"
+                                update="@widgetVar(organisation_edit_dialog)"
+                                actionListener="#{organisationSiteBean.addNewTumorboard()}"
+                                onclick="PF('blockUIWidget').block();"
+                                process="@this"
+                                oncomplete="PF('organisation_edit_dialog').show();PF('blockUIWidget').unblock();">
+                <p:outputPanel styleClass="buttonApply">
+                    <h:outputText value="Create New Board"/>
+                </p:outputPanel>
+            </p:commandLink>
+            </div>
+            <!-- ############ Table PSN ############ -->
+            <p:dataTable var="tumorboard" id="colorRow"
+                         stripedRows="true"
+                         showGridlines="true"
+                         size="small"
+                         value="#{organisationSiteBean.tumorboards.tumorboards}"
+
+                         paginator="true"
+                         rows="25"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                         rowsPerPageTemplate="25,50,100"
+                         pageLinks="5">
+
+                <!-- Tumor board date -->
+                <p:column headerText="Date of Tumor Board">
+
+                    <h:outputText value="#{tumorboard.date}"
+                                  style="font-size: 10pt; margin-right: 1%;">
+                        <f:convertDateTime type="localDateTime" pattern="EEEE, dd.MM.yyyy"/>
+                    </h:outputText>
+
+                    <p:commandLink style="float: right;"
+                                   action="#{organisationSiteBean.openTumorboardRead(tumorboard)}"
+                                   onclick="PF('blockUIWidget').block();">
+                        <p:outputPanel
+                                styleClass="styleButton2">
+                            <h:outputText value="Go to board"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                </p:column>
+
+                <!-- Patients -->
+                <p:column headerText="Patients">
+                    <h:outputText value="#{tumorboard.patientAmount.toString()}"/>
+                </p:column>
+
+                <!-- Status -->
+                <p:column headerText="Tumor Board Status ">
+                    <p:tag styleClass="p-mr-2" severity="success" value="Open"
+                           style="font-size: 90%;"
+                           rendered="#{tumorboard.state eq tumorboardStateEnum.Open}"
+                    />
+                    <p:tag styleClass="p-mr-2" severity="warning" value="Closed"
+                           style="font-size: 90%;"
+                           rendered="#{tumorboard.state eq tumorboardStateEnum.Closed}"
+                    />
+                </p:column>
+
+                <!-- Delete -->
+                <p:column headerText=""
+                          style="width: 50px; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                    <p:commandLink
+                            action="#{organisationSiteBean.deleteTumorboard(tumorboard)}"
+                            update="@form">
+                        <p:outputPanel style="text-shadow: none; text-align: center;">
+                            <i class="pi pi-trash"/>
+                        </p:outputPanel>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to delete this Tumor Board?"/>
+                    </p:commandLink>
+                </p:column>
+
+            </p:dataTable>
+
+            <div>
+                <!-- Add row Button -->
+                <div><p:commandLink style="float: right;"
+                                    update="@widgetVar(organisation_edit_dialog)"
+                                    actionListener="#{organisationSiteBean.addNewTumorboard()}"
+                                    onclick="PF('blockUIWidget').block();"
+                                    process="@this"
+                                    oncomplete="PF('organisation_edit_dialog').show();PF('blockUIWidget').unblock();">
+                    <p:outputPanel styleClass="buttonApply">
+                        <h:outputText value="Create New Board"/>
+                    </p:outputPanel>
+                </p:commandLink>
+                </div>
+            </div>
+        </p:card>
+
+    </ui:define>
+</ui:composition>

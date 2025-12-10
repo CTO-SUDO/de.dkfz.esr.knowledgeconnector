@@ -1,0 +1,389 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                  var="evidenceBaseSourceTypeEnum"/>
+
+    <p:outputPanel id="pathway_dialog_panel" rendered="#{moreInfoBean.selectedPathwayDescription ne null}">
+
+        <p:focus context="pathway_grid"/>
+
+        <p:outputPanel id="pathway_grid">
+
+            <p:outputPanel
+              style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;"
+                               rendered="#{not empty moreInfoBean.selectedPathwayDescription.origin_id_readable}">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="BoCKbase ID:" style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <p:outputPanel
+                          rendered="#{kcBean.getKDBLink(moreInfoBean.selectedPathwayDescription.origin_id_readable, evidenceBaseSourceTypeEnum.PATHWAY_ID) ne null}">
+                            <a
+                              href="#{kcBean.getKDBLink(moreInfoBean.selectedPathwayDescription.origin_id_readable, evidenceBaseSourceTypeEnum.PATHWAY_ID)}"
+                              target="_blank"
+                              style="color: #4f4f4f; text-decoration: underline;">
+                                <h:outputText id="pathwayDescription_lfd_nr_link"
+                                              value="#{moreInfoBean.selectedPathwayDescription.origin_id_readable}"
+                                              styleClass="noBorder fontSize9pt"/>
+                            </a>
+                        </p:outputPanel>
+                        <h:outputText id="pathwayDescription_lfd_nr"
+                                      rendered="#{kcBean.getKDBLink(moreInfoBean.selectedPathwayDescription.origin_id_readable, evidenceBaseSourceTypeEnum.PATHWAY_ID) eq null}"
+                                      value="#{moreInfoBean.selectedPathwayDescription.origin_id_readable}"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Gene:" style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedPathwayDescription.gene}"
+                                      id="gene"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Pathway: *" style="font-weight: bold;"/> <br/>
+                        <p:message for="pathway_input" id="pathway_input_msg"
+                                   style="word-break: break-word;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText id="pathway_output"
+                                      escape="false"
+                                      value="#{moreInfoBean.selectedPathwayDescription.pathway}"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"/>
+                        <p:autoComplete
+                          rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"
+                          id="pathway_input"
+                          required="true"
+                          label="Pathway"
+                          value="#{moreInfoBean.selectedPathwayDescription.pathway}"
+                          placeholder="Enter a Pathway..."
+                          completeMethod="#{moreInfoBean.completePathway}"
+                          var="pathway_dialog" itemLabel="#{pathway_dialog}"
+                          itemValue="#{pathway_dialog}"
+                          multiple="false"
+                          maxResults="10"
+                          scrollHeight="250"
+                          minQueryLength="3"
+                          style="width: 100%">
+                            <p:column>
+                                <h:outputText style="vertical-align: middle; margin-left: .5rem"
+                                              value="#{pathway_dialog}"/>
+                            </p:column>
+                            <p:ajax event="change" listener="#{moreInfoBean.markPIEdited()}"
+                                    update="@([id$=save_button])"/>
+                            <p:ajax update="pathway_input_msg" event="keyup"/>
+                        </p:autoComplete>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="URL (Additional information):"
+                                      style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedPathwayDescription.url}"
+                                      id="url_output"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"/>
+                        <p:inputText
+                          id="url_input"
+                          rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"
+                          value="#{moreInfoBean.selectedPathwayDescription.url}"
+                          styleClass="noBorder fontSize9pt"
+                          placeholder="Enter a URL...">
+                            <p:ajax event="change" listener="#{moreInfoBean.markPIEdited()}"
+                                    update="@([id$=save_button])"/>
+                        </p:inputText>
+                    </p:outputPanel>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+                <p:outputPanel style="width: 10rem;">
+                    <h:outputText value="Additional information:" style="font-weight: bold"/>
+                </p:outputPanel>
+                <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+                    <h:outputText value="#{moreInfoBean.selectedPathwayDescription.description}"
+                                  escape="false"
+                                  id="description_output"
+                                  styleClass="noBorder fontSize9pt"
+                                  rendered="#{!moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"/>
+                    <p:textEditor
+                      id="description_input"
+                      rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"
+                      value="#{moreInfoBean.selectedPathwayDescription.description}"
+                      styleClass="noBorder fontSize9pt"
+                      placeholder="Enter additional information...">
+                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                        </f:facet>
+                        <p:ajax event="change" listener="#{moreInfoBean.markPIEdited()}"
+                                update="@([id$=save_button])"/>
+                    </p:textEditor>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+                <p:outputPanel style="width: 10rem;">
+                    <h:outputText value="Comment:" style="font-weight: bold"/>
+                </p:outputPanel>
+                <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+                    <h:outputText value="#{moreInfoBean.selectedPathwayDescription.comment}"
+                                  id="comment_output"
+                                  escape="false"
+                                  styleClass="noBorder fontSize9pt"
+                                  rendered="#{!moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"/>
+                    <p:textEditor value="#{moreInfoBean.selectedPathwayDescription.comment}"
+                                  rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"
+                                  id="comment_input"
+                                  styleClass="noBorder fontSize9pt"
+                                  style="margin-bottom:10px; word-wrap:break-word;"
+                                  placeholder="Enter a Comment...">
+                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                        </f:facet>
+                        <p:ajax event="change" listener="#{moreInfoBean.markPIEdited()}"
+                                update="@([id$=save_button])"/>
+                    </p:textEditor>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Knowledge base:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedPathwayDescription.knowledgebase) ne null}">
+                            <p:outputPanel
+                              rendered="#{!kcBean.checkIfCustomProject(moreInfoBean.selectedPathwayDescription.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedPathwayDescription.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;">#{moreInfoBean.selectedPathwayDescription.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel
+                              rendered="#{kcBean.checkIfCustomProject(moreInfoBean.selectedPathwayDescription.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedPathwayDescription.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;font-weight:bold">#{moreInfoBean.selectedPathwayDescription.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedPathwayDescription.knowledgebase) eq null}">
+                            <h:outputText
+                              rendered="#{!kcBean.checkIfCustomProject(moreInfoBean.selectedPathwayDescription.knowledgebase)}"
+                              value="#{moreInfoBean.selectedPathwayDescription.knowledgebase}"/>
+                            <h:outputText
+                              rendered="#{kcBean.checkIfCustomProject(moreInfoBean.selectedPathwayDescription.knowledgebase)}"
+                              value="#{moreInfoBean.selectedPathwayDescription.knowledgebase}"
+                              style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Entry From:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText id="user"
+                                      value="#{moreInfoBean.selectedPathwayDescription.user}"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Source:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText id="source"
+                                      value="#{moreInfoBean.selectedPathwayDescription.source}"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Status:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText
+                          id="state"
+                          value="#{moreInfoBean.selectedPathwayDescription.state.toString()}"
+                          styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Last changed:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText
+                          id="timestamp"
+                          value="#{moreInfoBean.selectedPathwayDescription.date}"
+                          styleClass="noBorder fontSize9pt">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+            </p:outputPanel>
+        </p:outputPanel>
+    </p:outputPanel>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <p:messages id="error_messages">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <!-- save button -->
+            <p:commandLink
+              id="save_button"
+              resetValues="true"
+              update="@widgetVar(pathwayInformationDataTable) @([id$=pathway_dialog_panel])"
+                    process="@this @([id$=pathway_dialog_panel])"
+                    action="#{moreInfoBean.savePathwayDescription(userBean.username)}"
+                    style="float: right;"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onclick="PF('blockUIWidget').block();"
+                    rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username)}"
+                    disabled="#{!moreInfoBean.isPathwayDescriptionEdited(moreInfoBean.selectedPathwayDescription)}">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- delete button -->
+            <p:commandLink
+                    id="delete_button"
+                    rendered="#{moreInfoBean.selectedPathwayDescription.editable(userBean.username) and not empty moreInfoBean.selectedPathwayDescription.origin_id_readable}"
+                    update="@widgetVar(pathwayInformationDataTable) @([id$=pathway_dialog_panel])"
+                    process="@this"
+                    action="#{moreInfoBean.deletePathwayDescription()}"
+                    style="float: right;"
+                    onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Delete"/>
+                </p:outputPanel>
+                <p:confirm header="Confirmation"
+                           message="Are you sure you want to delete this entry?"/>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_button"
+                    update="@([id$=pathway_dialog_panel])"
+                    process="@this"
+                    action="#{moreInfoBean.cancelPathwayDescription}"
+                    style="float: right;"
+                    onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Close"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

@@ -1,0 +1,95 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <!--@elvariable id="biomarker_entry" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="biomarker_parent" type="de.dkfz.esr.kc_dto.biomarker.Biomarker"-->
+    <!--@elvariable id="allel" type="java.lang.String"-->
+    <!--@elvariable id="hla_sample" type="java.lang.String"-->
+
+    <table class="tableTg" style="width:100%">
+        <tr>
+            <td colspan="2">
+                <p:dataTable var="allel"
+                             widgetVar="hla_typings_table"
+                             id="hla_typings_table"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+                             value="#{biomarker_entry.getHLATypings().allele}"
+                             rowKey="#{allel}"
+                             rendered="#{biomarker_entry ne null and biomarker_entry.getHLATypings() ne null
+                 and biomarker_entry.getHLATypings().hla_typing ne null}">
+                    <p:column
+                      style="width: 5rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                            headerText="HLA Locus">
+                        <h:outputText value="#{allel}" style="font-weight: bold"/>
+                    </p:column>
+                    <p:column
+                      style="width: 5rem; text-align: center; text-align: -moz-center; text-align: -webkit-center;"
+                      headerText="Warnings">
+                        <f:facet name="header"><i class="pi pi-info-circle"/></f:facet>
+                        <p:badge value="!"
+                                 rendered="#{ biomarker_entry.getHLATypings().hla_typing.get(allel) ne null and
+                                  biomarker_entry.getHLATypings().hla_typing.get(allel).getWarning() ne null and
+                                 biomarker_entry.getHLATypings().hla_typing.get(allel).getWarning() eq  true}"
+                                 styleClass="p-mr-2"
+                                 severity="warning"/>
+                    </p:column>
+                    <p:columns var="hla_sample"
+                               value="#{biomarker_entry.getHLATypings().samples}"
+                               styleClass="columnStyle">
+                        <f:facet name="header">
+                            <p:outputPanel>
+                                <h:outputText value="#{hla_sample}"/>
+                            </p:outputPanel>
+                        </f:facet>
+                        <p:outputPanel>
+                            <ui:repeat var="sample_value"
+                                       value="#{biomarker_entry.getHLATypings().hla_typing.get(allel).getValuesBySample(hla_sample)}">
+                                <h:outputText value="#{sample_value}"/><br/>
+                            </ui:repeat>
+                        </p:outputPanel>
+                    </p:columns>
+                </p:dataTable>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2"><h:outputLabel style="font-weight: bold" value="Comment: "
+                                           rendered="#{biomarker_entry.comment ne null}"/>
+                <h:outputText value="#{biomarker_entry.comment}"
+                              rendered="#{biomarker_entry.comment ne null}" escape="false"/></td>
+        </tr>
+        <tr>
+            <td colspan="2"><h:outputLabel style="font-weight: bold"
+                                           value="#{biomarker_entry.message_type.toString()}: "
+                                           rendered="#{biomarker_entry.message_type ne null}"/>
+                <h:outputText value="#{biomarker_entry.message_text}"
+                              rendered="#{biomarker_entry.message_type ne null}"/></td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <h:outputLabel style="font-weight: bold" value="Set unvalid by "
+                               rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq false}"/>
+                <h:outputLabel style="font-weight: bold" value="Set valid by "
+                               rendered="#{biomarker_entry.validated ne null and biomarker_entry.validated eq true}"/>
+                <h:outputText value="#{biomarker_entry.validation_user}"
+                              rendered="#{biomarker_entry.validated ne null}"/>
+            </td>
+        </tr>
+    </table>
+</ui:composition>

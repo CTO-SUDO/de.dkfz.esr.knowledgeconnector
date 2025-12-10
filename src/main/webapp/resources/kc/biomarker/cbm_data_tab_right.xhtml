@@ -1,0 +1,78 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+>
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerMessageTypeEnum"
+                  var="biomarkerMessageTypeEnum"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                  var="biomarkerDataTypeEnum"/>
+
+    <p:card
+      rendered="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM) ne null}"
+      style="margin-top: 3rem;">
+      <p:outputPanel>
+        <p:accordionPanel widgetVar="biomarkerAccordionPanelDetails"
+                          activeIndex="0" id="biomarkerAccordionPanelDetails" multiple="true">
+          <p:tab title="Details">
+            <p:outputPanel id="biomarkerAccordionPanelDetailsPanel">
+              <ui:include src="biomarker.xhtml">
+                <ui:param name="biomarker_entry"
+                          value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM)}"/>
+                <ui:param name="is_history" value="#{false}"/>
+                <ui:param name="biomarker_parent" value="#{null}"/>
+              </ui:include>
+            </p:outputPanel>
+          </p:tab>
+
+          <p:tab title="Discussion"
+                 rendered="#{biomarkerBean.control_elements_config.biomarker.show_comments}">
+            <p:outputPanel id="biomarkerAccordionPanelDiscussionPanel">
+              <ui:repeat var="biomarker_discussion"
+                         value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM).discussion}">
+                <ui:include src="biomarker_discussion.xhtml">
+                  <ui:param name="biomarker_discussion" value="#{biomarker_discussion}"/>
+                </ui:include>
+                <p:divider/>
+              </ui:repeat>
+            </p:outputPanel>
+          </p:tab>
+
+          <p:tab title="History"
+                 rendered="#{biomarkerBean.control_elements_config.biomarker.show_history}">
+
+          <p:outputPanel id="biomarkerAccordionPanelHistoryPanel">
+              <ui:repeat var="history_entry"
+                         value="#{biomarkerBean.control_elements_config.biomarker.show_filtered_history ? biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM).biomarkerHistoryFiltered
+                                  : biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM).biomarker_history}">
+
+                <p:outputPanel>
+                  <ui:include src="biomarker.xhtml">
+                    <ui:param name="biomarker_entry" value="#{history_entry}"/>
+                    <ui:param name="is_history" value="#{true}"/>
+                    <ui:param name="biomarker_parent"
+                              value="#{biomarkerBean.getSelectedBiomarkerByType(biomarkerDataTypeEnum.OBM)}"/>
+                  </ui:include>
+                        </p:outputPanel>
+                        <p:divider/>
+                        <p:divider/>
+                      </ui:repeat>
+                    </p:outputPanel> </p:tab>
+            </p:accordionPanel>
+
+        </p:outputPanel>
+    </p:card>
+
+</ui:composition>

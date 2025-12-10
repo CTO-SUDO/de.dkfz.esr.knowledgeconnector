@@ -1,0 +1,202 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                  var="biomarkerDataTypeEnum"/>
+
+    <!-- ########################### Pathway information accordion ####################################-->
+    <p:accordionPanel widgetVar="pathway_tab" styleClass="otherInformationPanel moreinfoTable"
+                      activeIndex="null" id="pathway_accordion">
+        <p:tab title="Pathway information" id="pathway_tab"
+               rendered="#{moreInfoBean.pathways ne null and biomarkerDataType ne null and biomarkerDataType eq biomarkerDataTypeEnum.MBM}">
+            <p:card id="pathway_card">
+
+                <!--Buttons for Pathwaytable-->
+
+                <p:outputPanel id="switch_panel_pathway" styleClass="paddingCard"
+                               rendered="#{view.viewId eq '/user/variants.xhtml' and variantBean.currentGeneSummary ne null}"
+                               style="margin-bottom: 5px; display: inline-block;">
+
+                    <!-- switch to gene summary -->
+                    <p:commandLink style="float: left;"
+                                   rendered="#{variantBean.currentAlterationId ne null}"
+                                   disabled="#{variantBean.currentAlterationId eq null}"
+                                   action="#{kcBean.openMoreInfoGeneSummary(variantBean.currentGeneSummary)}"
+                                   onstart="PF('blockUIWidget').block();"
+                                   oncomplete="PF('blockUIWidget').unblock();"
+                                   process="@this"
+                                   update="@([id$=more_info_panel]) @widgetVar(variantTable)">
+                        <p:outputPanel id="switch_to_gene_summary_pathway"
+                                       styleClass="buttonApply"
+                                       style="margin-right: 10px; margin-bottom: 10px;">
+                            <h:outputText
+                                    value="Switch to #{variantBean.currentGeneSummary.gene} Summary"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                </p:outputPanel>
+
+                <br/>
+
+                <!--Pathwaytable-->
+
+                <p:dataTable var="pathway"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{moreInfoBean.pathways}"
+                             widgetVar="pathwayInformationDataTable"
+                             id="pathway_table"
+                             varStatus="status"
+                             emptyMessage="No data found"
+
+                             paginator="true"
+                             rows="10"
+                             rowIndexVar="row"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                             rowsPerPageTemplate="10,25,50"
+                             pageLinks="5"
+
+                             onerror="errorConnection"
+                             sortMode="multiple"
+                             allowUnsorting="true"
+                             rowKey="#{pathway.id}"
+                >
+
+                    <f:facet name="header">
+                        <h:outputText id="pathway_header"
+                                      value="Pathway Information for #{moreInfoBean.info}"/>
+                    </f:facet>
+
+                    <!--#### Knowledge Base ####-->
+
+                    <p:column headerText="Knowledge Base"
+                              sortBy="#{pathway.getKnowledgebaseWithPriority(kcBean.customProjects)}"
+                              sortPriority="1" sortOrder="asc" groupRow="true">
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(pathway.knowledgebase) ne null}">
+                            <p:outputPanel id="knowledge_base_row_1"
+                                           rendered="#{!kcBean.checkIfCustomProject(pathway.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(pathway.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;">#{pathway.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel id="knowledge_base_row_2"
+                                           rendered="#{kcBean.checkIfCustomProject(pathway.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(pathway.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;font-weight:bold">#{pathway.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(pathway.knowledgebase) eq null}">
+                            <h:outputText
+                                    id="knowledge_base_row_3"
+                                    rendered="#{!kcBean.checkIfCustomProject(pathway.knowledgebase)}"
+                                    value="#{pathway.knowledgebase}"/>
+                            <h:outputText
+                                    id="knowledge_base_row_4"
+                                    rendered="#{kcBean.checkIfCustomProject(pathway.knowledgebase)}"
+                                    value="#{pathway.knowledgebase}" style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Pathway ####-->
+
+                    <p:column headerText="Pathway"
+                              sortBy="#{pathway.pathway}"
+                              sortPriority="2" sortOrder="asc">
+                        <h:outputText id="pathway_row" value="#{pathway.pathway}"/>
+                    </p:column>
+
+                    <!--#### Additional information ####-->
+
+                    <p:column headerText="Additional information">
+                        <h:outputLink
+                                style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+                                id="additional_info_1"
+                                rendered="#{moreInfoBean.buildPMIDUrl(pathway.url, pathway.description) ne null}"
+                                value="#{moreInfoBean.buildPMIDUrl(pathway.url, pathway.description)}"
+                                target="_blank">
+                            <h:outputText value="#{pathway.description}" escape="false"/>
+                        </h:outputLink>
+
+                        <h:outputText
+                                id="additional_info_2"
+                                escape="false"
+                                rendered="#{pathway.description ne null and moreInfoBean.buildPMIDUrl(pathway.url, pathway.description)  eq null }"
+                                value="#{pathway.description}"/>
+                    </p:column>
+
+                    <!--#### Buttons in column ####-->
+
+                    <p:column style="width: 80px;">
+                        <!-- Copy -->
+                        <p:commandLink
+                                id="copy_button"
+                                action="#{moreInfoBean.copyPathwayDescription(pathway, userBean.username)}"
+                                update="@widgetVar(pathway_info_dialog)"
+                                process="@this"
+                                onclick="PF('blockUIWidget').block();"
+                                oncomplete="PF('pathway_info_dialog').show();PF('blockUIWidget').unblock();"
+                                rendered="#{kcBean.config.control_elements.more_info.copy_pathway}">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Copy"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+
+                        <!-- Details -->
+                        <p:commandLink
+                                id="details_button"
+                                action="#{moreInfoBean.openPathwayDescription(pathway, pathway.editable(userBean.username))}"
+                                update="@widgetVar(pathway_info_dialog)"
+                                process="@this"
+                                onclick="PF('blockUIWidget').block();"
+                                oncomplete="PF('pathway_info_dialog').show();PF('blockUIWidget').unblock();">
+                            <p:outputPanel styleClass="newButton">
+                                <h:outputText value="#{pathway.editable(userBean.username) ? 'Edit':'Details'}"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+
+                </p:dataTable>
+
+                <!-- New row pathway button -->
+
+                <p:commandLink style="float: right;"
+                               id="new_pathway_button"
+                               action="#{moreInfoBean.addNewPathwayDescription(userBean.username)}"
+                               update="@widgetVar(pathway_info_dialog)"
+                               process="@this"
+                               onclick="PF('blockUIWidget').block();"
+                               oncomplete="PF('pathway_info_dialog').show();PF('blockUIWidget').unblock();"
+                               rendered="#{moreInfoBean.info ne null and not empty  moreInfoBean.info}">
+                    <p:outputPanel styleClass="buttonApply"
+                                   style="margin-left: 10px; margin-top: 10px;">
+                        <h:outputText value="New Pathway Information"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+            </p:card>
+        </p:tab>
+    </p:accordionPanel>
+
+</ui:composition>

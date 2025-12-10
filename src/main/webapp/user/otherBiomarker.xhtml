@@ -1,0 +1,63 @@
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+    <ui:define name="head">
+    </ui:define>
+
+    <ui:define name="body">
+        <p:importEnum type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"
+                      var="biomarkerDataTypeEnum"/>
+
+        <p:outputPanel class="bm_panel"
+                       rendered="#{biomarkerBean.filteredOBM ne null and not empty biomarkerBean.filteredOBM}">
+
+            <p:outputPanel id="bm_panel_top" styleClass="panel_top">
+                <p:card style="margin: 0 0 0.5rem 0;">
+                    <p:outputPanel styleClass="bm_panel_tab_content">
+                        <p:outputPanel id="bms_left_detail_table"
+                                       styleClass="bms_left_detail_table">
+                            <ui:include
+                              src="../resources/kc/biomarker/cbm_data_tab_left.xhtml"/>
+                        </p:outputPanel>
+                        <p:outputPanel id="bms_right_detail_table"
+                                       styleClass="bms_right_detail_table">
+                            <ui:include src="../resources/kc/biomarker/cbm_data_tab_right.xhtml"/>
+                        </p:outputPanel>
+                    </p:outputPanel>
+                </p:card>
+            </p:outputPanel>
+
+            <p:outputPanel id="more_info_panel" styleClass="panel_bottom">
+                <p:card style="margin: 0.5rem 0 0 0;">
+                    <ui:include src="../resources/kc/moreInfoDrugs.xhtml">
+                        <ui:param name="drugInformation"
+                                  value="#{moreInfoBean.selectedDrugInformation}"/>
+                        <ui:param name="biomarkerDataType" value="#{biomarkerDataTypeEnum.OBM}"/>
+                    </ui:include>
+                    <ui:include src="../resources/kc/moreInfoBEAs.xhtml">
+                        <ui:param name="beaObject" value="#{moreInfoBean.selectedBeaObject}"/>
+                        <ui:param name="biomarkerDataType" value="#{biomarkerDataTypeEnum.OBM}"/>
+                    </ui:include>
+                    <ui:include src="../resources/kc/moreInfoBiomarker.xhtml">
+                        <ui:param name="biomarkerDescription"
+                                  value="#{moreInfoBean.selectedBiomarkerDescription}"/>
+                      <ui:param name="biomarkerDataType" value="#{biomarkerDataTypeEnum.OBM}"/>
+                    </ui:include>
+                </p:card>
+            </p:outputPanel>
+        </p:outputPanel>
+    </ui:define>
+</ui:composition>

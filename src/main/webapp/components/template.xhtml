@@ -1,0 +1,82 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:pe="http://primefaces.org/ui/extensions"
+>
+
+<h:head>
+    <link rel="shortcut icon" type="image/x-icon"
+          href="#{request.contextPath}/unprotected/images/kc_favicon.ico"/>
+    <h:outputScript library="js" target="head" name="general.js"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+
+    <title><ui:insert name="title">#{kcBean.getPageName(view.viewId)}</ui:insert></title>
+    <ui:include src="../components/styles.xhtml"/>
+    <ui:insert name="head"/>
+
+    <pe:blockUI widgetVar="blockUIWidget" cssOverlay="{opacity:0.5}">
+        <h:panelGrid columns="2" styleClass="block-contents leftContainer"
+                     style="text-align: center; margin-left: auto; margin-right: auto; left: 50%; z-index:9999;">
+            <h:graphicImage library="images" name="ajax-loader1.gif" styleClass="block-ui-image"
+                            style="text-align: center; margin-left: auto; margin-right: auto;"/>
+            <br/>
+            <h:outputText value="Please wait..." styleClass="block-ui-text"
+                          style="text-align: center; margin-left: auto; margin-right: auto;"/>
+        </h:panelGrid>
+    </pe:blockUI>
+</h:head>
+
+<h:body>
+    <h:form id="form" enctype="multipart/form-data" styleClass="main_form">
+
+        <p:commandButton type="submit" disabled="true" style="display: none;"/>
+        <p:growl id="saveGrowl" widgetVar="saveGrowl" life="2000" showDetail="true"/>
+        <p:growl id="errorGrowl" widgetVar="errorGrowl" showDetail="true"/>
+        <!-- Menubar-->
+        <p:outputPanel id="main_menubar" styleClass="main_menubar">
+            <ui:include src="../components/menubar.xhtml"/>
+        </p:outputPanel>
+
+      <p:outputPanel rendered="${kcBean.isMaintenanceMode()}">
+        <ui:include src="../components/maintenance_mode.xhtml"/>
+      </p:outputPanel>
+
+        <p:outputPanel id="main_body" styleClass="main_body">
+            <!-- Sidebar-->
+            <p:outputPanel id="main_sidebar" styleClass="main_sidebar"
+                           rendered="#{kcBean.showSidebar}">
+                <ui:include src="../components/sidebar.xhtml"/>
+            </p:outputPanel>
+
+            <!-- Main Content -->
+
+            <p:outputPanel id="main_content" styleClass="main_content">
+                <ui:include src="../components/main_content.xhtml"/>
+                <a href="javascript:" id="scrolltopLink"
+                   class="scrolltopLink ui-scrolltop ui-widget">
+                    <span class="ui-scrolltop-icon pi pi-chevron-up"/></a>
+            </p:outputPanel>
+        </p:outputPanel>
+    </h:form>
+
+    <ui:include src="../components/template_dialoge.xhtml"/>
+</h:body>
+</html>

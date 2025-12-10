@@ -1,0 +1,326 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                  var="tumorboardStateEnum"/>
+    <p:outputPanel rendered="#{organisationSiteBean.selectedTumorboard ne null
+     and not empty organisationSiteBean.selectedTumorboard}" id="organisation_edit_panel">
+
+        <p:accordionPanel multiple="true" widgetVar="organisation_edit_accordion" activeIndex="1">
+
+            <!-- date tab -->
+            <p:tab
+                    title="Date: #{organisationSiteBean.selectedTumorboard.date}">
+
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-noborder moreinfoPopupStyle"
+                             columnClasses="ui-grid-col-3, ui-grid-col-9">
+
+                    <h:outputText value="Date of Tumor Board:" style="font-weight: bold;"/>
+
+                    <!-- Calender -->
+
+                    <p:outputPanel styleClass="dateCalendar noBorder fontSize9pt">
+                        <p:calendar styleClass="noBorder fontSize9pt"
+                                    inputStyleClass="noBorder fontSize9pt"
+                                    value="#{organisationSiteBean.tbDate}"
+                                    showIcon="true"
+                                    placeholder="EEE, TT.MM.JJJJ" locale="de"
+                                    pattern="EEEE, dd.MM.yyyy"/>
+                    </p:outputPanel>
+                </p:panelGrid>
+
+            </p:tab>
+
+            <!-- patient tab -->
+            <p:tab title="Patients">
+
+                <p:outputPanel id="patient_data">
+
+                    <p:dataTable var="patient" id="psnTable"
+                                 value="#{organisationSiteBean.selectedTumorboard.patients.patients}"
+                                 size="small">
+
+                        <!-- PSN -->
+                        <p:column headerText="PSN">
+
+                            <p:outputPanel>
+                                <p:autoComplete id="mtb_input_pid"
+                                                placeholder="Please enter a patient pseudonym..."
+                                                value="#{patient.pid}" name="patient"
+                                                completeMethod="#{organisationSiteBean.completePatients}"
+                                                minQueryLength="2" scrollHeight="500" maxResults="25"
+                                                emptyMessage="No patients found"
+                                                var="pid" forceSelection="true" queryDelay="50"
+                                                itemLabel="#{pid}" itemValue="#{pid}" style="width: 100%;">
+                                    <p:ajax event="itemSelect"
+                                            process="@form" update="@([id$=patient_data])"
+                                            onerror="errorConnection"/>
+                                </p:autoComplete>
+                            </p:outputPanel>
+                            <br/>
+                        </p:column>
+
+                        <!-- Morphology/ Topology -->
+                        <p:column headerText="Morphology/ Topology">
+                            <p:outputPanel>
+                                <h:outputText value="#{organisationSiteBean.generateMorphology(patient.pid)}"/><br/>
+                                <h:outputText value="#{organisationSiteBean.generateTopology(patient.pid)}"/>
+                            </p:outputPanel>
+                        </p:column>
+
+                        <!-- Site -->
+                        <p:column headerText="Site"
+                                  style="text-align: center; text-align: -moz-center; text-align: -webkit-center; width: 65px;">
+                            <p:outputPanel>
+                                <h:outputText value="#{organisationSiteBean.pickSelectedPatient(patient.pid).site}"
+                                              rendered="#{organisationSiteBean.pickSelectedPatient(patient.pid) ne null}"/>
+                            </p:outputPanel>
+                        </p:column>
+
+                        <!-- Referring Physician / Anmelder für das Tumor board -->
+                        <p:column headerText="Referring Physician">
+                            <p:inputText value="#{patient.applicant}"/>
+                        </p:column>
+
+                        <!-- Delete -->
+                        <p:column headerText=""
+                                  style="width: 50px; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink
+                                    actionListener="#{organisationSiteBean.selectedTumorboard.patients.patients.remove(patient)}"
+                                    update="@([id$=patient_data])">
+                                <p:outputPanel style="text-shadow: none; text-align: center;">
+                                    <i class="pi pi-trash"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+
+                </p:outputPanel>
+                <br/>
+
+                <!-- Add row Button -->
+                <p:outputPanel styleClass="clearfix" style="margin-bottom: 15px;">
+
+                    <p:commandLink style="float: right;"
+                                   action="#{organisationSiteBean.addNewPatient()}"
+                                   update="@([id$=patient_data])">
+                        <p:outputPanel styleClass="buttonApply">
+                            <h:outputText value="Add Row"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+
+                    <br/>
+                    <br/>
+
+                </p:outputPanel>
+
+            </p:tab>
+
+            <!-- participants tab -->
+            <p:tab title="Participants">
+
+                <p:outputPanel id="participants_data">
+
+                    <br/>
+
+                    <h:outputText value="Choose Regular Participants:"/>
+
+                    <p:outputPanel styleClass="clear"/>
+
+                    <br/>
+
+                    <p:selectCheckboxMenu
+                            value="#{organisationSiteBean.selectedTumorboard.participants.participants}"
+                            label="Select many"
+                            filter="true" filterMatchMode="contains"
+                            style="width: 100%;"
+                            styleClass="marginTop5 TestKlasse"
+                            multiple="true">
+                        <f:selectItems value="#{organisationSiteBean.allParticipants}"
+                                       var="label"
+                                       itemLabel="#{label.buildParticipantLabel()}"
+                                       itemValue="#{label}"/>
+                    </p:selectCheckboxMenu>
+
+                    <br/>
+                    <br/>
+                    <br/>
+
+                    <h:outputText value="Choose Guests:"/>
+
+                    <p:outputPanel styleClass="clear"/>
+
+                    <br/>
+
+                    <p:selectCheckboxMenu
+                            value="#{organisationSiteBean.selectedTumorboard.participants.guests}"
+                            label="Select many"
+                            filter="true" filterMatchMode="contains"
+                            style="width: 100%;"
+                            styleClass="marginTop5 TestKlasse"
+                            multiple="true">
+                        <f:selectItems value="#{organisationSiteBean.allGuests}"
+                                       var="label"
+                                       itemLabel="#{label.buildParticipantLabel()}"
+                                       itemValue="#{label}"/>
+                    </p:selectCheckboxMenu>
+
+                    <br/>
+                    <br/>
+                    <br/>
+
+                    <h:outputText value="Add New Participant:"/>
+
+                    <p:outputPanel styleClass="clear"/>
+
+                    <br/>
+
+                    <!-- ####### Table (Add) participants ####### -->
+                    <p:dataTable value="#{organisationSiteBean.newParticipants}" var="newParticipant"
+                                 size="small">
+
+                        <!-- Title -->
+                        <p:column headerText="Title">
+                            <p:inputText value="#{newParticipant.title}"/>
+                        </p:column>
+
+                        <!-- First name -->
+                        <p:column headerText="First name">
+                            <p:inputText value="#{newParticipant.firstname}"/>
+                        </p:column>
+
+                        <!-- Last name -->
+                        <p:column headerText="Last name">
+                            <p:inputText value="#{newParticipant.lastName}"/>
+                        </p:column>
+
+                        <!-- Profession -->
+                        <p:column headerText="Profession">
+                            <p:inputText value="#{newParticipant.profession}"/>
+                        </p:column>
+
+                        <!-- Site -->
+                        <p:column headerText="Site">
+                            <p:outputPanel
+                                    style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                                <p:inputText value="#{newParticipant.site}"/>
+                            </p:outputPanel>
+                        </p:column>
+
+                        <!-- Institute -->
+                        <p:column headerText="Institute">
+                            <p:inputText value="#{newParticipant.institute}"/>
+                        </p:column>
+
+                        <!-- Guest -->
+                        <p:column headerText="Guest">
+                            <p:outputPanel
+                                    style="text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                                <p:selectBooleanCheckbox
+                                        value="#{newParticipant.guest}"/>
+                            </p:outputPanel>
+                        </p:column>
+
+                        <!-- Delete -->
+                        <p:column headerText=""
+                                  style="width: 50px; text-align: center; text-align: -moz-center; text-align: -webkit-center;">
+                            <p:commandLink
+                                    actionListener="#{organisationSiteBean.newParticipants.remove(newParticipant)}"
+                                    update="@([id$=participants_data])">
+                                <p:outputPanel style="text-shadow: none; text-align: center;">
+                                    <i class="pi pi-trash"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:outputPanel>
+
+                <br/>
+
+                <!-- Add row Button -->
+                <p:outputPanel styleClass="clear"/>
+
+                <p:commandLink style="float: right;"
+                               actionListener="#{organisationSiteBean.addNewParticipants()}"
+                               update="@([id$=participants_data])">
+                    <p:outputPanel styleClass="buttonApply">
+                        <h:outputText value="Add Row"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+
+                <p:outputPanel styleClass="clear"/>
+            </p:tab>
+
+            <br/>
+
+        </p:accordionPanel>
+    </p:outputPanel>
+
+    <br/>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+
+            <!-- save button -->
+            <p:commandLink
+              id="save_button_index"
+              rendered="#{view.viewId eq '/user/organisation_index.xhtml' }"
+              action="#{organisationSiteBean.saveNewBoard()}"
+              update="@widgetVar(organisation_edit_dialog) @([id$=orga_read])"
+              process="@this @([id$=organisation_edit_panel])"
+              style="float: right;"
+              onstart="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- save button -->
+            <p:commandLink
+                    id="save_button_read"
+                    rendered="#{view.viewId eq '/user/organisation_read.xhtml' }"
+                    action="#{organisationSiteBean.saveData()}"
+                    update="@widgetVar(organisation_edit_dialog) @([id$=orga_read])"
+                    process="@this @([id$=organisation_edit_panel])"
+                    style="float: right;"
+                    onstart="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- cancel button -->
+            <p:commandLink
+                    id="cancel_button"
+                    action="#{organisationSiteBean.cancelTumorboardEdit()}"
+                    update="@widgetVar(organisation_edit_dialog)"
+                    process="@this"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 0.5rem;">
+                    <h:outputText value="Cancel"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+    </f:facet>
+
+</ui:composition>

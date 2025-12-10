@@ -1,0 +1,587 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <ui:define name="head"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.selenium.SeSidebarEnum"
+                  var="sidebarEnum"/>
+
+
+        <!--Search-->
+        <p:outputPanel>
+            <h:outputText styleClass="big" value="Search Patient:"/>
+        </p:outputPanel>
+        <p:outputPanel>
+            <h:panelGroup styleClass="inputFieldCorr">
+                <p:autoComplete styleClass="form-control formSidebar"
+                                id="pid_input"
+                                placeholder="Please enter a pseudonym..."
+                                value="#{kcBean.search}" name="patient"
+                                completeMethod="#{kcBean.completePids}"
+                                minQueryLength="2" scrollHeight="500" maxResults="25"
+                                emptyMessage="No patients found"
+                                var="search" forceSelection="true" queryDelay="50"
+                                itemLabel="#{search}" itemValue="#{search}">
+                    <p:ajax event="itemSelect"
+                            listener="#{kcBean.loadPatient(view.viewId, userBean.username)}"
+                            onstart="PF('blockUIWidget').block();"
+                            oncomplete="PF('blockUIWidget').unblock();"
+                            process="@form" update="@form"/>
+                </p:autoComplete>
+            </h:panelGroup>
+        </p:outputPanel>
+        <p:outputPanel>
+            <h:outputText id="searchMessage" value="#{kcBean.message}"
+                          style="color: gold;"/>
+        </p:outputPanel>
+        <p:divider/>
+
+        <p:outputPanel styleClass="scrollSidebar"
+                       rendered="#{not empty kcBean.patient}" id="sidebar">
+            <p:outputPanel>
+                <h:outputText styleClass="big" value="Select Samples:"/>
+            </p:outputPanel>
+            <p:outputPanel>
+                <p:selectCheckboxMenu value="#{kcBean.selectedSamples}" widgetVar="selectedSamples"
+                                      style="margin-right: 0.5%; margin-left: 0.5%; width: 100%"
+                                      multiple="true">
+                    <f:selectItems value="#{kcBean.getPatient().samples}" var="sample"
+                                   itemValue="#{sample}"
+                                   itemLabel="#{sample.getNameWithDate('dd/MM/yyyy')}"/>
+                    <p:ajax
+                      update="@form @widgetVar(variantTable) @([id$=gb_filter_info])
+                      @widgetVar(PharmacogenomicResultTable)
+ @([id$=bms_left_detail_table]) @([id$=bms_right_detail_table])"
+                      onstart="PF('blockUIWidget').block();"
+                      oncomplete="PF('blockUIWidget').unblock();"
+                      listener="#{kcBean.filterDataBySample()}"/>
+                    <p:ajax event="toggleSelect"
+                            update="@form @widgetVar(variantTable) @([id$=gb_filter_info])
+                            @widgetVar(PharmacogenomicResultTable)
+ @([id$=bms_left_detail_table]) @([id$=bms_right_detail_table])"
+                            onstart="PF('blockUIWidget').block();"
+                            oncomplete="PF('blockUIWidget').unblock();"
+                            listener="#{kcBean.filterDataBySample()}"/>
+                </p:selectCheckboxMenu>
+            </p:outputPanel>
+            <p:divider/>
+            <p:outputPanel>
+                <table class="tg">
+                    <tr>
+                        <td class="big"><h:outputText value="Patient:"/></td>
+                        <td><h:outputText id="pid_output"
+                                          styleClass="#{sidebarEnum.PID_OUTPUT.toString()}"
+                                          value="#{kcBean.patient.pid}"/></td>
+                    </tr>
+                    <tr>
+                        <td class="big"><h:outputText value="Patient Status:"/></td>
+                        <td>
+                            <p:outputPanel id="pres_status">
+                                <p:tag styleClass="p-mr-2" value="Ongoing"
+                                       style="font-size: 90%;"
+                                       rendered="#{kcBean.patient.presentationStatus eq 'Ongoing'}"
+                                />
+                                <p:tag styleClass="p-mr-2" severity="success" value="Finished"
+                                       style="font-size: 90%;"
+                                       rendered="#{kcBean.patient.presentationStatus eq 'Finished'}"
+                                />
+                            </p:outputPanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="big"><h:outputText value="MTBs:"/></td>
+                        <td>
+                            <ui:repeat value="#{kcBean.patient.tumorboards}" var="tumorboard">
+                                <p:outputPanel>
+                                    <h:outputText
+                                            id="tumor_board"
+                                            value="#{tumorboard.date}">
+                                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                    </h:outputText>
+                                </p:outputPanel>
+                            </ui:repeat>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="big"><h:outputText value="Biomarker QC:"/></td>
+                        <td>
+                            <p:outputPanel id="biomarkerStatus">
+                                <p:outputPanel id="biomarker_qc">
+                                    <p:badge value="!"
+                                             rendered="#{biomarkerOverviewBean.biomarkerStatus ne null and !biomarkerOverviewBean.biomarkerStatus}"
+                                             styleClass="p-mr-2" severity="danger"
+                                             style="font-size: 1rem;"/>
+                                    <p:badge value="✓"
+                                             rendered="#{biomarkerOverviewBean.biomarkerStatus ne null and biomarkerOverviewBean.biomarkerStatus}"
+                                             styleClass="p-mr-2" severity="success"
+                                             style="font-size: 1rem;"/>
+                                    <p:badge value="!"
+                                             rendered="#{biomarkerOverviewBean.biomarkerStatus eq null}"
+                                             styleClass="p-mr-2" severity="warning"
+                                             style="font-size: 1rem;"/>
+                                </p:outputPanel>
+                                <p:tooltip for="biomarker_qc" position="right" style="color: white">
+                                  <h:outputText value="No biomarker selected yet"
+                                                rendered="#{biomarkerOverviewBean.biomarkerDataList eq null or biomarkerOverviewBean.biomarkerDataList.size() eq 0}"/>
+                                  <table>
+                                    <ui:repeat id="selected_biomarker"
+                                               value="#{biomarkerOverviewBean.biomarkerDataList}"
+                                               var="selected_biomarker"
+                                               rendered="#{biomarkerOverviewBean.biomarkerDataList ne null and biomarkerOverviewBean.biomarkerDataList.size() gt 0}">
+                                      <tr>
+                                        <td><h:outputText
+                                          value="#{selected_biomarker.findingTextUnformatted}"
+                                          style="word-wrap:break-word;"/></td>
+                                        <td>
+                                          <p:badge value="!"
+                                                   rendered="#{(selected_biomarker.biomarker ne null and selected_biomarker.biomarker.validated ne null
+                                                   and !selected_biomarker.biomarker.validated) or
+                                                 (selected_biomarker.biomarker eq null and selected_biomarker.validated ne null and !selected_biomarker.validated)}"
+                                                   styleClass="p-mr-2" severity="danger"
+                                                   style="font-size: 1rem;"/>
+                                            <p:badge value="✓"
+                                                     rendered="#{(selected_biomarker.biomarker ne null and selected_biomarker.biomarker.validated ne null
+                                                   and selected_biomarker.biomarker.validated) or
+                                                 (selected_biomarker.biomarker eq null and selected_biomarker.validated ne null and selected_biomarker.validated)}"
+                                                     styleClass="p-mr-2" severity="success"
+                                                     style="font-size: 1rem;"/>
+                                            <p:badge value="!"
+                                                     rendered="#{(selected_biomarker.biomarker ne null and selected_biomarker.biomarker.validated eq null) or
+                                                 (selected_biomarker.biomarker eq null and selected_biomarker.validated eq null)}"
+                                                     styleClass="p-mr-2" severity="warning"
+                                                     style="font-size: 1rem;"/>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </table>
+                                </p:tooltip>
+                            </p:outputPanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="big"><h:outputText value="Date of Birth:"/></td>
+                        <td><h:outputText
+                                id="dob"
+                                value="#{kcBean.patient.birth_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText></td>
+                    </tr>
+                    <tr>
+                        <td class="big"><h:outputText value="Gender:"/></td>
+                        <td><h:outputText id="gender" value="#{kcBean.patient.gender}"/></td>
+                    </tr>
+                    <ui:repeat id="clinical_parameter_newest"
+                               value="#{kcBean.patient.getNewestClinical_parameterBySamplesAndTypes(kcBean.getShortSelectedSamples(),kcBean.config.control_elements.sidebar.newest_clinical_parameter_types)}"
+                               var="clinical_parameter">
+                        <tr>
+                            <td class="big"><h:outputText value="#{clinical_parameter.type}:"/></td>
+                            <td>
+                                <h:outputText value="#{clinical_parameter.value}"/>
+                                <h:outputText value=" ("
+                                              rendered="#{not empty clinical_parameter.documentation_date}"/>
+                                <h:outputText value="#{clinical_parameter.documentation_date}"
+                                              rendered="#{not empty clinical_parameter.documentation_date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText value=")"
+                                              rendered="#{not empty clinical_parameter.documentation_date}"/>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                    <ui:repeat id="clinical_parameter"
+                               value="#{kcBean.patient.getClinical_parameterBySamplesAndTypes(kcBean.getShortSelectedSamples(),kcBean.config.control_elements.sidebar.used_clinical_parameter_types)}"
+                               var="clinical_parameter">
+                        <tr>
+                            <td class="big"><h:outputText value="#{clinical_parameter.type}:"/></td>
+                            <td>
+                                <h:outputText value="#{clinical_parameter.value}"/>
+                                <h:outputText value=" ("
+                                              rendered="#{not empty clinical_parameter.documentation_date}"/>
+                                <h:outputText value="#{clinical_parameter.documentation_date}"
+                                              rendered="#{not empty clinical_parameter.documentation_date}">
+                                    <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                </h:outputText>
+                                <h:outputText value=")"
+                                              rendered="#{not empty clinical_parameter.documentation_date}"/>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                </table>
+            </p:outputPanel>
+            <p:divider/>
+            <p:outputPanel>
+                <h:outputText styleClass="big" value="Diagnosis:"/>
+            </p:outputPanel>
+            <p:outputPanel>
+                <ui:repeat id="diagnoses"
+                           value="#{kcBean.patient.getDiagnosisBySamplesAndTypes(kcBean.getShortSelectedSamples(), kcBean.config.control_elements.sidebar.used_diagnosis_types)}"
+                           var="diagnosis">
+                    <p:outputPanel>
+                        <h:outputText id="date" value="#{diagnosis.documentation_date}"
+                                      rendered="#{not empty diagnosis.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText> <h:outputText value=": "
+                                                      rendered="#{not empty diagnosis.documentation_date}"/>
+                        <h:outputText id="diagnosis" value="#{diagnosis.name}"
+                                      style="word-wrap:break-word;"/>
+                        <p:tooltip for="diagnosis" position="right"
+                                   style="color:white;">
+                            <table>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty diagnosis.diagnosis_type}">
+                                        <h:outputText
+                                          value="#{diagnosis.diagnosis_type}:"
+                                          class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty diagnosis.diagnosis_value}">
+                                        <h:outputText value="#{diagnosis.diagnosis_value}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty diagnosis.entity}">
+                                        <h:outputText value="Entity:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty diagnosis.entity}">
+                                        <h:outputText value="#{diagnosis.entity}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty diagnosis.documentation_date}">
+                                        <h:outputText value="Date:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty diagnosis.documentation_date}">
+                                        <h:outputText value="#{diagnosis.documentation_date}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty diagnosis.sample}">
+                                        <h:outputText value="Sample:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty diagnosis.sample}">
+                                        <h:outputText value="#{diagnosis.sample}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                            </table>
+                        </p:tooltip>
+                    </p:outputPanel>
+                </ui:repeat>
+            </p:outputPanel>
+            <p:divider/>
+            <p:outputPanel>
+                <h:outputText styleClass="big" value="Morphology:"/>
+            </p:outputPanel>
+            <p:outputPanel>
+                <ui:repeat id="morphologies"
+                           value="#{kcBean.patient.getMorphologiesBySamplesAndTypes(kcBean.getShortSelectedSamples(), kcBean.config.control_elements.sidebar.used_morphology_types)}"
+                           var="morphology">
+                    <p:outputPanel>
+                        <h:outputText id="morphology_date"
+                                      value="#{morphology.documentation_date}"
+                                      rendered="#{not empty morphology.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText> <h:outputText value=": "
+                                                      rendered="#{not empty morphology.documentation_date}"/>
+                        <h:outputText value="#{morphology.name}"
+                                      id="morphology"
+                                      style="word-wrap:break-word;"/>
+                        <p:tooltip for="morphology" position="right"
+                                   style="color:white;">
+                            <table>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.name}">
+                                        <h:outputText value="Morphology:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.name}">
+                                        <h:outputText value="#{morphology.name}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.tumor_content}">
+                                        <h:outputText value="Tumor Content:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.tumor_content}">
+                                        <h:outputText value="#{morphology.tumor_content}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty morphology.grading}">
+                                        <h:outputText value="Grading:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty morphology.grading}">
+                                        <h:outputText value="#{morphology.grading}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.documentation_date}">
+                                        <h:outputText value="Date:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty morphology.documentation_date}">
+                                        <h:outputText value="#{morphology.documentation_date}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty morphology.sample}">
+                                        <h:outputText value="Sample:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty morphology.sample}">
+                                        <h:outputText value="#{morphology.sample}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                            </table>
+                        </p:tooltip>
+                    </p:outputPanel>
+                </ui:repeat>
+            </p:outputPanel>
+            <p:divider/>
+            <p:outputPanel>
+                <h:outputText styleClass="big" value="Topology:"/>
+            </p:outputPanel>
+            <p:outputPanel>
+                <ui:repeat id="topologies"
+                           value="#{kcBean.patient.getLesionsBySamples(kcBean.getShortSelectedSamples())}"
+                           var="lesion">
+                    <p:outputPanel>
+                        <h:outputText id="lesion_date"
+                                      value="#{lesion.documentation_date}"
+                                      rendered="#{not empty lesion.documentation_date}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText> <h:outputText value=": "
+                                                      rendered="#{not empty lesion.documentation_date}"/>
+                        <h:outputText id="topology"
+                                      value="#{lesion.lesion}"
+                                      style="word-wrap:break-word;"/>
+                        <p:tooltip for="topology" position="right" style="color: white">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.lesion}">
+                                            <h:outputText value="Lesion:" class="big"/>
+                                        </p:outputPanel></td>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.lesion}">
+                                            <h:outputText value="#{lesion.lesion}"/>
+                                        </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.lesion_type}">
+                                            <h:outputText value="Type:" class="big"/>
+                                        </p:outputPanel></td>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.lesion_type}">
+                                            <h:outputText value="#{lesion.lesion_type}"/>
+                                        </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p:outputPanel
+                                                rendered="#{ not empty lesion.documentation_date}">
+                                            <h:outputText value="Date:" class="big"/>
+                                        </p:outputPanel></td>
+                                    <td>
+                                        <p:outputPanel
+                                                rendered="#{ not empty lesion.documentation_date}">
+                                            <h:outputText value="#{lesion.documentation_date}">
+                                                <f:convertDateTime type="localDate"
+                                                                   pattern="dd.MM.yyyy"/>
+                                            </h:outputText>
+                                        </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.sample}">
+                                            <h:outputText value="Sample:" class="big"/>
+                                        </p:outputPanel></td>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty lesion.sample}">
+                                            <h:outputText value="#{lesion.sample}"/>
+                                        </p:outputPanel></td>
+                                </tr>
+                            </table>
+                        </p:tooltip>
+                    </p:outputPanel>
+                </ui:repeat>
+            </p:outputPanel>
+            <p:divider/>
+            <p:outputPanel>
+                <h:outputText styleClass="big" value="Therapies:"/>
+            </p:outputPanel>
+            <p:outputPanel>
+                <ui:repeat id="therapies"
+                           value="#{kcBean.patient.getTherapiesBySamples(kcBean.getShortSelectedSamples())}"
+                           var="therapy">
+                    <p:outputPanel>
+                        <h:outputText
+                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                value="#{therapy.therapy_start}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText
+                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                value="-"/>
+                        <h:outputText
+                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                value="#{therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="#{therapy.therapy_start}"
+                                      rendered="#{not empty therapy.therapy_start and empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="#{therapy.therapy_end}"
+                                      rendered="#{ empty therapy.therapy_start and not empty therapy.therapy_end}">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+
+                        <h:outputText
+                                rendered="#{not empty therapy.therapy_start or not empty therapy.therapy_end}"
+                                value=": "/>
+                        <h:outputText style="word-wrap:break-word;"
+                                      id="therapy_type"
+                                      value="#{therapy.name}"/>
+                        <p:tooltip for="therapy_type" position="right" style="color: white">
+                            <table>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty therapy.therapy_start or not empty therapy.therapy_end}">
+                                        <h:outputText value="Date:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><h:outputText
+                                            rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                            value="#{therapy.therapy_start}">
+                                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                    </h:outputText>
+                                        <h:outputText
+                                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                                value="-"/>
+                                        <h:outputText
+                                                rendered="#{not empty therapy.therapy_start and not empty therapy.therapy_end}"
+                                                value="#{therapy.therapy_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{therapy.therapy_start}"
+                                                      rendered="#{not empty therapy.therapy_start and empty therapy.therapy_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{therapy.therapy_end}"
+                                                      rendered="#{ empty therapy.therapy_start and not empty therapy.therapy_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.therapy}">
+                                        <h:outputText value="Therapy:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.therapy}">
+                                        <h:outputText value="#{therapy.therapy}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.cycles}">
+                                        <h:outputText value="Cycles:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.cycles}">
+                                        <h:outputText value="#{therapy.cycles}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.response}">
+                                        <h:outputText value="Response:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel rendered="#{ not empty therapy.response}">
+                                        <h:outputText value="#{therapy.response}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty therapy.best_response}">
+                                        <h:outputText value="Best Response:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty therapy.best_response}">
+                                        <h:outputText value="#{therapy.best_response}"/>
+                                    </p:outputPanel></td>
+                                </tr>
+                                <tr>
+                                    <td><p:outputPanel
+                                            rendered="#{ not empty therapy.best_response_start or not empty therapy.best_response_end}">
+                                        <h:outputText value="Best Response Date:" class="big"/>
+                                    </p:outputPanel></td>
+                                    <td><h:outputText
+                                            rendered="#{not empty therapy.best_response_start and not empty therapy.best_response_end}"
+                                            value="#{therapy.best_response_start}">
+                                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                                    </h:outputText>
+                                        <h:outputText
+                                                rendered="#{not empty therapy.best_response_start and not empty therapy.best_response_end}"
+                                                value="-"/>
+                                        <h:outputText
+                                                rendered="#{not empty therapy.best_response_start and not empty therapy.best_response_end}"
+                                                value="#{therapy.best_response_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{therapy.best_response_start}"
+                                                      rendered="#{not empty therapy.best_response_start and empty therapy.best_response_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{therapy.best_response_end}"
+                                                      rendered="#{ empty therapy.best_response_start and not empty therapy.best_response_end}">
+                                            <f:convertDateTime type="localDate"
+                                                               pattern="dd.MM.yyyy"/>
+                                        </h:outputText>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty therapy.sample}">
+                                            <h:outputText value="Sample:" class="big"/>
+                                        </p:outputPanel></td>
+                                    <td>
+                                        <p:outputPanel rendered="#{ not empty therapy.sample}">
+                                            <h:outputText value="#{therapy.sample}"/>
+                                        </p:outputPanel></td>
+                                </tr>
+                            </table>
+                        </p:tooltip>
+                    </p:outputPanel>
+                </ui:repeat>
+            </p:outputPanel>
+            <p:divider/>
+
+        </p:outputPanel>
+</ui:composition>

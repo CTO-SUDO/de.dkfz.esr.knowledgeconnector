@@ -1,0 +1,396 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <!--@elvariable id="biomarkerDataType" type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"-->
+
+    <!-- ########################### Drug information accordion ####################################-->
+
+    <p:accordionPanel widgetVar="drug_tab" styleClass="drugInformationPanel moreinfoTable"
+                      activeIndex="null" id="drug_accordion">
+        <p:tab title="Drug Information" id="drug_tab" rendered="#{biomarkerDataType ne null}">
+
+            <p:card id="drug_card">
+                <!--Buttons for Drugtable-->
+
+                <p:outputPanel styleClass="paddingCard" id="drug_information_filter_labels"
+                               style="margin-bottom: 5px; display: inline-block;">
+
+                    <p:commandLink style="float: left;"
+                                   action="#{moreInfoBean.resetDrugInformationSorting()}"
+                                   onstart="PF('blockUIWidget').block();"
+                                   oncomplete="PF('blockUIWidget').unblock();"
+                                   process="@this"
+                                   update="@widgetVar(drugInformationDataTable)">
+                        <p:outputPanel id="reset_drug_sorting_button" styleClass="buttonApply"
+                                       style="margin-right: 10px; margin-bottom: 10px;">
+                            <h:outputText value="Reset Sorting"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+
+                    <p:outputPanel id="switch_panel_drug"
+                                   rendered="#{view.viewId eq '/user/variants.xhtml' and variantBean.currentGeneSummary ne null}">
+
+                        <!-- switch to gene summary -->
+                        <p:commandLink style="float: left;"
+                                       rendered="#{variantBean.currentAlterationId ne null}"
+                                       disabled="#{variantBean.currentAlterationId eq null}"
+                                       action="#{kcBean.openMoreInfoGeneSummary(variantBean.currentGeneSummary)}"
+                                       onstart="PF('blockUIWidget').block();"
+                                       oncomplete="PF('blockUIWidget').unblock();"
+                                       process="@this"
+                                       update="@([id$=more_info_panel]) @widgetVar(variantTable)">
+                            <p:outputPanel id="switch_to_gene_summary_drug" styleClass="buttonApply"
+                                           style="margin-right: 10px; margin-bottom: 10px;">
+                                <h:outputText
+                                        value="Switch to #{variantBean.currentGeneSummary.gene} Summary"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+
+                    </p:outputPanel>
+
+                </p:outputPanel>
+
+                <br/>
+
+                <!--Drugtable-->
+
+                <p:dataTable
+                        var="drug_information"
+                        stripedRows="true"
+                        showGridlines="true"
+                        size="small"
+
+                        value="#{moreInfoBean.drugInformations}"
+                        filteredValue="#{moreInfoBean.filteredDrugInformations}"
+                        widgetVar="drugInformationDataTable"
+                        id="drug_table"
+                        varStatus="status"
+                        emptyMessage="No data found"
+
+                        paginator="true"
+                        rows="10"
+                        rowIndexVar="row"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                        rowsPerPageTemplate="10,25,50"
+                        pageLinks="5"
+
+                        sortMode="multiple"
+                        allowUnsorting="true"
+
+                        styleClass="drugInformationDataTable"
+                        rowKey="#{drug_information.id}">
+
+
+                    <f:facet name="header">
+                        <h:outputText id="drug_header"
+                                      value="Drug Information for #{moreInfoBean.info}"/>
+                    </f:facet>
+
+                    <!--#### Alteration (former variant) ####-->
+
+                    <p:column headerText="Alteration"
+                              sortBy="#{drug_information.alterationWithVTag}" sortPriority="2"
+                              sortOrder="asc" groupRow="true"
+                              filterBy="#{drug_information.alterationWithVTag}" filterMatchMode="contains">
+                        <p:tag styleClass="p-mr-2" value="V"
+                               rendered="#{drug_information.v_tag eq true}"/>
+                        <h:outputText
+                                id="alteration_row"
+                                value="#{drug_information.alteration}"/>
+                        <br/>
+                        <h:outputText
+                                rendered="#{drug_information.fusion ne null and not empty drug_information.fusion}"
+                                id="fusion_partner_row"
+                                value="Fusion Partner: #{drug_information.fusion}"/>
+                    </p:column>
+
+                    <!--#### Drug ####-->
+
+                    <p:column headerText="Drug" sortBy="#{drug_information.drug.name}" sortPriority="3"
+                              sortOrder="asc" filterBy="#{drug_information.drug.name}"
+                              filterMatchMode="contains">
+                        <h:outputText id="drug_row"
+                                      value="#{drug_information.drug.name}"/>
+                        <p:outputPanel
+                                rendered="#{drug_information.evidence_textWithoutTags ne null and not empty drug_information.evidence_textWithoutTags}">
+                            <i class="pi pi-info-circle"
+                               style="font-size: 1rem; margin-left: 0.2rem"
+                               title="#{drug_information.evidence_textWithoutTags}"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Knowledge Base: ####-->
+
+                    <p:column headerText="Knowledge Base" field="knowledgebase"
+                              sortBy="#{drug_information.getKnowledgebaseWithPriority(kcBean.customProjects)}"
+                              id="knowledge_base_column"
+                              sortPriority="4"
+                              sortOrder="asc" filterMatchMode="exact" style="width: 12rem;">
+                        <f:facet name="filter">
+                            <p:selectOneMenu id="knowledge_base_column_filter"
+                                             onchange="PF('drugInformationDataTable').filter()"
+                                             styleClass="custom-filter" style="width: 100%;">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{moreInfoBean.drug_knowledgebases}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(drug_information.knowledgebase) ne null}">
+                            <p:outputPanel
+                                    id="knowledge_base_row_1"
+                                    rendered="#{!kcBean.checkIfCustomProject(drug_information.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(drug_information.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;">#{drug_information.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel
+                                    id="knowledge_base_row_2"
+                                    rendered="#{kcBean.checkIfCustomProject(drug_information.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(drug_information.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;font-weight:bold">#{drug_information.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(drug_information.knowledgebase) eq null}">
+                            <h:outputText
+                                    id="knowledge_base_row_3"
+                                    rendered="#{!kcBean.checkIfCustomProject(drug_information.knowledgebase)}"
+                                    value="#{drug_information.knowledgebase}"/>
+                            <h:outputText
+                                    id="knowledge_base_row_4"
+                                    rendered="#{kcBean.checkIfCustomProject(drug_information.knowledgebase)}"
+                                    value="#{drug_information.knowledgebase}"
+                                    style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Evidence Level: ####-->
+
+                    <p:column headerText="Evidence Level"
+                              sortBy="#{drug_information.levelOfEvidenceScoreFloat}"
+                              sortPriority="1" sortOrder="desc"
+                              filterBy="#{drug_information.simpleEvidenceLevel}"
+                              converter="simpleEvidenceLevelConverter"
+                          >
+                        <f:facet name="filter">
+                            <p:selectOneMenu onchange="PF('drugInformationDataTable').filter()"
+                                             styleClass="custom-filter" style="width: 100%;"
+                                             filter="true"
+                                             filterMatchMode="exact">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems
+                                        value="#{moreInfoBean.drug_evidence_level}"
+                                        var="level"
+                                        itemValue="#{level}"
+                                        itemLabel="#{level.name}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+
+                        <p:outputPanel
+                          rendered="#{drug_information.highestEvidenceLevelFromReferences.evidence_level ne null
+                          and not empty drug_information.highestEvidenceLevelFromReferences.evidence_level
+                          and drug_information.highestEvidenceLevelFromReferences.evidence_level ne 'Select an evidence level'}">
+                            <h:outputText id="level_of_evidence_row"
+                                          value="#{drug_information.highestEvidenceLevelFromReferences.evidence_level}"/>
+                            <h:outputText
+                              value=" (#{drug_information.highestEvidenceLevelFromReferences.source})"
+                              rendered="#{drug_information.highestEvidenceLevelFromReferences.source ne null and not empty drug_information.highestEvidenceLevelFromReferences.source}"/>
+                            <p:outputPanel
+                              rendered="#{drug_information.highestEvidenceLevelFromReferences.text ne null
+                              and not empty drug_information.highestEvidenceLevelFromReferences.text}">
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="#{drug_information.highestEvidenceLevelFromReferences.text}"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+
+                        <p:outputPanel
+                          rendered="#{drug_information.highestEvidenceLevelFromReferences.evidence_level eq null or empty drug_information.highestEvidenceLevelFromReferences.evidence_level
+                          or drug_information.highestEvidenceLevelFromReferences.evidence_level eq 'Select an evidence level'}">
+                            <h:outputText value="#{drug_information.level_of_evidence}"/>
+                            <h:outputText
+                              value=" (#{drug_information.level_of_evidence_source})"
+                              rendered="#{drug_information.level_of_evidence_source ne null and not empty drug_information.level_of_evidence_source}"/>
+                            <p:outputPanel
+                              rendered="#{drug_information.level_of_evidence_text ne null and not empty drug_information.level_of_evidence_text}">
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="#{drug_information.level_of_evidence_text}"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Effect of drug: ####-->
+
+                    <p:column headerText="Effect of Drug" sortBy="#{drug_information.effect_of_drug}"
+                              sortPriority="5"
+                              sortOrder="asc" filterBy="#{drug_information.effect_of_drug}"
+                              filterMatchMode="contains">
+                        <h:outputText
+                                id="effect_of_drug_row"
+                                value="#{drug_information.effect_of_drug.replace('/','/ ')}"/>
+                    </p:column>
+
+                    <!--#### Entity: ####-->
+
+                    <p:column headerText="Entity" sortBy="#{drug_information.entity}"
+                              sortPriority="6" sortOrder="asc" filterBy="#{drug_information.entity}"
+                              filterMatchMode="contains">
+                        <h:outputText
+                                id="entity_row"
+                                value="#{drug_information.entity}"/>
+                    </p:column>
+
+                    <!--#### Prescription information: ####-->
+
+                    <p:column headerText="Prescription Information"
+                              sortBy="#{drug_information.prescription_information}" sortPriority="7"
+                              sortOrder="asc"
+                              filterBy="#{drug_information.prescription_information}"
+                              filterMatchMode="contains">
+                        <h:outputText
+                                id="prescription_info_row"
+                                value="#{drug_information.prescription_information}"/>
+                    </p:column>
+
+                    <!--#### Reference: ####-->
+
+                    <p:column headerText="Reference"
+                              filterBy="#{drug_information.referencesString}"
+                              filterMatchMode="contains"
+                    >
+                        <ui:repeat id="reference_content" value="#{drug_information.references}" var="reference">
+                            <p:outputPanel id="reference_panel" style="display: flex;">
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) ne null}">
+                                    <h:outputLink
+                                      style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+                                      value="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference)}"
+                                      target="_blank">
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() le 30}"
+                                          id="reference_row_1"
+                                          escape="false"
+                                          value="#{reference.reference}"/>
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() gt 30}"
+                                          id="reference_row_2"
+                                                  escape="false"
+                                                  value="#{reference.reference.substring(0,27)}..."/>
+                                </h:outputLink>
+                                <h:outputText value=" (#{reference.level_of_evidence})"
+                                              rendered="#{not empty reference.level_of_evidence}"/>
+                            </p:outputPanel>
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) eq null}">
+                                    <h:outputText
+                                      id="reference_row_3"
+                                      rendered="#{reference.reference.length() le 30}"
+                                      escape="false"
+                                      value="#{reference.reference}"/>
+
+                                    <h:outputText
+                                      id="reference_row_4"
+                                      rendered="#{reference.reference.length() gt 30}"
+                                      escape="false"
+                                            value="#{reference.reference.substring(0,27)}..."/>
+                                    <h:outputText value=" (#{reference.level_of_evidence})"
+                                                  rendered="#{ not empty reference.level_of_evidence}"/>
+                                </p:outputPanel>
+                              <i class="pi pi-info-circle"
+                                 style="font-size: 1rem; margin-left: 0.2rem;"
+                                 title="#{reference.title} (#{reference.reference})"/>
+                            </p:outputPanel>
+                        </ui:repeat>
+                    </p:column>
+
+                    <!--#### Buttons in column ####-->
+
+                    <p:column style="width: 80px;">
+                        <!-- Assign: -->
+                        <p:commandLink
+                                id="assign_button"
+                                rendered="#{(view.viewId eq '/user/recommendations.xhtml' ? true : false) and kcBean.checkIfCustomProject(drug_information.knowledgebase)}"
+                                action="#{kcBean.callAssignDialog(drug_information)}"
+                                update="@widgetVar(drug_info_dialog) @widgetVar(assign_dialog)"
+                                process="@this"
+                                oncomplete="PF('assign_dialog').show();">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Assign"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+
+                        <!-- Copy: -->
+                        <p:commandLink
+                                id="copy_button"
+                                action="#{moreInfoBean.copyDrugInformation(drug_information, userBean.username)}"
+                                update="@widgetVar(drug_info_dialog)"
+                                process="@this"
+                                onclick="PF('blockUIWidget').block();"
+                                oncomplete="PF('drug_info_dialog').show();PF('blockUIWidget').unblock();"
+                                rendered="#{kcBean.config.control_elements.more_info.copy_drug_information}">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Copy"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+
+                        <!-- Details: -->
+                        <p:commandLink
+                          id="details_button"
+                          action="#{moreInfoBean.openDrugInformation(drug_information, drug_information.editable(userBean.username),userBean.username)}"
+                          update="@widgetVar(drug_info_dialog)"
+                          process="@this"
+                          onclick="PF('blockUIWidget').block();"
+                          oncomplete="PF('drug_info_dialog').show();PF('blockUIWidget').unblock();">
+                            <p:outputPanel styleClass="newButton">
+                                <h:outputText value="#{drug_information.editable(userBean.username) ? 'Edit':'Details'}"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+
+                </p:dataTable>
+
+                <!-- ###############################################################-->
+                <!-- New row drug button-->
+
+                <p:commandLink style="float: right;"
+                               id="new_drug_button"
+                               action="#{moreInfoBean.addNewDrugInformation(userBean.username,biomarkerDataType, moreInfoBean.tags)}"
+                               update="@widgetVar(drug_info_dialog)"
+                               process="@this"
+                               onclick="PF('blockUIWidget').block();"
+                               oncomplete="PF('drug_info_dialog').show();PF('blockUIWidget').unblock();"
+                               rendered="#{biomarkerDataType ne null and moreInfoBean.info ne null and not empty  moreInfoBean.info}">
+                    <p:outputPanel styleClass="buttonApply"
+                                   style="margin-left: 10px; margin-top: 10px;">
+                        <h:outputText value="New Drug Information"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+            </p:card>
+        </p:tab>
+    </p:accordionPanel>
+
+</ui:composition>

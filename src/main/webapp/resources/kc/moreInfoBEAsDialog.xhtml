@@ -1,0 +1,589 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:kc="http://xmlns.jcp.org/jsf/composite/kc"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                  var="evidenceBaseSourceTypeEnum"/>
+    <p:outputPanel id="bea_dialog_panel" rendered="#{moreInfoBean.selectedBeaObject ne null}">
+        <p:focus context="bea_grid"/>
+
+        <p:outputPanel id="bea_grid">
+
+            <p:outputPanel
+              style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;"
+              rendered="#{kcBean.useTags()}">
+                <p:outputPanel style="width: 10rem;">
+                    <h:outputText value="Alteration type(s): *" style="font-weight: bold;"/><br/>
+                    <p:message for="beaObject_tags_select" id="beaObject_tags_select_msg"
+                               style="word-break: break-word;"/>
+                </p:outputPanel>
+                <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+                    <p:outputPanel
+                      rendered="#{kcBean.useTags() and !moreInfoBean.selectedBeaObject.editable(userBean.username)}">
+                        <h:outputText id="beaObject_tags"
+                                      value="#{moreInfoBean.selectedBeaObject.tagsAsString}"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                    <p:outputPanel
+                      rendered="#{kcBean.useTags() and moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                      style="display: flex;">
+                        <p:selectCheckboxMenu
+                          rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                          id="beaObject_tags_select"
+                          value="#{moreInfoBean.selectedBeaObject.tagsArray}"
+                          label="Tags" multiple="true"
+                          style="width: 100%;"
+                          required="true"
+                          onHide="executeOnOnhide();"
+                        >
+                            <f:selectItems
+                              value="#{kcBean.getTypeTagsArray(moreInfoBean.selectedBeaObject.biomarker_type)}"/>
+                            <p:remoteCommand name="executeOnOnhide"
+                                             update="@([id$=bea_dialog_panel]) @([id$=save_button]) @([id$=save_assign_button])"
+                                             process="@this @([id$=beaObject_tags_select])"
+                                             action="#{moreInfoBean.changeEI_WDBTypeTagsEnumDropdown()}"/>
+                            <p:ajax event="itemUnselect"
+                                    listener="#{moreInfoBean.changeEI_WDBTypeTagsEnumDropdown()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                            <p:ajax event="toggleSelect"
+                                    listener="#{moreInfoBean.changeEI_WDBTypeTagsEnumDropdown()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                        </p:selectCheckboxMenu>
+                        <i class="pi pi-info-circle" style="font-size: 1rem; margin-left: 0.2rem"
+                           title="With the alteration type you can define for which sublines of the genetic biomarker table an evidence block is displayed.
+                            For example, if you open the More Info of an SNV line, only evidence blocks for which the SNV alteration type has been specified will be displayed."/>
+                    </p:outputPanel>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="BoCKbase ID:" style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <p:outputPanel
+                          rendered="#{kcBean.getKDBLink(moreInfoBean.selectedBeaObject.origin_id_readable, evidenceBaseSourceTypeEnum.BEA_ID) ne null}">
+                            <a
+                              href="#{kcBean.getKDBLink(moreInfoBean.selectedBeaObject.origin_id_readable, evidenceBaseSourceTypeEnum.BEA_ID)}"
+                              target="_blank"
+                              style="color: #4f4f4f; text-decoration: underline;">
+                                <h:outputText id="beaObject_lfd_nr_link"
+                                              value="#{moreInfoBean.selectedBeaObject.origin_id_readable}"
+                                              styleClass="noBorder fontSize9pt"/>
+                            </a>
+                            <br/>
+                        </p:outputPanel>
+                        <h:outputText id="beaObject_lfd_nr"
+                                      rendered="#{kcBean.getKDBLink(moreInfoBean.selectedBeaObject.origin_id_readable, evidenceBaseSourceTypeEnum.BEA_ID) eq null}"
+                                      value="#{moreInfoBean.selectedBeaObject.origin_id_readable}"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Biomarker:" style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedBeaObject.biomarker}"
+                                      id="biomarker"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Alteration: *" style="font-weight: bold;"/><br/>
+                        <p:message for="alteration_input" id="alteration_input_msg"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText id="alteration_output"
+                                      value="#{moreInfoBean.selectedBeaObject.alteration}"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedBeaObject.editable(userBean.username)}"/>
+                        <p:autoComplete
+                          id="alteration_input"
+                          required="true"
+                          label="Alteration"
+                          rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                          value="#{moreInfoBean.selectedBeaObject.alteration}"
+                          placeholder="Enter an Alteration..."
+                          completeMethod="#{moreInfoBean.completeAlteration}"
+                          var="alteration" itemLabel="#{alteration}" itemValue="#{alteration}"
+                          multiple="false"
+                          maxResults="10"
+                          scrollHeight="250"
+                          minQueryLength="3"
+                          style="width: 100%">
+                            <p:column>
+                                <h:outputText style="vertical-align: middle; margin-left: .5rem"
+                                              value="#{alteration}"/>
+                            </p:column>
+                            <p:ajax event="change" listener="#{moreInfoBean.markEIEdited()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                            <p:ajax update="alteration_input_msg" event="keyup"/>
+                        </p:autoComplete>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;"
+                               rendered="#{moreInfoBean.isFusion()}">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Fusion partner:" id="fusion_partner_output_label"
+                                      style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;" id="fusion_partner_output_panel">
+                        <h:outputText id="fusion_partner_output"
+                                      value="#{moreInfoBean.selectedBeaObject.fusion}"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedBeaObject.editable(userBean.username)}"/>
+                        <p:autoComplete
+                          id="fusion_partner_input"
+                          rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                          value="#{moreInfoBean.selectedBeaObject.fusion}"
+                          placeholder="Enter a Fusion Partner..."
+                          completeMethod="#{moreInfoBean.completeFusionPartner}"
+                          var="fusion_partner" itemLabel="#{fusion_partner}"
+                          itemValue="#{fusion_partner}"
+                          multiple="false"
+                          maxResults="10"
+                          scrollHeight="250"
+                          minQueryLength="3">
+                            <p:column>
+                                <h:outputText style="vertical-align: middle; margin-left: .5rem"
+                                              value="#{fusion_partner}"/>
+                            </p:column>
+                            <p:ajax event="change" listener="#{moreInfoBean.markEIEdited()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                        </p:autoComplete>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Effect type: *" style="font-weight: bold;"/><br/>
+                        <p:message for="effect_type_input" id="effect_type_input_msg"
+                                   style="word-break: break-word;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedBeaObject.effect.type}"
+                                      id="effect_type_output"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedBeaObject.editable(userBean.username)}"/>
+                        <!--Dropdown -->
+                        <p:selectOneMenu
+                          rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                          id="effect_type_input"
+                          value="#{moreInfoBean.selectedBeaObject.effect.type}"
+                          required="true"
+                          label="Effect Type"
+                          style="width: 100%;">
+                            <f:selectItem itemLabel="Select an Effect Type..."
+                                          noSelectionOption="true"/>
+                            <f:selectItems
+                              value="#{moreInfoBean.moreInfoController.effectTypes}"/>
+                            <p:ajax update="effect_type_input_msg" event="itemSelect"/>
+                            <p:ajax event="change" listener="#{moreInfoBean.markEIEdited()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                        </p:selectOneMenu>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Effect: *" style="font-weight: bold;"/><br/>
+                        <p:message for="effect_input" id="effect_input_msg"
+                                   style="word-break: break-word;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText id="effect_output"
+                                      value="#{moreInfoBean.selectedBeaObject.effect.effect}"
+                                      styleClass="noBorder fontSize9pt"
+                                      rendered="#{!moreInfoBean.selectedBeaObject.editable(userBean.username)}"/>
+                        <p:autoComplete
+                          id="effect_input"
+                          required="true"
+                          label="Effect"
+                          rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                          value="#{moreInfoBean.selectedBeaObject.effect.effect}"
+                          placeholder="Enter an Effect..."
+                          completeMethod="#{moreInfoBean.completeBeaEffect}"
+                          var="effect" itemLabel="#{effect}" itemValue="#{effect}"
+                          multiple="false"
+                          maxResults="10"
+                          scrollHeight="250"
+                          minQueryLength="3">
+                            <p:column>
+                                <h:outputText style="vertical-align: middle; margin-left: .5rem"
+                                              value="#{effect}"/>
+                            </p:column>
+                            <p:ajax event="change" listener="#{moreInfoBean.markEIEdited()}"
+                                    update="@([id$=save_button]) @([id$=save_assign_button]) effect_input_msg"/>
+                        </p:autoComplete>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Evidence level:" style="font-weight: bold;"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+
+                      <p:outputPanel style="width: 50rem;" id="evidence_level_output">
+                            <p:outputPanel rendered="#{moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences eq null or
+                     moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences.evidence_level eq 'Select an evidence level'}">
+                              <h:outputText
+                                value="#{moreInfoBean.selectedBeaObject.level_of_evidence}"
+                                styleClass="noBorder fontSize9pt"/>
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="The evidence level of the BoCK is determined by the evidence level of the underlying reference. If multiple references are specified, the highest evidence level is used."/>
+                            </p:outputPanel>
+                            <p:outputPanel rendered="#{moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences ne null and
+                     moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences.evidence_level ne 'Select an evidence level'}">
+                              <h:outputText
+                                value="#{moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences.evidence_level}"
+                                styleClass="noBorder fontSize9pt"/>
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="#{moreInfoBean.selectedBeaObject.highestEvidenceLevelFromReferences.text}"/>
+                            </p:outputPanel>
+                      </p:outputPanel>
+                    </p:outputPanel>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+                <p:outputPanel style="width: 10rem;">
+                    <h:outputText value="Comment:" style="font-weight: bold"/><br/>
+                </p:outputPanel>
+                <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+                    <h:outputText value="#{moreInfoBean.selectedBeaObject.comment}"
+                                  escape="false"
+                                  id="comment_output"
+                                  styleClass="noBorder fontSize9pt"
+                                  rendered="#{!moreInfoBean.selectedBeaObject.editable(userBean.username)}"/>
+                    <p:textEditor value="#{moreInfoBean.selectedBeaObject.comment}"
+                                  id="comment_input"
+                                  styleClass="noBorder fontSize9pt"
+                                  style="margin-bottom:10px; word-wrap:break-word;"
+                                  placeholder="Enter a Comment..."
+                                  rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}">
+                        <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                            <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+                <option value="rgb(230, 0, 0)"/> <!-- rot -->
+                <option value="rgb(255, 153, 0)"/> <!-- orange -->
+                <option value="rgb(0,150,152)"/> <!-- cyan -->
+                <option value="rgb(0, 138, 0)"/> <!-- grün -->
+                <option value="rgb(0, 102, 204)"/> <!-- blau -->
+                <option value="rgb(153, 51, 255)"/> <!-- lila -->
+                <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                            <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                        </f:facet>
+                        <p:ajax event="change" listener="#{moreInfoBean.markEIEdited()}"
+                                update="@([id$=save_button]) @([id$=save_assign_button])"/>
+                    </p:textEditor>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Knowledge base:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedBeaObject.knowledgebase) ne null}">
+                            <p:outputPanel
+                              rendered="#{!kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedBeaObject.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;">#{moreInfoBean.selectedBeaObject.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel
+                              rendered="#{kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedBeaObject.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;font-weight:bold">#{moreInfoBean.selectedBeaObject.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(moreInfoBean.selectedBeaObject.knowledgebase) eq null}">
+                            <h:outputText
+                              rendered="#{!kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)}"
+                              value="#{moreInfoBean.selectedBeaObject.knowledgebase}"/>
+                            <h:outputText
+                              rendered="#{kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)}"
+                              value="#{moreInfoBean.selectedBeaObject.knowledgebase}"
+                              style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Entry from:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedBeaObject.user}"
+                                      id="user"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Source:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText value="#{moreInfoBean.selectedBeaObject.source}"
+                                      id="source"
+                                      styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Status:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText
+                          id="state"
+                          value="#{moreInfoBean.selectedBeaObject.state.toString()}"
+                          styleClass="noBorder fontSize9pt"/>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex;flex-direction: row;align-items: center;">
+                    <p:outputPanel style="width: 10rem;align-items: center;">
+                        <h:outputText value="Last changed:" style="font-weight: bold"/>
+                    </p:outputPanel>
+                    <p:outputPanel style="width: 50rem;">
+                        <h:outputText
+                          id="timestamp"
+                          value="#{moreInfoBean.selectedBeaObject.date}"
+                          styleClass="noBorder fontSize9pt">
+                            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
+                        </h:outputText>
+                    </p:outputPanel>
+                </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel id="references_panel"
+                           style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+                <p:outputPanel style="width: 10rem;">
+                    <h:outputText value="Reference:" style="font-weight: bold"/><br/>
+                </p:outputPanel>
+                <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+                    <p:outputPanel styleClass="outputBox">
+                        <p:outputPanel rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username) and ( kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)
+                               ? kcBean.config.control_elements.more_info.add_references_internal : kcBean.config.control_elements.more_info.add_references_external)
+                               and (moreInfoBean.selectedBeaObject.references.size() lt 1 or
+             ( moreInfoBean.selectedBeaObject.references.size() le 1 and
+             moreInfoBean.selectedBeaObject.references.get(0).getHeaderName() eq 'New reference'))}"
+                                       style="padding: 0.2rem; margin: 0.2rem;">
+                            <p:commandLink id="add_ref"
+                                           action="#{moreInfoBean.addNewBeaReference(userBean.username)}"
+                                           update="@([id$=tab_view]) @([id$=save_button]) @([id$=save_assign_button])"
+                                           process="@this">
+                                <p:outputPanel styleClass="buttonApply"
+                                               style="margin-left: 0.5rem;">
+                                    <h:outputText value="Add reference"/>
+                                </p:outputPanel>
+                                <f:actionListener binding="#{moreInfoBean.markDIEdited()}"/>
+                                <p:confirm header="Confirmation"
+                                           message="Evidence blocks should ideally be based on a single publication. Are you sure that you want to deposit several publications for this block?"/>
+                            </p:commandLink>
+                        </p:outputPanel>
+                        <p:tabView id="tab_view"
+                                   value="#{moreInfoBean.selectedBeaObject.references}"
+                                   var="reference" varStatus="status" widgetVar="tab_view_bea"
+                                   rendered="#{moreInfoBean.selectedBeaObject.references.size() > 1 or
+            (moreInfoBean.selectedBeaObject.references.get(0).getHeaderName() ne 'New reference')}">
+                            <f:attribute name="references"
+                                         value="#{moreInfoBean.selectedBeaObject.references}"/>
+                            <f:attribute name="user" value="#{userBean.username}"/>
+                            <p:ajax event="tabChange" update="@([id$=references_panel])"
+                                    listener="#{moreInfoBean.changeReferenceTab}"/>
+                            <p:tab id="ref_tab"
+                                   rendered="#{!status.last or (status.last and moreInfoBean.selectedBeaObject.editable(userBean.username))}">
+                                <f:facet name="title">
+                                    <h:outputText
+                                      value="#{utilityBean.shortString(reference.getHeaderName(),20)}"
+                                      style="font-weight: bold;" rendered="#{!status.last}"
+                                      title="#{reference.getHeaderName()}"/>
+                                    <p:outputPanel rendered="#{status.last}">
+                                        <i class="pi pi-plus-circle" style="color:#304f86;"
+                                           title="Add new reference"/>
+                                    </p:outputPanel>
+                                </f:facet>
+                                <p:outputPanel rendered="#{!status.last}"
+                                               style="border: 0.1rem solid #dee2e6; padding: 0.2rem; margin: 0.2rem;">
+                                    <p:outputPanel
+                                      style="display: flex; flex-direction: row; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+                                        <h:outputText
+                                          value="Reference for #{reference.getHeaderName()}"
+                                          style="font-weight: bold; color: white"/>
+
+                                        <!-- delete reference -->
+                                        <p:commandLink id="delete_ref"
+                                                       style="order: 2; margin-left: auto;"
+                                                       action="#{moreInfoBean.selectedBeaObject.references.remove(reference)}"
+                                                       update="@([id$=tab_view]) @([id$=save_button]) @([id$=save_assign_button])"
+                                                       process="@this"
+                                                       rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username) and moreInfoBean.selectedBeaObject.references.size() gt 1}"
+                                                       onclick="PF('blockUIWidget').block();"
+                                                       oncomplete="PF('blockUIWidget').unblock();PF('tab_view_bea').select(0);">
+                                            <i class="pi pi-trash" style="color: white;"/>
+                                            <p:confirm header="Confirmation"
+                                                       message="Are you sure you want to delete this reference?"/>
+                                            <f:actionListener
+                                              binding="#{moreInfoBean.markEIEdited()}"/>
+                                        </p:commandLink>
+                                    </p:outputPanel>
+                                    <!-- insert references -->
+                                    <kc:editReferencePanel id="reference" reference="#{reference}"
+                                                           editable="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+                                                           need_evidence_level="#{true}"/>
+                                </p:outputPanel>
+
+                            </p:tab>
+                        </p:tabView>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+            </p:outputPanel>
+        </p:outputPanel>
+    </p:outputPanel>
+
+    <f:facet name="footer">
+        <p:outputPanel>
+            <p:messages id="error_messages">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <!-- Assign: -->
+            <p:commandLink
+              onclick="PF('blockUIWidget').block();"
+              id="save_assign_button"
+              resetValues="true"
+              update="@widgetVar(beaInformationDataTable) @([id$=bea_dialog_panel]) @widgetVar(drug_info_dialog) @widgetVar(assign_dialog)"
+              process="@this @([id$=bea_dialog_panel])"
+              action="#{kcBean.saveEffectInformationAndCallAssignDialog(userBean.username)}"
+              rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username) and
+              (view.viewId eq '/user/recommendations.xhtml' ? true : false) and kcBean.checkIfCustomProject(moreInfoBean.selectedBeaObject.knowledgebase)}"
+              disabled="#{!moreInfoBean.isEffectInformationEdited(moreInfoBean.selectedBeaObject)}"
+              oncomplete="PF('blockUIWidget').unblock();"
+              style="float: right;"
+            >
+                <p:outputPanel styleClass="buttonApply" style="margin-bottom: 0.5rem;">
+                    <h:outputText value="Save and assign"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- save button -->
+            <p:commandLink
+              id="save_button"
+              resetValues="true"
+              update="@widgetVar(beaInformationDataTable) @([id$=bea_dialog_panel])"
+              process="@this @([id$=bea_dialog_panel])"
+              action="#{moreInfoBean.saveBeaInformation(userBean.username)}"
+              rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username)}"
+              onclick="PF('blockUIWidget').block();"
+              oncomplete="PF('blockUIWidget').unblock();"
+              disabled="#{!moreInfoBean.isEffectInformationEdited(moreInfoBean.selectedBeaObject)}"
+              style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- delete button -->
+            <p:commandLink
+              id="delete_button"
+              rendered="#{moreInfoBean.selectedBeaObject.editable(userBean.username) and not empty moreInfoBean.selectedBeaObject.origin_id_readable}"
+              update="@widgetVar(beaInformationDataTable) @([id$=bea_dialog_panel])"
+              process="@this"
+              action="#{moreInfoBean.deleteBeaInformation()}"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block();">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 10px;">
+                    <h:outputText value="Delete"/>
+                </p:outputPanel>
+                <p:confirm header="Confirmation"
+                           message="Are you sure you want to delete this entry?"/>
+            </p:commandLink>
+
+            <!-- cancel button   -->
+            <p:commandLink
+              id="cancel_button"
+              update="@([id$=bea_dialog_panel])"
+              process="@this"
+              action="#{moreInfoBean.cancelBeaInformation()}"
+              style="float: right;"
+              onclick="PF('blockUIWidget').block(); ">
+                <p:outputPanel styleClass="buttonCancel" style="margin-left: 10px;">
+                    <h:outputText value="Close"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+        <p:outputPanel>
+            <p
+              style="color: red; text-align: left;">*The information for drugs / BEA received is filtered for alteration type.
+                Therefore, BEAs documented for an amplification of a gene are listed for a CNV detected in a patient,
+                however, will not be presented for an SNV in the same gene. Nevertheless, the entry will be saved in the MASTER
+                DB and will be used to amend other patients with alterations fitting to the entry.
+                <br/>
+                For a complete list of rules for sorting alterations to sequencing data or other questions please contact  <a
+                  href="mailto:knowledge-connector@dkfz-heidelberg.de">knowledge-connector@dkfz-heidelberg.de</a>.
+            </p>
+        </p:outputPanel>
+    </f:facet>
+</ui:composition>

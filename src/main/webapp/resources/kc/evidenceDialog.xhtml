@@ -1,0 +1,533 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:kc="http://xmlns.jcp.org/jsf/composite/kc">
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                var="evidenceStateEnum"/>
+  <p:outputPanel id="evidenceDialogPanel">
+    <p:tabView id="tabs" styleClass="tabView1">
+
+      <!-- + / - -->
+
+      <p:tab title="+ / -">
+
+        <!-- output -->
+        <p:outputPanel id="findings">
+          <table style="background-color: #DBDBDB; width: 100%;">
+                        <tbody>
+
+                        <tr>
+                            <td class="headerNewTable">Support / Contradiction:</td>
+                            <td class="headerNewTable">Report text:</td>
+                            <td class="headerNewTable">Reference:</td>
+                            <td class="headerNewTable">
+                                <div style="text-align: center; text-shadow: none;">
+                                    <i class="pi pi-trash" style="color: white;"/>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <ui:repeat value="#{indicationBean.selectedEvidence.findings}"
+                                   var="evidence">
+                            <tr>
+                                <!-- Support / Contradiction -->
+
+                                <td class="innertable alignTop">
+                                    <p:selectOneMenu rendered="#{patientBean.lock_mode}"
+                                                     value="#{evidence.evidence_state}"
+                                                     style="width: 100%;" appendTo="@this"
+                                    >
+                                        <f:selectItem itemEscaped="false"
+                                                      itemLabel="&lt;img src=&quot;../resources/images/Plus.png&quot; /&gt; #{msg.befundPlus}"
+                                                      itemValue="#{evidenceState.POSITIVE}"/>
+                                        <f:selectItem itemEscaped="false"
+                                                      itemLabel="&lt;img src=&quot;../resources/images/Minus.png&quot; /&gt; #{msg.befundMinus}"
+                                                      itemValue="#{evidenceState.NEGATIVE}"/>
+                                    </p:selectOneMenu>
+                                  <p:outputPanel rendered="#{!patientBean.lock_mode}">
+                                    <p:outputPanel
+                                      rendered="#{evidence.evidence_state eq evidenceStateEnum.POSITIVE}">
+                                      <i class="pi pi-plus imageStudy" style="color: #00D400;"/>
+                                      <h:outputText style="width: 80%;"
+                                                    value="#{msg.befundPlusOneline}"/>
+                                    </p:outputPanel>
+                                    <p:outputPanel
+                                      rendered="#{evidence.evidence_state eq evidenceStateEnum.NEGATIVE}">
+                                      <i class="pi pi-minus imageStudy" style="color: red;"/>
+                                      <h:outputText style="width: 80%;"
+                                                    value="#{msg.befundMinusOneline}"/>
+                                    </p:outputPanel>
+                                  </p:outputPanel>
+                                </td>
+
+                                <!-- report text -->
+
+                                <td class="innertable alignTop disable_p">
+                                    <p:inputTextarea style="width: 100%;"
+                                                     value="#{evidence.report_text}"
+                                                     placeholder="Report text"
+                                                     rendered="#{patientBean.lock_mode}"/>
+                                    <h:outputText value="#{evidence.report_text}"
+                                                  style="width: 100%;"
+                                                  rendered="#{!patientBean.lock_mode}"/>
+                                </td>
+
+                                <td class="alignTop">
+                                    <table style="width: 100%;">
+                                        <tbody>
+
+                                        <ui:repeat value="#{evidence.references}"
+                                                   var="reference">
+                                            <tr>
+
+                                                <!-- reference -->
+
+                                                <td class="innertable alignTop">
+                                                    <div style="float: left; width: 90%;">
+                                                        <p:inputText style="width: 100%;"
+                                                                     value="#{reference.reference}"
+                                                                     placeholder="Reference"
+                                                                     rendered="#{patientBean.lock_mode}"/>
+                                                        <h:outputText value="#{reference.reference}"
+                                                                      style="width: 100%;"
+                                                                      rendered="#{!patientBean.lock_mode}"/>
+                                                        <p:outputPanel>
+                                                            <p:commandLink
+                                                                    action="#{referenceBean.setSelectedReference(reference)}"
+                                                                    oncomplete="PF('editEvidenceRef').show();"
+                                                                    update="form:editEvidenceRefDialog">
+                                                                <h:outputText value="Details"
+                                                                              style="text-decoration: underline; font-weight: bold; font-size: 9pt;"/>
+                                                            </p:commandLink>
+                                                        </p:outputPanel>
+                                                    </div>
+
+                                                    <div style="float: left; width: 10%; text-align: right;">
+                                                        <!-- questionmark circle -->
+                                                        <p:outputPanel id="helpFindingsReference">
+                                                            <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                                                        </p:outputPanel>
+                                                        <p:tooltip for="helpFindingsReference"
+                                                                   value="A PMID for a link can be entered with 'PMID:' and the number of the PMID. Other entries are displayed as entered."
+                                                                   position="top"/>
+
+                                                        <!-- delete only reference -->
+
+                                                        <p:commandLink style="float: right;"
+                                                                       rendered="#{patientBean.lock_mode}"
+                                                                       action="#{evidence.references.remove(reference)}"
+                                                                       update=":form:tabs:findings"
+                                                                       onclick="">
+                                                            <i class="pi pi-trash trash"/>
+                                                        </p:commandLink>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+
+                                        <!-- Plus for new references outside the repeat-->
+                                        <tr>
+                                            <td class="innertable alignTop">
+                                                <div style="float: right;">
+                                                    <p:commandLink style="float: right;"
+                                                                   id="newRef"
+                                                                   action="#{indicationBean.addReference(evidence)}"
+                                                                   update=":form:tabs:findings"
+                                                                   rendered="#{patientBean.lock_mode}"
+                                                                   onclick="">
+                                                        <i class="pi pi-plus add"/>
+                                                    </p:commandLink>
+                                                    <p:tooltip for="newRef"
+                                                               value="Create a new reference within an evidence series"
+                                                               position="top"/>
+                                                </div>
+
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+
+                                <!-- delete whole row -->
+
+                                <td class="innertable alignTop">
+                                    <p:commandLink
+                                            action="#{indicationBean.removeEvidenceFinding(evidence)}"
+                                            update=":form:tabs:findings"
+                                            rendered="#{patientBean.lock_mode}"
+                                            onclick="">
+                                        <div style="text-align: center; text-shadow: none;">
+                                            <i class="pi pi-trash"/>
+                                        </div>
+                                    </p:commandLink>
+                                </td>
+
+                            </tr>
+                        </ui:repeat>
+                        </tbody>
+                    </table>
+                </p:outputPanel>
+
+                <p:commandLink action="#{indicationBean.addEvidenceFinding()}"
+                               update=":form:tabs:findings"
+                               rendered="#{patientBean.lock_mode}"
+                               onclick="">
+                    <p:outputPanel styleClass="newButton">
+                        <h:outputText value="New evidence"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+            </p:tab>
+
+            <!-- ⊞ / ⊟ -->
+
+            <p:tab title="⊞ / ⊟">
+                <!-- output -->
+                <p:outputPanel id="references">
+                    <table style="background-color: #DBDBDB; width: 100%;">
+                        <tbody>
+
+                        <tr>
+                            <td class="headerNewTable">Support / Contradiction:</td>
+                            <td class="headerNewTable">Report text:</td>
+                            <td class="headerNewTable">Evidence:</td>
+                            <td class="headerNewTable">Reference:</td>
+                            <td class="headerNewTable">
+                                <div style="text-align: center; text-shadow: none;">
+                                    <i class="pi pi-trash" style="color: white;"/>
+                                </div>
+                            </td>
+                        </tr>
+                        <ui:repeat value="#{indicationBean.selectedEvidence.references}"
+                                   var="evidence">
+                            <tr>
+                                <!-- Support / Contradiction -->
+
+                                <td class="innertable alignTop">
+                                    <p:selectOneMenu value="#{evidence.evidence_state}"
+                                                     style="width: 100%;" appendTo="@this"
+                                                     rendered="#{patientBean.lock_mode}">
+                                        <f:selectItem itemValue="" itemLabel=""/>
+                                        <f:selectItem itemEscaped="false"
+                                                      itemLabel="&lt;img src=&quot;../resources/images/Kasten_gruen.png&quot; /&gt; #{msg.RefPlus}"
+                                                      itemValue="#{evidenceState.POSITIVE}"/>
+                                        <f:selectItem itemEscaped="false"
+                                                      itemLabel="&lt;img src=&quot;../resources/images/Kasten_rot.png&quot; /&gt; #{msg.RefMinus}"
+                                                      itemValue="#{evidenceState.NEGATIVE}"/>
+                                    </p:selectOneMenu>
+                                    <p:outputPanel rendered="#{!patientBean.lock_mode}">
+                                        <h:graphicImage name="/images/Kasten_gruen.png"
+                                                        styleClass="imageCorrection"
+                                                        rendered="#{evidence.evidence_state eq evidenceState.POSITIVE}"/>
+                                        <h:outputText style="width: 80%;"
+                                                      value="#{msg.RefPlusOneline}"
+                                                      rendered="#{evidence.evidence_state eq evidenceState.POSITIVE}"/>
+                                        <h:graphicImage name="/images/Kasten_rot.png"
+                                                        styleClass="imageCorrection"
+                                                        rendered="#{evidence.evidence_state eq evidenceState.NEGATIVE}"/>
+                                        <h:outputText style="width: 80%;"
+                                                      value="#{msg.RefMinusOneline}"
+                                                      rendered="#{evidence.evidence_state eq evidenceState.NEGATIVE}"/>
+                                    </p:outputPanel>
+                                </td>
+
+                                <!-- report text -->
+
+                                <td class="innertable alignTop disable_p">
+                                    <p:inputTextarea style="width: 100%;"
+                                                     value="#{evidence.report_text}"
+                                                     placeholder="Report text"
+                                                     rendered="#{patientBean.lock_mode}"/>
+                                    <h:outputText value="#{evidence.report_text}"
+                                                  style="width: 100%;"
+                                                  rendered="#{!patientBean.lock_mode}"/>
+                                </td>
+
+                                <!-- Evidence -->
+
+                                <td class="innertable alignTop">
+                                    <p:outputPanel style="width: 100%;">
+                                        <h:outputText
+                                                rendered="#{!patientBean.lock_mode}"
+                                                value="#{evidence.cumulated_evidence}"/>
+                                        <kc:evidence value="#{evidence.cumulated_evidence}"
+                                                     editable="#{true}"
+                                                     rendered="#{patientBean.lock_mode}"
+                                                     labelname="Evidence"/>
+                                    </p:outputPanel>
+
+                                </td>
+
+                                <td class="alignTop">
+                                    <table style="width: 100%;">
+                                        <tbody>
+
+                                        <ui:repeat value="#{evidence.references}"
+                                                   var="reference">
+                                            <tr>
+
+                                                <!-- reference -->
+
+                                                <td class="innertable alignTop">
+                                                    <div style="float: left; width: 90%;">
+                                                        <p:inputText style="width: 100%;"
+                                                                     value="#{reference.reference}"
+                                                                     placeholder="Reference"
+                                                                     rendered="#{patientBean.lock_mode}"/>
+                                                        <h:outputText value="#{reference.reference}"
+                                                                      style="width: 100%;"
+                                                                      rendered="#{!patientBean.lock_mode}"/>
+                                                        <p:outputPanel>
+                                                            <p:commandLink
+                                                                    action="#{referenceBean.setSelectedReference(reference)}"
+                                                                    oncomplete="PF('editEvidenceRef').show();"
+                                                                    update="form:editEvidenceRefDialog">
+                                                                <h:outputText value="Details"
+                                                                              style="text-decoration: underline; font-weight: bold; font-size: 9pt;"/>
+                                                            </p:commandLink>
+                                                        </p:outputPanel>
+                                                    </div>
+
+                                                    <div style="float: left; width: 10%; text-align: right;">
+                                                        <!-- questionmark circle -->
+                                                        <p:outputPanel id="helpEvidenceReference">
+                                                            <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                                                        </p:outputPanel>
+                                                        <p:tooltip for="helpEvidenceReference"
+                                                                   value="A PMID for a link can be entered with 'PMID:' and the number of the PMID. Other entries are displayed as entered."
+                                                                   position="top"/>
+
+                                                        <!-- delete only reference -->
+
+                                                        <p:commandLink style="float: right;"
+                                                                       action="#{evidence.references.remove(reference)}"
+                                                                       update=":form:tabs:references"
+                                                                       onclick=""
+                                                                       rendered="#{patientBean.lock_mode}">
+                                                            <i class="pi pi-trash trash"/>
+                                                        </p:commandLink>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+
+                                        <!-- Plus for new references outside the repeat-->
+                                        <tr>
+                                            <td class="innertable alignTop">
+                                                <div style="float: right;">
+                                                    <p:commandLink style="float: right;"
+                                                                   id="newRefKastenPlus"
+                                                                   action="#{indicationBean.addReference(evidence)}"
+                                                                   update=":form:tabs:references"
+                                                                   onclick=""
+                                                                   rendered="#{patientBean.lock_mode}">
+                                                        <i class="pi pi-plus add"/>
+                                                    </p:commandLink>
+                                                    <p:tooltip for="newRefKastenPlus"
+                                                               value="Create a new reference within an evidence series"
+                                                               position="top"/>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+
+                                <!-- delete whole row -->
+
+                                <td class="innertable alignTop">
+                                    <p:commandLink
+                                            action="#{indicationBean.removeEvidenceReference(evidence)}"
+                                            update=":form:tabs:references"
+                                            onclick=""
+                                            rendered="#{patientBean.lock_mode}">
+                                        <div style="text-align: center; text-shadow: none;">
+                                            <i class="pi pi-trash"/>
+                                        </div>
+                                    </p:commandLink>
+                                </td>
+                            </tr>
+
+                        </ui:repeat>
+
+                        </tbody>
+                    </table>
+                </p:outputPanel>
+
+                <p:commandLink action="#{indicationBean.addEvidenceReference()}"
+                               update=":form:tabs:references"
+                               onclick=""
+                               rendered="#{patientBean.lock_mode}">
+                    <p:outputPanel styleClass="newButton">
+                        <h:outputText value="New evidence"/>
+                    </p:outputPanel>
+                </p:commandLink>
+                <br/>
+                <br/>
+            </p:tab>
+
+            <!-- . -->
+
+            <p:tab title=".">
+                <!-- output -->
+                <p:outputPanel id="general">
+                    <table style="background-color: #DBDBDB; width: 100%;">
+                        <tbody>
+
+                        <tr>
+                            <td class="headerNewTable">Report text:</td>
+                            <td class="headerNewTable">Reference:</td>
+                            <td class="headerNewTable">
+                                <div style="text-align: center; text-shadow: none;">
+                                    <i class="pi pi-trash" style="color: white;"/>
+                                </div>
+                            </td>
+                        </tr>
+                        <ui:repeat value="#{indicationBean.selectedEvidence.generals}"
+                                   var="evidence">
+
+                            <tr>
+
+                                <!-- report text -->
+
+                                <td class="innertable alignTop disable_p">
+
+                                    <p:inputTextarea style="width: 100%;"
+                                                     value="#{evidence.report_text}"
+                                                     placeholder="Report text"
+                                                     rendered="#{patientBean.lock_mode}"/>
+                                    <h:outputText value="#{evidence.report_text}"
+                                                  style="width: 100%;"
+                                                  rendered="#{!patientBean.lock_mode}"/>
+                                </td>
+
+                                <td class="alignTop">
+                                    <table style="width: 100%;">
+                                        <tbody>
+
+                                        <ui:repeat value="#{evidence.references}"
+                                                   var="reference">
+
+                                            <tr>
+
+                                                <!-- reference -->
+
+                                                <td class="innertable alignTop">
+                                                    <div style="float: left; width: 90%;">
+                                                        <p:inputText style="width: 100%;"
+                                                                     value="#{reference.reference}"
+                                                                     placeholder="Reference"
+                                                                     rendered="#{patientBean.lock_mode}"/>
+                                                        <h:outputText value="#{reference.reference}"
+                                                                      style="width: 100%;"
+                                                                      rendered="#{!patientBean.lock_mode}"/>
+                                                        <p:outputPanel>
+                                                            <p:commandLink
+                                                                    action="#{referenceBean.setSelectedReference(reference)}"
+                                                                    oncomplete="PF('editEvidenceRef').show();"
+                                                                    update="form:editEvidenceRefDialog">
+                                                                <h:outputText value="Details"
+                                                                              style="text-decoration: underline; font-weight: bold; font-size: 9pt;"/>
+                                                            </p:commandLink>
+                                                        </p:outputPanel>
+                                                    </div>
+
+                                                    <div style="float: left; width: 10%; text-align: right;">
+                                                        <!-- questionmark circle -->
+                                                        <p:outputPanel id="helpGeneralReference">
+                                                            <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                                                        </p:outputPanel>
+                                                        <p:tooltip for="helpGeneralReference"
+                                                                   value="A PMID for a link can be entered with 'PMID:' and the number of the PMID. Other entries are displayed as entered."
+                                                                   position="top"/>
+
+                                                        <!-- delete only reference -->
+
+                                                        <p:commandLink style="float: right;"
+                                                                       action="#{evidence.references.remove(reference)}"
+                                                                       onclick=""
+                                                                       rendered="#{patientBean.lock_mode}">
+                                                            <i class="pi pi-trash trash"/>
+                                                        </p:commandLink>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+
+                                        <!-- Plus for new references outside the repeat-->
+                                        <tr>
+                                            <td class="innertable alignTop">
+                                                <div style="float: right;">
+
+                                                    <p:commandLink style="float: right;"
+                                                                   id="newInfo"
+                                                                   action="#{indicationBean.addReference(evidence)}"
+                                                                   update=":form:tabs:general"
+                                                                   onclick=""
+                                                                   rendered="#{patientBean.lock_mode}">
+                                                        <i class="pi pi-plus add"/>
+                                                    </p:commandLink>
+                                                    <p:tooltip for="newInfo"
+                                                               value="Create a new reference within an evidence series"
+                                                               position="top"/>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+
+                                <!-- delete whole row -->
+
+                                <td class="innertable alignTop">
+                                    <p:commandLink
+                                            action="#{indicationBean.removeEvidenceGeneral(evidence)}"
+                                            update=":form:tabs:general"
+                                            onclick=""
+                                            rendered="#{patientBean.lock_mode}">
+                                        <div style="text-align: center; text-shadow: none;">
+                                            <i class="pi pi-trash"/>
+                                        </div>
+                                    </p:commandLink>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+
+                        </tbody>
+                    </table>
+                </p:outputPanel>
+
+                <p:commandLink action="#{indicationBean.addEvidenceGeneral()}"
+                               update=":form:tabs:general"
+                               onclick=""
+                               rendered="#{patientBean.lock_mode}">
+                    <p:outputPanel styleClass="newButton">
+                        <h:outputText value="New evidence"/>
+                    </p:outputPanel>
+                </p:commandLink>
+                <br/>
+                <br/>
+            </p:tab>
+
+        </p:tabView>
+
+        <br/>
+    </p:outputPanel>
+
+</ui:composition>

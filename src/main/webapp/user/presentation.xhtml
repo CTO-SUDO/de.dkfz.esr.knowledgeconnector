@@ -1,0 +1,260 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="../components/template.xhtml">
+
+    <ui:define name="head">
+        <script type="module">
+            #{kcBean.getWordJSFile()}
+
+            import {generateReport} from "/kc/resources/js/report.js";
+
+            window.generateReport = generateReport;
+            window.createReport = createReport;
+        </script>
+        <script type="application/javascript">
+            var participants = "#{presentationBean.getTumorboardParticipants(kcBean.patient.pid)}"
+        </script>
+        <style>
+          .presentation_panel .ui-widget {
+            font-size: #{presentationBean.fontSize}rem;
+          }
+          .presentation_panel .outputBox .ui-tabs .ui-tabs-nav li a {
+            font-size: #{presentationBean.fontSize}rem;
+          }
+          .presentation_panel .ui-tabs .ui-tabs-nav .ui-tabs-selected{
+            font-size: #{presentationBean.fontSize}rem;
+          }
+        </style>
+    </ui:define>
+    <ui:define name="body">
+
+        <br/>
+
+        <p:outputPanel styleClass="topStyle"> <p:scrollTop/></p:outputPanel>
+
+        <!-- +++++++++++ Buttons +++++++++++ -->
+        <p:outputPanel id="button_panel">
+
+            <!-- save button -->
+            <p:commandLink
+                    id="save_btn_top"
+                    action="#{presentationBean.savePresentation(userBean.username)}"
+                    disabled="#{presentationBean.presentation.finished}"
+                    update="@([id$=presentation_panel])"
+                    process="@this @widgetVar(geneTable) @widgetVar(recommendationTable) @([id$=presentation_panel])"
+                    onclick="PF('blockUIWidget').block();"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-right: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <!-- reopen button -->
+            <p:commandLink
+                    id="reopen_btn"
+                    rendered="#{presentationBean.presentation.finished ne null and presentationBean.presentation.finished}"
+                    action="#{kcBean.changePresentationStatus(userBean.username, presentationBean.presentation.finished)}"
+                    update="@([id$=presentation_panel]) @([id$=button_panel]) @([id$=pres_status]) @([id$=mySidebar])"
+                    process="@this @widgetVar(geneTable) @widgetVar(recommendationTable) @([id$=presentation_panel])"
+                    onclick="PF('blockUIWidget').block();"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-right: 0.5rem; margin-left: 0.5rem;">
+                    <h:outputText value="Reopen"/>
+                </p:outputPanel>
+                <p:confirm header="Confirmation"
+                           message="Are you sure you want to reopen the case?"/>
+            </p:commandLink>
+
+            <!-- finish button -->
+            <p:commandLink
+                    id="finish_btn"
+                    rendered="#{presentationBean.presentation.finished ne null and !presentationBean.presentation.finished}"
+                    action="#{kcBean.changePresentationStatus(userBean.username, presentationBean.presentation.finished)}"
+                    update="@([id$=presentation_panel]) @([id$=button_panel]) @([id$=pres_status]) @([id$=mySidebar])"
+                    process="@this @widgetVar(geneTable) @widgetVar(recommendationTable) @([id$=presentation_panel])"
+                    onclick="PF('blockUIWidget').block();"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-right: 0.5rem;margin-left: 0.5rem;">
+                    <h:outputText value="Finish"/>
+                </p:outputPanel>
+                <p:confirm header="Confirmation"
+                           message="Are you sure you want to finish the case?"/>
+            </p:commandLink>
+
+            <p:commandLink style="float: right;"
+                           styleClass="showTooltip"
+                           id="download_btn_head"
+                           update="@widgetVar(mtb_report_download_dialog)"
+                           process="@this"
+                           oncomplete="PF('mtb_report_download_dialog').show();"
+                           action="#{presentationBean.startDownload(userBean.username)}"
+                           disabled="#{!presentationBean.presentation.finished}"
+                           rendered="#{kcBean.kc_word_js_word ne null}">
+                <p:outputPanel styleClass="styleButton2"
+                               style="margin-right: 0.5rem;margin-left: 0.5rem;">
+                    <h:outputText value="Download Report"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:tooltip for="download_btn_head" position="top">
+                <p:outputPanel rendered="#{!presentationBean.presentation.finished}">
+                    <h:outputText
+                            value="Please finish the presentation to download the report."/>
+                </p:outputPanel>
+            </p:tooltip>
+
+            <p:commandLink style="float: left;"
+                           styleClass="#{presentationBean.fontSize ne presentationBean.fontSizeS ? 'showTooltip' : ''}"
+                           id="font_size_normal"
+                           update="@form"
+                           process="@form"
+                           action="#{presentationBean.updateFontSize(presentationBean.fontSizeS)}"
+                           disabled="#{presentationBean.fontSize eq presentationBean.fontSizeS ? true : false}">
+                <p:outputPanel styleClass="#{presentationBean.fontSize eq presentationBean.fontSizeS ? 'buttonApply' : 'buttonNonApply'}" style="margin-right: 0.5rem;">
+                    <h:outputText value="Font Size S"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink style="float: left;"
+                           styleClass="#{presentationBean.fontSize ne presentationBean.fontSizeM ? 'showTooltip' : ''}"
+                           id="font_size_large"
+                           update="@form"
+                           process="@form"
+                           action="#{presentationBean.updateFontSize(presentationBean.fontSizeM)}"
+                           disabled="#{presentationBean.fontSize eq presentationBean.fontSizeM ? true : false}">
+                <p:outputPanel styleClass="#{presentationBean.fontSize eq presentationBean.fontSizeM ? 'buttonApply' : 'buttonNonApply'}" style="margin-right: 0.5rem;margin-left: 0.5rem;">
+                    <h:outputText value="Font Size M"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink style="float: left;"
+                           styleClass="#{presentationBean.fontSize ne presentationBean.fontSizeL ? 'showTooltip' : ''}"
+                           id="font_size_huge"
+                           update="@form"
+                           process="@form"
+                           action="#{presentationBean.updateFontSize(presentationBean.fontSizeL)}"
+                           disabled="#{presentationBean.fontSize eq presentationBean.fontSizeL ? true : false}">
+                <p:outputPanel styleClass="#{presentationBean.fontSize eq presentationBean.fontSizeL ? 'buttonApply' : 'buttonNonApply'}" style="margin-left: 1rem;">
+                    <h:outputText value="Font Size L"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+        </p:outputPanel>
+
+        <br/>
+        <br/>
+
+        <!-- +++++++++++++ Start white Outputpanel ++++++++++++ -->
+        <p:outputPanel id="presentation_panel"  class="presentation_panel" style="width: 100%; margin-top: 0.5rem;">
+
+            <p:card>
+                <p:outputPanel styleClass="noBorder">
+
+                    <!-- left side -->
+                    <h:outputText
+                            value="Presentation for #{presentationBean.pid}  "
+                            style="font-weight: bold; text-shadow: none; margin-right: 0.5%; font-size: #{presentationBean.fontSize}rem"/>
+
+                    <!-- right side -->
+                    <h:outputText
+                            id="last_edited_by"
+                            value="Last edited by: #{presentationBean.presentation.user}"
+                            style="float: right; font-weight: normal; text-shadow: none;font-size: #{presentationBean.fontSize}rem"/>
+                    <h:outputText
+                            value="|"
+                            style="float: right; font-weight: normal; text-shadow: none; margin-right: 0.5%; margin-left: 0.5%;font-size: #{presentationBean.fontSize}rem"/>
+                    <h:outputText
+                            id="presentation_status"
+                            value="Status: #{presentationBean.presentation.presentationStatus}"
+                            style="float: right; font-weight: normal; text-shadow: none;font-size: #{presentationBean.fontSize}rem"/>
+
+                    <br/>
+
+                    <!--Text content-->
+                    <!--############################################ TAB VIEW ###################################################-->
+
+                    <p:outputPanel styleClass="outputBox clear">
+
+                        <p:tabView class="tab_view" id="tab_view">
+                            <ui:include src="../resources/kc/presentation/general_tab.xhtml"/>
+                            <ui:include src="../resources/kc/presentation/basket_tab.xhtml"/>
+                            <ui:include src="../resources/kc/presentation/cnv_plot_tab.xhtml"/>
+                            <ui:include src="../resources/kc/presentation/topart_tab.xhtml"/>
+                            <ui:include
+                              src="../resources/kc/presentation/recommendation_tab.xhtml"/>
+                            <ui:include
+                              src="../resources/kc/presentation/germline_alterations_tab.xhtml"/>
+                            <ui:include src="../resources/kc/presentation/downloads_tab.xhtml"/>
+                        </p:tabView>
+
+                    </p:outputPanel>
+                    <!--++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-->
+
+                </p:outputPanel>
+            </p:card>
+
+            <br/>
+
+            <!--Download and save button-->
+
+            <p:commandLink
+                    id="save_btn_bottom"
+                    action="#{presentationBean.showInfo(userBean.username)}"
+                    disabled="#{presentationBean.presentation.finished}"
+                    onclick="PF('blockUIWidget').block();"
+                    process="@this @widgetVar(geneTable) @widgetVar(recommendationTable) @([id$=presentation_panel])"
+                    update="@([id$=presentation_panel]) @([id$=presentation_sample_panel]) @([id$=presentation_sample_panel2])
+                     @([id$=presentation_sample_panel3]) @([id$=presentation_sample_panel4]) @([id$=presentation_gene_table])"
+                    style="float: right;">
+                <p:outputPanel styleClass="buttonApply" style="margin-left: 0.5rem;">
+                    <h:outputText value="Save"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:commandLink style="float: right;"
+                           styleClass="showTooltip"
+                           id="download_btn"
+                           update="@widgetVar(mtb_report_download_dialog)"
+                           process="@this"
+                           oncomplete="PF('mtb_report_download_dialog').show();"
+                           action="#{presentationBean.startDownload(userBean.username)}"
+                           disabled="#{!presentationBean.presentation.finished}">
+                <p:outputPanel styleClass="styleButton2">
+                    <h:outputText value="Download Report"/>
+                </p:outputPanel>
+            </p:commandLink>
+
+            <p:tooltip for="download_btn" position="top">
+                <p:outputPanel rendered="#{!presentationBean.presentation.finished}">
+                    <h:outputText
+                            value="Please finish the presentation to download the report."/>
+                </p:outputPanel>
+            </p:tooltip>
+
+            <p:outputPanel styleClass="clear"/>
+
+            <br/>
+            <br/>
+
+            <!-- Scroll back to top-->
+            <p:scrollTop target="parent" threshold="100" styleClass="custom-scrolltop"
+                         icon="pi pi-arrow-up"/>
+
+        </p:outputPanel>
+    </ui:define>
+
+</ui:composition>

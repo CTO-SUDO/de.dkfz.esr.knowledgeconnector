@@ -1,0 +1,338 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <!--@elvariable id="biomarkerDataType" type="de.dkfz.esr.kc_dto.enums.BiomarkerDataTypeEnum"-->
+    <!-- ########################### BEA information accordion ####################################-->
+    <p:accordionPanel widgetVar="bea_tab" styleClass="otherInformationPanel moreinfoTable"
+                      activeIndex="null" id="bea_accordion">
+        <p:tab title="Biological Effect of Biomarker" id="bea_tab"
+               rendered="#{moreInfoBean.beas ne null and biomarkerDataType ne null}">
+            <p:card id="bea_card">
+
+                <!--Buttons for BEAtable-->
+
+                <p:outputPanel id="switch_panel_bea" styleClass="paddingCard"
+                               rendered="#{view.viewId eq '/user/variants.xhtml' and variantBean.currentGeneSummary ne null}"
+                               style="margin-bottom: 5px; display: inline-block;">
+
+                    <!-- switch to gene summary -->
+                    <p:commandLink style="float: left;"
+                                   rendered="#{variantBean.currentAlterationId ne null}"
+                                   disabled="#{variantBean.currentAlterationId eq null}"
+                                   action="#{kcBean.openMoreInfoGeneSummary(variantBean.currentGeneSummary)}"
+                                   onstart="PF('blockUIWidget').block();"
+                                   oncomplete="PF('blockUIWidget').unblock();"
+                                   process="@this"
+                                   update="@([id$=more_info_panel]) @widgetVar(variantTable)">
+                        <p:outputPanel id="switch_to_gene_summary_bea"
+                                       styleClass="buttonApply"
+                                       style="margin-right: 10px; margin-bottom: 10px;">
+                            <h:outputText
+                                    value="Switch to #{variantBean.currentGeneSummary.gene} Summary"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                </p:outputPanel>
+
+                <br/>
+
+                <!--BEAtable-->
+
+                <p:dataTable var="effect"
+                             stripedRows="true"
+                             showGridlines="true"
+                             size="small"
+
+                             value="#{moreInfoBean.beas}"
+                             widgetVar="beaInformationDataTable"
+                             id="bea_table"
+                             varStatus="status"
+                             emptyMessage="No data found"
+
+                             paginator="true"
+                             rows="10"
+                             rowIndexVar="row"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                             rowsPerPageTemplate="10,25,50"
+                             pageLinks="5"
+
+                             onerror="errorConnection"
+                             sortMode="multiple"
+                             allowUnsorting="true"
+                             rowKey="#{effect.id}">
+
+                    <f:facet name="header">
+                        <h:outputText
+                                id="bea_header"
+                                value="Biological Effect of Biomarker for #{moreInfoBean.info}"/>
+                    </f:facet>
+
+                    <!--#### Alteration ####-->
+
+                    <p:column headerText="Alteration"
+                              sortBy="#{effect.alteration}"
+                              sortPriority="2" sortOrder="asc" groupRow="true"
+                              filterBy="#{effect.alteration}" filterMatchMode="contains">
+                        <h:outputText
+                                id="alteration"
+                                value="#{effect.alteration}"/>
+                    </p:column>
+
+                    <!--#### Knowledge Base ####-->
+
+                    <p:column headerText="Knowledge Base" field="knowledgebase"
+                              sortBy="#{effect.getKnowledgebaseWithPriority(kcBean.customProjects)}"
+                              sortPriority="3" sortOrder="asc" filterMatchMode="exact"
+                              style="width: 12rem;">
+                        <f:facet name="filter">
+                            <p:selectOneMenu
+                              onchange="PF('beaInformationDataTable').filter()"
+                              styleClass="custom-filter" style="width: 100%;">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{moreInfoBean.effect_knowledgebases}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(effect.knowledgebase) ne null}">
+                            <p:outputPanel id="knowledge_base_row_1"
+                                           rendered="#{!kcBean.checkIfCustomProject(effect.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(effect.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;">#{effect.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel id="knowledge_base_row_2"
+                                           rendered="#{kcBean.checkIfCustomProject(effect.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(effect.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;font-weight:bold">#{effect.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(effect.knowledgebase) eq null}">
+                            <h:outputText
+                                    id="knowledge_base_row_3"
+                                    rendered="#{!kcBean.checkIfCustomProject(effect.knowledgebase)}"
+                                    value="#{effect.knowledgebase}"/>
+                            <h:outputText
+                                    id="knowledge_base_row_4"
+                                    rendered="#{kcBean.checkIfCustomProject(effect.knowledgebase)}"
+                                    value="#{effect.knowledgebase}" style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Evidence Level: ####-->
+
+                    <p:column headerText="Evidence Level"
+                              sortBy="#{effect.levelOfEvidenceScoreFloat}"
+                              sortPriority="1" sortOrder="desc"
+                              filterBy="#{effect.simpleEvidenceLevel}"
+                              converter="simpleEvidenceLevelConverter"
+                    >
+                        <f:facet name="filter">
+                            <p:selectOneMenu onchange="PF('beaInformationDataTable').filter()"
+                                             styleClass="custom-filter" style="width: 100%;"
+                                             filter="true"
+                                             filterMatchMode="exact">
+                                <f:selectItem itemLabel="All" itemValue="#{null}"
+                                              noSelectionOption="true"/>
+                                <f:selectItems
+                                        value="#{moreInfoBean.effect_evidence_level}"
+                                        var="level"
+                                        itemValue="#{level}"
+                                        itemLabel="#{level.name}"/>
+                            </p:selectOneMenu>
+                        </f:facet>
+                        <p:outputPanel
+                          rendered="#{effect.highestEvidenceLevelFromReferences.evidence_level ne null
+                          and not empty effect.highestEvidenceLevelFromReferences.evidence_level
+                          and effect.highestEvidenceLevelFromReferences.evidence_level ne 'Select an evidence level'}">
+                            <h:outputText id="level_of_evidence_row"
+                                          value="#{effect.highestEvidenceLevelFromReferences.evidence_level}"/>
+                            <h:outputText
+                              value=" (#{effect.highestEvidenceLevelFromReferences.source})"
+                              rendered="#{effect.highestEvidenceLevelFromReferences.source ne null and not empty effect.highestEvidenceLevelFromReferences.source}"/>
+                            <p:outputPanel
+                              rendered="#{effect.highestEvidenceLevelFromReferences.text ne null
+                              and not empty effect.highestEvidenceLevelFromReferences.text}">
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="#{effect.highestEvidenceLevelFromReferences.text}"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+
+                        <p:outputPanel
+                          rendered="#{drug_information.highestEvidenceLevelFromReferences.evidence_level eq null or empty drug_information.highestEvidenceLevelFromReferences.evidence_level
+                          or drug_information.highestEvidenceLevelFromReferences.evidence_level eq 'Select an evidence level'}">
+                            <h:outputText value="#{drug_information.level_of_evidence}"/>
+                            <h:outputText
+                              value=" (#{drug_information.level_of_evidence_source})"
+                              rendered="#{drug_information.level_of_evidence_source ne null and not empty drug_information.level_of_evidence_source}"/>
+                            <p:outputPanel
+                              rendered="#{drug_information.level_of_evidence_text ne null and not empty drug_information.level_of_evidence_text}">
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem"
+                                   title="#{drug_information.level_of_evidence_text}"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Type ####-->
+
+                    <p:column headerText="Type"
+                              sortBy="#{effect.effect.type}"
+                              sortPriority="4" sortOrder="asc"
+                              filterBy="#{effect.effect.type}"
+                              filterMatchMode="contains">
+                        <h:outputText
+                                id="type"
+                                value="#{effect.effect.type}"/>
+                    </p:column>
+
+                    <!--#### BEA ####-->
+
+                    <p:column headerText="Effect" sortBy="#{effect.effect.effect}"
+                              sortPriority="5" sortOrder="asc"
+                              filterBy="#{effect.effect.effect}"
+                              filterMatchMode="contains">
+                        <h:outputText
+                                id="bea"
+                                value="#{effect.effect.effect}"/>
+                    </p:column>
+
+                    <!--#### Reference ####-->
+
+                    <p:column headerText="Reference"
+                              filterBy="#{effect.referencesString}"
+                              filterMatchMode="contains">
+
+                        <ui:repeat id="reference_content" value="#{effect.references}"
+                                   var="reference">
+                            <p:outputPanel id="reference_panel" style="display: flex;">
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) ne null}">
+                                    <h:outputLink
+                                      style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+                                      value="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference)}"
+                                      target="_blank">
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() le 30}"
+                                          id="reference_row_1"
+                                          escape="false"
+                                          value="#{reference.reference}"/>
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() gt 30}"
+                                          id="reference_row_2"
+                                                  escape="false"
+                                                  value="#{reference.reference.substring(0,27)}..."/>
+                                </h:outputLink>
+                                <h:outputText value=" (#{reference.level_of_evidence})"
+                                              rendered="#{not empty reference.level_of_evidence}"/>
+                            </p:outputPanel>
+                                <p:outputPanel
+                                  rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) eq null}">
+                                    <h:outputText
+                                      id="reference_row_3"
+                                      rendered="#{reference.reference.length() le 30}"
+                                      escape="false"
+                                      value="#{reference.reference}"/>
+                                    <h:outputText
+                                      id="reference_row_4"
+                                      rendered="#{reference.reference.length() gt 30}"
+                                      escape="false"
+                                      value="#{reference.reference.substring(0,27)}..."/>
+                                    <h:outputText value=" (#{reference.level_of_evidence})"
+                                                  rendered="#{not empty reference.level_of_evidence}"/>
+                                </p:outputPanel>
+
+                                <i class="pi pi-info-circle"
+                                   style="font-size: 1rem; margin-left: 0.2rem;"
+                                   title="#{reference.title} (#{reference.reference})"/>
+                            </p:outputPanel>
+                        </ui:repeat>
+                    </p:column>
+
+                    <!--#### Buttons in column ####-->
+
+                    <p:column style="width: 80px;">
+                        <!-- Assign: -->
+                        <p:commandLink
+                                id="assign_button"
+                                rendered="#{(view.viewId eq '/user/recommendations.xhtml' ? true : false) and kcBean.checkIfCustomProject(effect.knowledgebase)}"
+                                action="#{kcBean.callAssignDialog(effect)}"
+                                update="@widgetVar(bea_dialog) @widgetVar(assign_dialog)"
+                                process="@this"
+                                oncomplete="PF('assign_dialog').show();">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Assign"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                        <!-- Copy -->
+                        <p:commandLink
+                                id="copy_button"
+                                action="#{moreInfoBean.copyBeaInformation(effect, userBean.username)}"
+                                update="@widgetVar(bea_dialog)"
+                                process="@this"
+                                onclick="PF('blockUIWidget').block();"
+                                oncomplete="PF('bea_dialog').show();PF('blockUIWidget').unblock();"
+                                rendered="#{kcBean.config.control_elements.more_info.copy_biological_effect}">
+                            <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                <h:outputText value="Copy"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+
+                        <!-- Details -->
+                        <p:commandLink
+                          id="details_button"
+                          action="#{moreInfoBean.openBeaInformation(effect,effect.editable(userBean.username),userBean.username)}"
+                          update="@widgetVar(bea_dialog)"
+                          process="@this"
+                          onclick="PF('blockUIWidget').block();"
+                          oncomplete="PF('bea_dialog').show();PF('blockUIWidget').unblock();">
+                            <p:outputPanel styleClass="newButton">
+                                <h:outputText value="#{effect.editable(userBean.username) ? 'Edit':'Details'}"/>
+                            </p:outputPanel>
+                        </p:commandLink>
+                    </p:column>
+
+                </p:dataTable>
+
+                <!--#### New BEA button ####-->
+
+                <p:commandLink
+                        id="new_bea_button"
+                        action="#{moreInfoBean.addNewBeaInformation(userBean.username, biomarkerDataType,moreInfoBean.tags)}"
+                        update="@widgetVar(bea_dialog)"
+                        process="@this"
+                        onclick="PF('blockUIWidget').block();"
+                        oncomplete="PF('bea_dialog').show();PF('blockUIWidget').unblock();"
+                        rendered="#{biomarkerDataType ne null and moreInfoBean.info ne null and not empty  moreInfoBean.info}">
+                    <p:outputPanel id="new_bea_button_panel" styleClass="buttonApply"
+                                   style="margin-left: 10px; margin-top: 10px;">
+                        <h:outputText value="New Biological Effect of Biomarker"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+            </p:card>
+        </p:tab>
+    </p:accordionPanel>
+
+</ui:composition>

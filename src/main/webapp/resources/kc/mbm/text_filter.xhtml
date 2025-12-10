@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  Knowledge Connector
+  %%
+  Copyright (C) 2022 - 2023 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:composite="http://xmlns.jcp.org/jsf/composite"
+      xmlns:p="http://primefaces.org/ui"
+>
+
+<composite:interface>
+  <composite:attribute name="param" required="true"/>
+</composite:interface>
+
+<p:card styleClass="mbm_filter_cards mbm_filter_cards_size"
+        style="background: #{filterBean.filterColor[cc.attrs.param]}">
+  <h:outputText value="#{filterBean.filterNames[cc.attrs.param]}"
+                styleClass="mbm_filter_cards_output_text"/>
+  <p:inputText id="filter_gene" styleClass="mbm_filter_cards_input_text" type="text"
+               value="#{filterBean.filterValues[cc.attrs.param]}"
+               onkeydown="clickButtonOnEnter(event, 'mbm_filter_button')"/>
+  <i class="pi pi-info-circle mbm_filter_info"
+     title="#{filterBean.filterDescriptions[cc.attrs.param]}"/>
+</p:card>
+
+</html>

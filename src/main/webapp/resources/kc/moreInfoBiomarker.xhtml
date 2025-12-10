@@ -1,0 +1,270 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+>
+
+    <!-- ########################### Biomarker information accordion ####################################-->
+    <p:accordionPanel id="biomarker_accordion" styleClass="otherInformationPanel moreinfoTable"
+                      widgetVar="biomarkerTab"
+                      activeIndex="null">
+        <p:tab title="Biomarker Information" id="biomarker_tab"
+               rendered="#{moreInfoBean.biomarkerDescriptions ne null and biomarkerDataType ne null}">
+            <p:card id="biomarker_card">
+
+                <!--Buttons for Biomarkertable-->
+
+                <p:outputPanel id="switch_panel_biomarker" styleClass="paddingCard"
+                               rendered="#{view.viewId eq '/user/variants.xhtml' and variantBean.currentGeneSummary ne null}"
+                               style="margin-bottom: 5px; display: inline-block;">
+
+                    <!-- switch to gene summary -->
+                    <p:commandLink style="float: left;"
+                                   rendered="#{variantBean.currentAlterationId ne null}"
+                                   disabled="#{variantBean.currentAlterationId eq null}"
+                                   action="#{kcBean.openMoreInfoGeneSummary(variantBean.currentGeneSummary)}"
+                                   onstart="PF('blockUIWidget').block();"
+                                   oncomplete="PF('blockUIWidget').unblock();"
+                                   process="@this"
+                                   update="@([id$=more_info_panel]) @widgetVar(variantTable)">
+                        <p:outputPanel id="switch_to_gene_summary_biomarker"
+                                       styleClass="buttonApply"
+                                       style="margin-right: 10px; margin-bottom: 10px;">
+                            <h:outputText
+                                    value="Switch to #{variantBean.currentGeneSummary.gene} Summary"/>
+                        </p:outputPanel>
+                    </p:commandLink>
+                </p:outputPanel>
+
+                <br/>
+
+                <!--Biomarkertable-->
+
+                <p:dataTable
+                        var="biomarker_description"
+                        stripedRows="true"
+                        showGridlines="true"
+                        size="small"
+
+                        value="#{moreInfoBean.biomarkerDescriptions}"
+                        widgetVar="biomarkerDescriptionDataTable"
+                        id="biomarker_table"
+                        varStatus="status"
+                        emptyMessage="No data found"
+
+                        paginator="true"
+                        rows="10"
+                        rowIndexVar="row"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} Records"
+                        rowsPerPageTemplate="10,25,50"
+                        pageLinks="5"
+
+                        onerror="errorConnection"
+                        sortMode="multiple"
+                        allowUnsorting="true"
+                        rowKey="#{biomarker_description.id}">
+
+                    <f:facet name="header">
+                        <h:outputText id="biomarker_header"
+                                      value="Biomarker Information for #{moreInfoBean.info}"/>
+                    </f:facet>
+
+                    <!--#### Knowledge Base ####-->
+
+                    <p:column headerText="Knowledge Base"
+                              sortBy="#{biomarker_description.getKnowledgebaseWithPriority(kcBean.customProjects)}"
+                              sortPriority="1" sortOrder="asc" groupRow="true"
+                              style="width: 12rem;">
+                        <p:outputPanel
+                          rendered="#{kcBean.getKnowledgebaseLink(biomarker_description.knowledgebase) ne null}">
+                            <p:outputPanel id="knowledge_base_row_1"
+                                           rendered="#{!kcBean.checkIfCustomProject(biomarker_description.knowledgebase)}">
+                                <a
+                                  href="#{kcBean.getKnowledgebaseLink(biomarker_description.knowledgebase)}"
+                                  target="_blank"
+                                  style="color: #23527c; text-decoration: underline;">#{biomarker_description.knowledgebase}</a>
+                            </p:outputPanel>
+                            <p:outputPanel id="knowledge_base_row_2"
+                                           rendered="#{kcBean.checkIfCustomProject(biomarker_description.knowledgebase)}">
+                                <a href="#{kcBean.getKnowledgebaseLink(biomarker_description.knowledgebase)}"
+                                   target="_blank"
+                                   style="color: #23527c; text-decoration: underline;font-weight:bold">#{biomarker_description.knowledgebase}</a>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                        <p:outputPanel
+                                rendered="#{kcBean.getKnowledgebaseLink(biomarker_description.knowledgebase) eq null}">
+                            <h:outputText
+                                    id="knowledge_base_row_3"
+                                    rendered="#{!kcBean.checkIfCustomProject(biomarker_description.knowledgebase)}"
+                                    value="#{biomarker_description.knowledgebase}"/>
+                            <h:outputText
+                                    id="knowledge_base_row_4"
+                                    rendered="#{kcBean.checkIfCustomProject(biomarker_description.knowledgebase)}"
+                                    value="#{biomarker_description.knowledgebase}"
+                                    style="font-weight:bold"/>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Type ####-->
+
+                    <p:column headerText="Type"
+                              sortBy="#{biomarker_description.type}"
+                              sortPriority="2" sortOrder="asc">
+                        <p:outputPanel>
+                            <p:outputPanel style="width: 90%; float: left;">
+                                <h:outputText id="type_row"
+                                              value="#{biomarker_description.type}"/>
+
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Description ####-->
+
+                    <p:column headerText="Description" sortBy="#{biomarker_description.description}"
+                              sortPriority="3" sortOrder="asc">
+                        <p:outputPanel>
+                            <p:outputPanel style="width: 90%; float: left;">
+                                <h:outputText id="description_row"
+                                              value="#{biomarker_description.description}"
+                                              escape="false"/>
+                            </p:outputPanel>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Reference ####-->
+
+                    <p:column headerText="Reference"
+                              filterBy="#{biomarker_description.referencesString}"
+                              filterMatchMode="contains">
+                        <p:outputPanel>
+                            <ui:repeat id="reference_content"
+                                       value="#{biomarker_description.references}" var="reference">
+                                <p:outputPanel id="reference_panel" style="display: flex;">
+                                    <p:outputPanel
+                                      rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) ne null}">
+                                        <h:outputLink
+                                          style="color: #4f4f4f; text-decoration: underline; line-break: anywhere;"
+                                          value="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference)}"
+                                          target="_blank">
+                                            <h:outputText
+                                              rendered="#{reference.reference.length() le 30}"
+                                              id="reference_row_1"
+                                              escape="false"
+                                              value="#{reference.reference}"/>
+                                            <h:outputText
+                                                rendered="#{reference.reference.length() gt 30}"
+                                                id="reference_row_2"
+                                                escape="false"
+                                                value="#{reference.reference.substring(0,27)}..."/>
+                                    </h:outputLink>
+                                    <h:outputText value=" (#{reference.level_of_evidence})"
+                                                  rendered="#{not empty reference.level_of_evidence}"/>
+                                </p:outputPanel>
+                                    <p:outputPanel
+                                      rendered="#{moreInfoBean.buildPMIDUrl(reference.url, reference.reference) eq null}">
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() le 30}"
+                                          id="reference_row_3"
+                                          escape="false"
+                                          value="#{reference.reference}"/>
+                                        <h:outputText
+                                          rendered="#{reference.reference.length() gt 30}"
+                                          id="reference_row_4"
+                                          escape="false"
+                                          value="#{reference.reference.substring(0,27)}..."/>
+                                        <h:outputText value=" (#{reference.level_of_evidence})"
+                                                      rendered="#{not empty reference.level_of_evidence}"/>
+                                    </p:outputPanel>
+                                    <i class="pi pi-info-circle"
+                                       style="font-size: 1rem; margin-left: 0.2rem"
+                                       title="#{reference.title} (#{reference.reference})"/>
+                                </p:outputPanel>
+                            </ui:repeat>
+                        </p:outputPanel>
+                    </p:column>
+
+                    <!--#### Buttons in column ####-->
+
+                    <p:column style="width: 80px;">
+                        <p:outputPanel>
+                            <!-- Assign: -->
+                            <p:commandLink
+                                    id="assign_button"
+                                    rendered="#{(view.viewId eq '/user/recommendations.xhtml') and kcBean.checkIfCustomProject(biomarker_description.knowledgebase)}"
+                                    action="#{kcBean.callAssignDialog(biomarker_description)}"
+                                    update="@widgetVar(biomarkerDescriptionDialog) @widgetVar(assign_dialog)"
+                                    process="@this"
+                                    oncomplete="PF('assign_dialog').show();">
+                                <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                    <h:outputText value="Assign"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+
+                            <!-- Copy -->
+                            <p:commandLink
+                                    id="copy_button"
+                                    action="#{moreInfoBean.copyBiomarkerDescription(biomarker_description, userBean.username)}"
+                                    update="@widgetVar(biomarkerDescriptionDialog)"
+                                    process="@this"
+                                    onclick="PF('blockUIWidget').block();"
+                                    oncomplete="PF('biomarkerDescriptionDialog').show();PF('blockUIWidget').unblock();"
+                                    rendered="#{kcBean.config.control_elements.more_info.copy_biomarker_information}">
+                                <p:outputPanel styleClass="newButton" style="margin-bottom: 5px;">
+                                    <h:outputText value="Copy"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+
+                            <!-- Details -->
+                            <p:commandLink
+                              id="details_button"
+                              action="#{moreInfoBean.openBiomarkerDescription(biomarker_description, biomarker_description.editable(userBean.username),userBean.username)}"
+                              update="@widgetVar(biomarkerDescriptionDialog)"
+                              process="@this"
+                              onclick="PF('blockUIWidget').block();"
+                              oncomplete="PF('biomarkerDescriptionDialog').show();PF('blockUIWidget').unblock();">
+                                <p:outputPanel styleClass="newButton">
+                                    <h:outputText value="#{biomarker_description.editable(userBean.username) ? 'Edit':'Details'}"/>
+                                </p:outputPanel>
+                            </p:commandLink>
+                        </p:outputPanel>
+                    </p:column>
+                </p:dataTable>
+
+                <!--#### New biomarker description button ####-->
+
+                <p:commandLink style="float: right;"
+                               id="new_biomarker_button"
+                               action="#{moreInfoBean.addNewBiomarkerDescription(userBean.username,biomarkerDataType, moreInfoBean.tags)}"
+                               update="@widgetVar(biomarkerDescriptionDialog)"
+                               process="@this"
+                               onclick="PF('blockUIWidget').block();"
+                               oncomplete="PF('biomarkerDescriptionDialog').show();PF('blockUIWidget').unblock();"
+                               rendered="#{biomarkerDataType ne null and moreInfoBean.info ne null and not empty  moreInfoBean.info}">
+                    <p:outputPanel styleClass="buttonApply"
+                                   style="margin-left: 10px; margin-top: 10px;">
+                        <h:outputText value="New Biomarker Information"/>
+                    </p:outputPanel>
+                </p:commandLink>
+
+                <br/>
+                <br/>
+            </p:card>
+        </p:tab>
+    </p:accordionPanel>
+
+</ui:composition>

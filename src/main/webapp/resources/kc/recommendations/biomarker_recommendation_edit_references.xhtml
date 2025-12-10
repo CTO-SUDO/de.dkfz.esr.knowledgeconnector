@@ -1,0 +1,292 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:kc="http://xmlns.jcp.org/jsf/composite/kc"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceStateEnum"
+                var="evidenceStateEnum"/>
+
+  <p:importEnum type="de.dkfz.esr.kc_dto.enums.EvidenceBaseSourceTypeEnum"
+                var="evidenceBaseSourceTypeEnum"/>
+  <!-- references tab -->
+  <p:tab id="references_tab"
+         title="⊞ / ⊟  BoCKs that support / contradict the therapy approach">
+    <p:outputPanel id="references_panel">
+
+      <ui:repeat id="references"
+                 value="#{recommendationBean.selectedBiomarkerRecommendationShort.evidences.references}"
+                 var="ref" varStatus="status">
+
+        <p:outputPanel id="reference_panel2"
+                       style="border: 0.1rem solid #4f4f4f; padding: 0.2rem; margin: 0.2rem">
+          <p:outputPanel
+            style="display: flex; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+            <h:outputText value="⊞ / ⊟ : #{ref.index +1}"
+                          style="font-weight: bold; color: white; margin-right: auto;"/>
+            <p:commandLink style="order: 2; margin-left: 1rem;"
+                           rendered="#{ref.index ne 0}"
+                           update="@([id$=references_panel])"
+                           action="#{recommendationBean.moveEvidenceUp(recommendationBean.selectedBiomarkerRecommendationShort.evidences.references, ref)}"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_up_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 3; margin-left: 1rem;"
+                           rendered="#{ref.index lt (recommendationBean.selectedBiomarkerRecommendationShort.evidences.references.size() -1 ) and !status.last}"
+                           action="#{recommendationBean.moveEvidenceDown(recommendationBean.selectedBiomarkerRecommendationShort.evidences.references, ref)}"
+                           update="@([id$=references_panel])"
+                           process="@this">
+              <h:graphicImage
+                name="/images/arrow_down_white.svg"
+                styleClass="iconSettings2"/>
+            </p:commandLink>
+            <p:commandLink style="order: 4; margin-left: 1rem;"
+                           id="references_delete_btn1"
+                           action="#{recommendationBean.deleteEvidence(recommendationBean.selectedBiomarkerRecommendationShort.evidences.references, ref)}"
+                           update="@([id$=references_panel])"
+                           process="@this"
+            >
+              <i class="pi pi-trash" style="color: white;"/>
+            </p:commandLink>
+          </p:outputPanel>
+          <p:outputPanel
+            style="display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; padding: 0.2rem; margin: 0.2rem;">
+
+            <p:outputPanel
+              style="display: flex;flex-direction: row;align-items: center;">
+              <!-- Support / Contradiction -->
+              <p:outputPanel style="width: 8rem;align-items: center;">
+                <h:outputText value="Support / Contradiction: *"
+                              style="font-weight: bold;"/>
+                <p:message for="references_evidence_basis"
+                           id="references_evidence_basis_msg"
+                           style="word-break: break-word;"/>
+              </p:outputPanel> <p:outputPanel style="width: 29rem;">
+              <h:panelGroup styleClass="ui-inputgroup">
+                <h:panelGroup id="RefEvidenceStateIcon"
+                              styleClass="ui-inputgroup-addon">
+                  <h:graphicImage name="/images/Kasten_gruen.png"
+                                  styleClass="imageCorrection"
+                                  rendered="#{ref.evidence_state eq evidenceStateEnum.POSITIVE}"/>
+                  <h:graphicImage name="/images/Kasten_rot.png"
+                                  styleClass="imageCorrection"
+                                  rendered="#{ref.evidence_state eq evidenceStateEnum.NEGATIVE}"/>
+                </h:panelGroup>
+                <p:selectOneMenu value="#{ref.evidence_state}"
+                                 style="width: 100%;" appendTo="@this"
+                                 var="item"
+                                 required="true"
+                                 id="references_evidence_basis"
+                                 label="Support / Contradiction">
+                  <f:selectItem itemEscaped="false"
+                                itemLabel="#{msg.RefPlus}"
+                                itemValue="#{evidenceStateEnum.POSITIVE}"
+                                var="item"/>
+                  <f:selectItem itemEscaped="false"
+                                itemLabel="#{msg.RefMinus}"
+                                itemValue="#{evidenceStateEnum.NEGATIVE}"
+                                var="item"/>
+                  <p:column>
+                    <p:outputPanel
+                      rendered="#{item eq evidenceStateEnum.POSITIVE}">
+                      <h:graphicImage
+                        name="/images/Kasten_gruen.png"
+                        styleClass="imageCorrection"/> #{msg.RefPlus}
+                    </p:outputPanel>
+                    <p:outputPanel
+                      rendered="#{item eq evidenceStateEnum.NEGATIVE}">
+                      <h:graphicImage
+                        name="/images/Kasten_rot.png"
+                        styleClass="imageCorrection"/> #{msg.RefMinus}
+                    </p:outputPanel>
+                  </p:column>
+                  <p:ajax update="@parent:@parent:RefEvidenceStateIcon"/>
+                  <p:ajax event="change"
+                          update="@parent:@parent:RefEvidenceStateIcon"/>
+                  <p:ajax
+                    update="references_evidence_basis_msg @parent:@parent:RefEvidenceStateIcon"
+                    event="keyup"/>
+                </p:selectOneMenu>
+              </h:panelGroup>
+            </p:outputPanel>
+            </p:outputPanel>
+
+            <p:outputPanel
+              style="display: flex;flex-direction: row;align-items: center;">
+              <!-- evidence -->
+              <h:outputText value="Evidence:" style="font-weight: bold; width: 8rem"/>
+              <p:outputPanel style="width: 29rem;">
+                <!--Dropdown -->
+                <p:selectOneMenu
+                  id="references_evidence"
+                  styleClass="selectEffect"
+                  value="#{ref.cumulated_evidence}"
+                  style="width:100%;">
+                  <f:selectItem itemLabel="Select an evidence level..."
+                                itemValue="#{null}"/>
+                  <f:selectItems
+                    value="#{moreInfoBean.moreInfoController.evidenceLevelDropDownStrings}"/>
+                  <p:ajax event="change"/>
+                </p:selectOneMenu>
+              </p:outputPanel>
+            </p:outputPanel>
+            <p:outputPanel
+              style="display: flex;flex-direction: row;align-items: center;">
+              <!-- source ID -->
+              <h:outputText value="Source ID:" rendered="#{ref.source_id ne null}"
+                            style="font-weight: bold; width: 8rem"/>
+              <p:outputPanel style="width: 29rem;" rendered="#{ref.source_id ne null}">
+
+                <p:outputPanel
+                  rendered="#{ref.source_type eq evidenceBaseSourceTypeEnum.DRUG_ID and kcBean.getKDBLink(ref.source_id, ref.source_type) ne null}">
+                  <a href="#{kcBean.getKDBLink(ref.source_id, ref.source_type)}"
+                     target="_blank"
+                     style="color: #4f4f4f; text-decoration: underline;">
+                    <h:outputText
+                      style="word-wrap:break-word;"
+                      value="#{ref.source_type.toString()}: #{ref.source_id}"/>
+                  </a>
+                </p:outputPanel>
+
+                <p:outputPanel
+                  rendered="#{ref.source_type eq evidenceBaseSourceTypeEnum.DRUG_ID and kcBean.getKDBLink(ref.source_id, ref.source_type) eq null}">
+                  <h:outputText
+                    style="word-wrap:break-word;font-weight:bold;"
+                    value="#{ref.source_type.toString()}: #{ref.source_id}"/>
+                </p:outputPanel>
+              </p:outputPanel>
+            </p:outputPanel>
+          </p:outputPanel>
+          <p:outputPanel
+            style="display: flex; padding: 0.2rem; margin: 0.2rem;align-items: center;">
+            <!-- report text -->
+            <p:outputPanel style="width: 8rem;">
+              <h:outputText value="Report Text: *" style="font-weight: bold;"/> <br/>
+              <p:message for="references_report_text"
+                         id="references_report_text_msg"
+                         style="word-break: break-word;"/>
+            </p:outputPanel>
+            <p:outputPanel style="width: 100%; padding-left: 0.5rem;">
+              <p:textEditor value="#{ref.report_text}"
+                            id="references_report_text"
+                            required="true"
+                            styleClass="noBorder fontSize9pt"
+                            style="word-wrap:break-word;"
+                            placeholder="Enter a report text...">
+                <f:facet name="toolbar">
+        <span class="ql-formats">
+            <button class="ql-bold"/>
+            <button class="ql-italic"/>
+            <button class="ql-underline"/>
+            <button class="ql-strike"/>
+        </span>
+                  <span class="ql-formats">
+            <select class="ql-color">
+              <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+            <select class="ql-background">
+               <option value="rgb(0, 0, 0)"/> <!-- schwarz -->
+              <option value="rgb(230, 0, 0)"/> <!-- rot -->
+              <option value="rgb(255, 153, 0)"/> <!-- orange -->
+              <option value="rgb(0,150,152)"/> <!-- cyan -->
+              <option value="rgb(0, 138, 0)"/> <!-- grün -->
+              <option value="rgb(0, 102, 204)"/> <!-- blau -->
+              <option value="rgb(153, 51, 255)"/> <!-- lila -->
+              <option value="rgb(252,90,141)"/> <!-- rosa -->
+	          </select>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-link"/>
+        </span>
+                  <span class="ql-formats">
+            <button class="ql-clean"/>
+        </span>
+                </f:facet>
+                <p:ajax event="change"/>
+                <p:ajax update="references_report_text_msg"
+                        event="keyup"/>
+              </p:textEditor>
+            </p:outputPanel>
+          </p:outputPanel>
+
+          <p:outputPanel id="reference_panel"
+                         style="display: flex; padding: 0.2rem; margin: 0.2rem;">
+            <p:outputPanel style="font-weight: bold; width: 8rem"> <h:outputText
+              value="Reference:"/></p:outputPanel>
+
+            <p:outputPanel styleClass="outputBox">
+              <p:outputPanel
+                style="padding: 0.2rem; margin: 0.2rem;display: flex; gap: 0.25rem 0.5rem;">
+                <p:commandLink id="references_add_btn"
+                               action="#{recommendationBean.addBiomarkerRecommendationReference(ref,userBean.username)}"
+                               update="@([id$=references_panel])"
+                               process="@this">
+                  <i class="pi pi-plus-circle" style="color:#304f86;padding-top: 1rem;"
+                     title="Add new reference"/>
+                </p:commandLink>
+              <!-- Info: activeIndex = -1 means closed tabs -->
+                <p:tabView value="#{ref.references}" var="ref_ref">
+                <p:tab id="references_ref_tab">
+                  <f:facet name="title">
+                    <h:outputText
+                      value="#{utilityBean.shortString(ref_ref.getHeaderName(),20)}"
+                      style="font-weight: bold;"
+                      title="#{ref_ref.getHeaderName()}"/>
+                  </f:facet>
+                  <p:outputPanel
+                    style="border: 0.1rem solid #dee2e6; padding: 0.2rem; margin: 0.2rem;">
+                    <p:outputPanel
+                      style="display: flex; flex-direction: row; background-color: #304f86; padding: 0.2rem; margin: 0.2rem;">
+                      <h:outputText value="Reference for #{ref_ref.getHeaderName()}"
+                                    style="font-weight: bold; color: white"/>
+                      <!-- delete reference -->
+                      <p:commandLink style="order: 2; margin-left: auto;"
+                                     id="references_ref_delete_btn"
+                                     action="#{ref.references.remove(ref_ref)}"
+                                     update="@([id$=reference_panel])"
+                                     process="@this">
+                        <i class="pi pi-trash" style="color: white;"/>
+                        <p:confirm header="Confirmation"
+                                   message="Are you sure you want to delete this reference?"/>
+                      </p:commandLink>
+                    </p:outputPanel>
+                    <!-- insert references -->
+                    <kc:editReferencePanel id="references_ref" reference="#{ref_ref}"
+                                           need_evidence_level="#{true}"/>
+                  </p:outputPanel>
+                </p:tab>
+              </p:tabView>
+              </p:outputPanel>
+            </p:outputPanel>
+          </p:outputPanel>
+        </p:outputPanel>
+
+      </ui:repeat>
+
+    </p:outputPanel>
+
+  </p:tab>
+
+</ui:composition>

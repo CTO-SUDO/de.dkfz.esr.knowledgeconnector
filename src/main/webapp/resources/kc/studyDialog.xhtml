@@ -1,0 +1,176 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <p:outputPanel id="studyDialogPanel" style="background-color: #DBDBDB; padding: 10px;">
+        <p:outputPanel id="studies">
+            <table style="background-color: #DBDBDB; width: 100%;">
+                <tbody>
+
+                <tr>
+                    <td class="headerNewTable">Availability:</td>
+                    <td class="headerNewTable">NCT Number:</td>
+                    <td class="headerNewTable">Name:</td>
+                    <td class="headerNewTable">Url:</td>
+                    <td class="headerNewTable">Comment:</td>
+                    <td class="headerNewTable">
+                        <div style="text-align: center; text-shadow: none;">
+                            <i class="pi pi-trash" style="color: white;"/></div>
+                    </td>
+                </tr>
+
+                <!-- output -->
+
+                <ui:repeat value="#{suggestion.newTrials}" var="trial">
+                    <tr>
+                        <td class="innertable alignTop">
+                            <p:selectOneMenu value="#{trial.availability}"
+                                             style="width: 100%;"
+                                             rendered="#{patientBean.lock_mode}">
+                                <f:selectItem itemValue="" itemLabel=""/>
+                                <f:selectItem itemEscaped="false"
+                                              itemLabel="&lt;img src=&quot;../resources/images/S_gruen.png&quot; /&gt; #{msg.studyGreen}"
+                                              itemValue="#{studyAvailabilityEnum.GERMANY}"/>
+                                <f:selectItem itemEscaped="false"
+                                              itemLabel="&lt;img src=&quot;../resources/images/S_gelb.png&quot; /&gt; #{msg.studyYellow}"
+                                              itemValue="#{studyAvailabilityEnum.EUROPE}"/>
+                                <f:selectItem itemEscaped="false"
+                                              itemLabel="&lt;img src=&quot;../resources/images/S_rot.png&quot; /&gt; #{msg.studyRed}"
+                                              itemValue="#{studyAvailabilityEnum.WORLD}"/>
+                            </p:selectOneMenu>
+                            <p:outputPanel rendered="#{!patientBean.lock_mode}">
+                                <h:graphicImage name="/images/S_gruen.png"
+                                                styleClass="imageCorrection"
+                                                rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY}"/>
+                                <h:outputText style="width: 80%;" value="#{msg.studyGreen}"
+                                              rendered="#{trial.availability eq studyAvailabilityEnum.GERMANY}"/>
+                                <h:graphicImage name="/images/S_gelb.png"
+                                                styleClass="imageCorrection"
+                                                rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE}"/>
+                                <h:outputText style="width: 80%;" value="#{msg.studyYellow}"
+                                              rendered="#{trial.availability eq studyAvailabilityEnum.EUROPE}"/>
+                                <h:graphicImage name="/images/S_rot.png"
+                                                styleClass="imageCorrection"
+                                                rendered="#{trial.availability eq studyAvailabilityEnum.WORLD}"/>
+                                <h:outputText style="width: 80%;" value="#{msg.studyRed}"
+                                              rendered="#{trial.availability eq studyAvailabilityEnum.WORLD}"/>
+                            </p:outputPanel>
+                        </td>
+
+                        <!-- Trial ID -->
+
+                        <td class="innertable alignTop">
+                            <p:inputTextarea style="width: 100%;"
+                                             value="#{trial.nct_id}"
+                                             placeholder="NCT Number"
+                                             rendered="#{patientBean.lock_mode}"/>
+                            <h:outputText style="width: 100%;" value="#{trial.nct_id}"
+                                          rendered="#{!patientBean.lock_mode}"/>
+
+                            <!-- Question circle -->
+
+                            <p:outputPanel id="helpNCTReference"
+                                           rendered="#{patientBean.lock_mode}">
+                                <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                            </p:outputPanel>
+                            <p:tooltip for="helpNCTReference"
+                                       value="An entry with the format 'NCT' followed by the NCT-number will be converted to a link in the presentation.
+                                       Other formats will be displayed as entered."
+                                       position="top"/>
+                        </td>
+
+                        <!-- Trial name -->
+
+                        <td class="innertable alignTop">
+                            <p:inputTextarea style="width: 100%;"
+                                             value="#{trial.trial}"
+                                             placeholder="Name"
+                                             rendered="#{patientBean.lock_mode}"/>
+                            <h:outputText style="width: 100%;" value="#{trial.trial}"
+                                          rendered="#{!patientBean.lock_mode}"/>
+                        </td>
+
+                        <!-- Trial link -->
+
+                        <td class="innertable alignTop">
+                            <p:inputTextarea style="width: 100%;"
+                                             value="#{trial.url}"
+                                             placeholder="Link to trial"
+                                             rendered="#{patientBean.lock_mode}"/>
+                            <h:outputText style="width: 100%;" value="#{trial.url}"
+                                          rendered="#{!patientBean.lock_mode}"/>
+
+
+                            <!-- Question circle -->
+                            <ui:remove>
+                                <p:outputPanel id="helpTrialLinkReference"
+                                               rendered="#{patientBean.lock_mode}">
+                                    <i class="pi pi-question-circle" style="margin-left: 6px;"/>
+                                </p:outputPanel>
+                                <p:tooltip for="helpTrialLinkReference"
+                                           value="An entry will overwrite an autogenerated link from NCT-number."
+                                           position="top"/>
+                            </ui:remove>
+                        </td>
+
+                        <!-- Comment -->
+
+                        <td class="innertable alignTop">
+                            <p:inputTextarea style="width: 100%;"
+                                             value="#{trial.comment}"
+                                             placeholder="Comment"
+                                             rendered="#{patientBean.lock_mode}"/>
+                            <h:outputText style="width: 100%;" value="#{trial.comment}"
+                                          rendered="#{!patientBean.lock_mode}"/>
+                        </td>
+
+                        <!-- delete whole row -->
+
+                        <td class="innertable alignTop">
+                            <p:commandLink
+                                    action="#{indicationBean.removeTrial(suggestion, trial)}"
+                                    update="form:studyDialogPanel"
+                                    onclick=""
+                                    rendered="#{patientBean.lock_mode}">
+                                <div style="text-align: center; text-shadow: none;">
+                                    <i class="pi pi-trash"/>
+                                </div>
+                            </p:commandLink>
+                        </td>
+                    </tr>
+
+                </ui:repeat>
+
+                </tbody>
+            </table>
+        </p:outputPanel>
+
+        <p:commandLink action="#{indicationBean.addTrial(suggestion)}"
+                       update="form:studyDialogPanel"
+                       onclick=""
+                       rendered="#{patientBean.lock_mode}">
+            <p:outputPanel styleClass="newButton">
+                <h:outputText value="New trial"/>
+            </p:outputPanel>
+        </p:commandLink>
+
+        <br/>
+        <br/>
+
+    </p:outputPanel>
+
+</ui:composition>

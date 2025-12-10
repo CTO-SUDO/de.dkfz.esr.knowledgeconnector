@@ -1,0 +1,70 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+
+    <title><ui:insert name="title">#{kcBean.name} No Access</ui:insert></title>
+    <ui:insert name="head"/>
+
+  <link rel="stylesheet" href="${request.contextPath}/unprotected/css/landingpage.css"
+          type="text/css" title="Default Style"/>
+  <link rel="stylesheet" href="${request.contextPath}/unprotected/css/general.css"
+          type="text/css" title="Default Style"/>
+  <link rel="shortcut icon" type="image/x-icon"
+        href="#{request.contextPath}/unprotected/images/kc_favicon.ico"/>
+</h:head>
+
+<h:body>
+    <h:form id="idx_form">
+        <!-- Logo -->
+        <p:outputPanel styleClass="padding-large display-topleft" style="width: 11%;">
+          <h:graphicImage value="/unprotected/images/dkfz_logo_white_eng.svg"
+                          styleClass="navbarLogo"/>
+        </p:outputPanel>
+
+        <!-- Main DIV 100% -->
+
+        <p:outputPanel style="width: 60%; margin: auto;" styleClass="floatbox">
+            <p:outputPanel style="width: 70%;" styleClass="item">
+
+                <p:outputPanel style="width: 100%;" styleClass="item">
+
+                    <h:panelGroup style="text-align: left; color: white;">
+                        <h:panelGroup styleClass="header">
+                            <h1>No Access</h1>
+                        </h:panelGroup>
+
+                        <p>You have no access to the Knowledge Connector. Please contact the Knowledge Connector Team (knowledge-connector@dkfz-heidelberg.de).</p>
+                    </h:panelGroup>
+
+                </p:outputPanel>
+            </p:outputPanel>
+
+        </p:outputPanel>
+
+    </h:form>
+</h:body>
+</html>
+
+
+

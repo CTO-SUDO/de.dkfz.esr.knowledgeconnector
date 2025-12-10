@@ -1,0 +1,166 @@
+<!--
+  #%L
+  DIS Knowledge Connector
+  %%
+  Copyright (C) 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  %%
+  SPDX-FileCopyrightText: 2022 Deutsches Krebsforschungszentrum and other contributors, https://www.dkfz.de/
+  SPDX-License-Identifier: MIT License
+  
+  For more Details see LICENSE.txt
+  #L%
+  -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:pe="http://primefaces.org/ui/extensions">
+    <ui:define name="head"/>
+    <p:importEnum type="de.dkfz.esr.kc_dto.enums.TumorboardStateEnum"
+                  var="tumorboardStateEnum"/>
+    <!-- Menubar-->
+    <p:outputPanel style="margin-left:0; margin-right: auto;">
+        <p:menubar>
+
+            <p:menuitem
+              icon="pi pi-fw #{kcBean.showSidebar ? 'pi-window-minimize' : 'pi-window-maximize'}"
+              action="#{kcBean.toggleSidebar()}"
+              update="@form" process="@this"
+              id="hide_sidebar_button"
+              title="#{kcBean.showSidebar ? 'Hide' : 'Show'} Sidebar">
+                <h:outputText value="#{kcBean.showSidebar ? 'Hide' : 'Show'} Sidebar"
+                              class="hideonsmallscreen"/>
+            </p:menuitem>
+
+            <!-- MTB Preparation BUTTON -->
+        <p:menuitem icon="pi pi-folder-open"
+                    action="#{kcBean.openPatientFromUser(null)}"
+                    process="@this"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onstart="PF('blockUIWidget').block()"
+                    title="MTB Preparation"
+                    rendered="#{!kcBean.isMTBPreparation(view.viewId)}">
+            <h:outputText value="MTB Preparation" class="hideonsmallscreen"/>
+        </p:menuitem>
+
+        <!-- MTB Organisation BUTTON -->
+        <p:menuitem icon="pi pi-calendar"
+                    action="#{kcBean.openMTBSite(kcBean.patient.tumorboards, true)}"
+                    process="@this"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onstart="PF('blockUIWidget').block()"
+                    title="MTB Organisation"
+                    rendered="#{!kcBean.isMTBOrganisation(view.viewId)}">
+            <h:outputText value="MTB Organisation" class="hideonsmallscreen"/>
+        </p:menuitem>
+
+        <!-- Patients overview BUTTON -->
+        <p:menuitem icon="pi pi-list"
+                    action="#{kcBean.openPatientOverview(false)}"
+                    process="@this"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onstart="PF('blockUIWidget').block()"
+                    title="Patients Overview"
+                    rendered="#{!kcBean.ispatientOverview(view.viewId)}">
+            <h:outputText value="Patients Overview" class="hideonsmallscreen"/>
+        </p:menuitem>
+
+        <!-- BoCKbase BUTTON -->
+        <p:menuitem icon="pi pi-book"
+                    action="#{kcBean.openKDB()}"
+                    process="@this"
+                    rendered="#{kcBean.isKDBLinked()}"
+                    oncomplete="PF('blockUIWidget').unblock();"
+                    onstart="PF('blockUIWidget').block()"
+                    title="BoCKbase">
+            <h:outputText value="BoCKbase" class="hideonsmallscreen"/>
+        </p:menuitem>
+
+        <!-- Info button / help button / text transparent button -->
+        <p:menuitem icon="pi pi-fw pi-info-circle"
+                    onclick="PF('infoText').show();"
+                    title="Info">
+            <h:outputText value="Info" class="hideonsmallscreen"/>
+        </p:menuitem>
+
+            <p:menuitem id="share" icon="pi pi-share-alt"
+                        rendered="#{kcBean.patient ne null}"
+                        title="Copy Direct Link to Clipboard">
+                <h:outputText value="Copy Direct Link to Clipboard" class="hideonsmallscreen"/>
+            </p:menuitem>
+        </p:menubar>
+    </p:outputPanel>
+
+    <p:outputPanel style="margin-right: auto;margin-left: auto;">
+        <p:outputPanel styleClass="menue_logos">
+            <p:outputPanel style="margin-right: auto;">
+                <h:outputLink value="https://www.dkfz.de/en/index.html" target="_blank">
+                  <h:graphicImage value="/unprotected/images/dkfz_kurz.svg" style="height: 2rem"/>
+                </h:outputLink>
+            </p:outputPanel>
+            <ui:repeat var="logo" value="#{kcBean.getLogosPages()}"
+                       rendered="#{kcBean.getLogosPages() ne null and kcBean.getLogosPages().size()>0}">
+                <p:outputPanel
+                  style="margin-left: 1rem; display:flex; flex-direction: row; justify-content: space-between;">
+                    <h:outputLink target="_blank" value="#{logo.getLink().getUrl().toString()}">
+                        <h:graphicImage value="#{logo.getLogo().getUrl().toString()}"
+                                        style="height: 2rem"/>
+                    </h:outputLink>
+                </p:outputPanel>
+            </ui:repeat>
+        </p:outputPanel>
+    </p:outputPanel>
+
+    <p:outputPanel style="margin-left: auto; margin-right:0;">
+        <p:menubar toggleEvent="click">
+            <!-- ABOUT -->
+            <p:submenu id="about_btn" label="About" icon="pi pi-fw pi-th-large"
+                       style="margin-left: auto;">
+                <p:menuitem icon="pi pi-fw pi-home"
+                            action="#{kcBean.openHome()}"
+                            process="@this"
+                            oncomplete="PF('blockUIWidget').unblock();"
+                            onstart="PF('blockUIWidget').block()" value="Home"/>
+                <p:menuitem value="Licenses" icon="pi pi-fw pi-book"
+                            action="/user/licenses.xhtml?faces-redirect=true"/>
+            <p:menuitem value="Authors" icon="pi pi-fw pi-users"
+                        action="/user/authors.xhtml?faces-redirect=true"/>
+            <p:menuitem value="Disclaimer" icon="pi pi-fw pi-briefcase"
+                        action="/user/disclaimer.xhtml?faces-redirect=true"/>
+        </p:submenu>
+
+        <!-- Administration -->
+        <p:submenu id="admin_btn" label="Admin" icon="pi pi-fw pi-cog"
+                   style="margin-left: auto;">
+          <p:menuitem icon="pi pi-fw pi-users"
+                      action="#{kcBean.openMTBParticipantsManagement()}"
+                      process="@this"
+                      oncomplete="PF('blockUIWidget').unblock();"
+                      onstart="PF('blockUIWidget').block()"
+                      value="MTB Participants"/>
+          <p:menuitem icon="pi pi-fw pi-envelope"
+                      action="#{kcBean.openCommentMailGroupsManagement()}"
+                      process="@this"
+                      oncomplete="PF('blockUIWidget').unblock();"
+                      onstart="PF('blockUIWidget').block()"
+                      value="Comment Recipients"/>
+        </p:submenu>
+
+            <!-- USERNAME -->
+            <p:submenu id="user_btn" label="#{userBean.username}" icon="pi pi-fw pi-user"
+                       style="margin-left: auto;"
+                       rendered="#{userBean.keycloak}">
+                <p:menuitem id="logout_btn" value="Logout" icon="pi pi-fw pi-sign-out"
+                            action="#{userBean.logout}"/>
+            </p:submenu>
+
+        </p:menubar>
+    </p:outputPanel>
+
+    <pe:clipboard id="clipboardbtn" trigger="form:share" action="copy"
+                  rendered="#{kcBean.patient ne null}"
+                  text="#{kcBean.getShareSide(kcBean.patient.pid, view.viewId)}"
+                  onsuccess="alert('#{kcBean.getShareSide(kcBean.patient.pid, view.viewId)} copied to clipboard');"
+                  onerror="alert('Copy to clipboard failed!');"/>
+
+</ui:composition>
